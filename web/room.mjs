@@ -1,7 +1,9 @@
+import { local } from "./mode.mjs";
 import { sign, token, valid } from "./core.mjs";
 export async function connect(secret, host, events, options = {}) {
   const id = "tsuki-" + (await sign(secret, "room")).slice(0, 40);
-  const peer = new Peer(host ? id : undefined, options);
+  const config=local?{host:location.hostname,port:Number(location.port)||(location.protocol==="https:"?443:80),secure:location.protocol==="https:",path:"/signal"}:{};
+  const peer = new Peer(host ? id : undefined, {...config,...options});
   let active,
     pending,
     timer,
