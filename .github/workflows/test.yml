@@ -23,6 +23,7 @@ jobs:
           trap 'kill $!' EXIT
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8374/
           npm run test:rtc
+          node tests/cast.cjs
           node tests/ui.cjs
           WEBKIT=1 node tests/ui.cjs
           if [ "$RUNNER_OS" = "Linux" ]; then

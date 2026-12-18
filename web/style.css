@@ -65,3 +65,10 @@ nav{padding:8px}.tools{gap:7px}.tools button,#wide{width:42px;height:42px}.tile 
 @media(max-width:560px){#welcome{padding:5%}#welcome h1{margin:.25em 0 .44em}}
 #streamBar{position:absolute;z-index:3;top:12px;right:12px;display:flex;align-items:center;gap:12px;background:#11121cef;border-radius:14px;padding-left:12px;font-size:12px}
 #stop{background:#622c39;height:38px}
+.right{display:flex;align-items:center;justify-self:end;gap:6px}
+#cast{background:#302636;color:#ffbdb4}
+select{display:block;width:100%;background:#11111a;border:var(--border);padding:12px;border-radius:12px;margin:8px 0 16px;color:inherit;font:inherit}
+#devices{font-size:13px;height:36px}
+dialog{overflow:auto}
+@media(max-width:680px){#cast{font-size:0;padding:0;width:40px;gap:0;height:42px}#wide{width:36px}.right{gap:2px}}
+@media(max-width:365px){.tools button{width:36px}.tools{gap:4px}nav{padding:4px}#change{padding:0 4px}}

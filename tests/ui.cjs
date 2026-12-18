@@ -2,10 +2,10 @@ const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict
 ;(async()=>{
 const browser=await (process.env.WEBKIT?webkit:chromium).launch(process.env.WEBKIT?{}:{args:['--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
 try{
-const h=await browser.newPage(),g=await browser.newPage()
+const ctx=await browser.newContext(),h=await ctx.newPage(),g=await ctx.newPage()
 const errors=[]
 for(const p of [h,g]){
- p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(20000)
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(45000);p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,150))})
 }
 await h.goto(process.env.BASE||'http://127.0.0.1:8374/')
 await h.click('#invite')

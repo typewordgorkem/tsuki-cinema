@@ -27,10 +27,21 @@
 <button id="cam" title="Kamerayı aç" aria-label="Kamerayı aç" data-icon="off"></button>
 <button id="exit" title="Odadan ayrıl" aria-label="Odadan ayrıl" data-icon="exit"></button>
 </div>
-<button id="wide" data-icon="wide" title="Tam ekran" aria-label="Tam ekran"></button>
+<div class="right"><button id="cast" data-icon="cast" title="Yayın aç" aria-label="Yayın aç">Yayın aç</button><button id="wide" data-icon="wide" title="Tam ekran" aria-label="Tam ekran"></button></div>
 </nav>
 </main>
 <footer><span id="mode"></span><span>Kamera ve mikrofon başlangıçta kapalı</span></footer>
+<dialog id="broadcast"><button class="close" aria-label="Kapat" data-icon="x"></button>
+<h2>Yayın aç</h2>
+<label for="quality">Görüntü kalitesi</label>
+<select id="quality"><option value="1080-60">1080p · 60 FPS</option><option value="720-60">720p · 60 FPS</option><option value="720-30">720p · 30 FPS · Ekonomik</option></select>
+<label for="sound">Oyun sesi</label>
+<select id="sound"><option value="auto">Paylaşım penceresinden</option><option value="none">Kapalı</option></select>
+<button id="devices">Ses ve OBS kaynaklarını listele</button>
+<p id="help">Sistem sesi için paylaşım ekranında sesi de seç. Mikrofonunu alt çubuktan ayrıca açabilirsin. Yankıyı önlemek için mümkünse yalnızca oyun sesini paylaş.</p>
+<button id="display" class="accent" data-icon="cast">Ekran veya pencere seç</button>
+<div id="obs" hidden><hr><label for="cameraSource">OBS Virtual Camera</label><select id="cameraSource"></select><button id="obsStart">OBS görüntüsünü paylaş</button></div>
+</dialog>
 <dialog id="picker"><button class="close" aria-label="Kapat" data-icon="x"></button><h2>Film seç</h2>
 <form id="urlForm"><label for="url">YouTube veya doğrudan video bağlantısı</label>
 <input type="url" id="url" required placeholder="https://…" autocomplete="off"><button class="accent" data-icon="play">Birlikte izle</button></form>

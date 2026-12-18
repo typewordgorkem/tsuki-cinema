@@ -79,7 +79,7 @@ export async function connect(secret, host, events, options = {}) {
       pending = null;
       active = c;
       retry = 0;
-      events.online();
+      events.online(c.peerConnection.getConfiguration().iceServers);
     });
   }
   function dial() {
@@ -116,9 +116,9 @@ export async function connect(secret, host, events, options = {}) {
 }
 
 // Fixed transceivers allow camera, mic and a shared movie to be toggled independently.
-export function media(host, send, remote, fail) {
+export function media(host, send, remote, fail, iceServers) {
   const pc = new RTCPeerConnection({
-    iceServers: [
+    iceServers: iceServers || [
       { urls: "stun:stun.l.google.com:19302" },
       { urls: "stun:stun.cloudflare.com:3478" },
     ],
@@ -138,11 +138,24 @@ export function media(host, send, remote, fail) {
     streams[index].addTrack(e.track);
     remote(index, streams[index]);
   };
-  function sync() {
-    pc.getTransceivers().forEach((t, i) =>
-      t.sender.replaceTrack(tracks[i]).catch(fail),
-    );
+  let limits={maxBitrate:8000000,maxFramerate:60}
+  async function tune(){
+    const sender=pc.getTransceivers()[2]?.sender
+    if(!sender?.track)return
+    const config=sender.getParameters()
+    if(!config.encodings?.length)return
+    Object.assign(config.encodings[0],limits)
+    await sender.setParameters(config).catch(()=>{})
   }
+  async function replace(i){
+    const sender=pc.getTransceivers()[i]?.sender
+    if(!sender)return
+    try{
+      await sender.replaceTrack(tracks[i])
+      if(i===2)await tune()
+    }catch{if(pc.connectionState!=='closed')fail()}
+  }
+  function sync(){tracks.forEach((t,i)=>{if(t)replace(i)})}
   async function describe() {
     await pc.setLocalDescription();
     send({ sdp: pc.localDescription.toJSON() });
@@ -155,7 +168,14 @@ export function media(host, send, remote, fail) {
   return {
     update(i, track) {
       tracks[i] = track || null;
-      if (ready) sync();
+      if (ready) replace(i);
+    },
+    setLimits(next){limits=next;if(ready)tune()},
+    async metrics(){
+      const sender=pc.getTransceivers()[2]?.sender
+      if(!sender?.track)return
+      const report=await sender.getStats()
+      for(const entry of report.values())if(entry.type==='outbound-rtp'&&entry.kind==='video')return entry
     },
     async handle(m) {
       if (m.ice) {

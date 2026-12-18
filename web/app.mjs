@@ -1,9 +1,11 @@
+import {broadcast} from "./broadcast.mjs"
 import {createPlayer} from "./player.mjs"
 import {connect,media} from './room.mjs'
 import {token,valid} from './core.mjs'
 import {local} from './mode.mjs'
 const $=id=>document.getElementById(id)
 const icons={
+  cast:"M2 16V4h20v12h-5M12 21V10m-4 4 4-4 4 4M2 16h5",
   play:'M6 4v16l14-8Z',
   link:'M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2',
   film:'M3 3h18v18H3zM7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4M7 12h10',
@@ -83,16 +85,17 @@ $('end').oncancel=e=>e.preventDefault()
 $('restart').onclick=()=>location.replace(location.pathname+'?new='+Date.now())
 if(!valid(secret)){status('Geçersiz bağlantı');throw Error('Invalid invitation')}
 player=createPlayer({send,host,toast,link:()=>rtc})
+broadcast({player,toast,link:()=>rtc})
 room=await connect(secret,host,{
  ready(){if(!rtc)status(host?'Davet bekleniyor':'Odaya katılıyor…')},
- online(){
+ online(iceServers){
   document.body.classList.add('online');status('İkiniz de buradasınız')
   $('partner').textContent='Partnerin'
   rtc=media(host,send,(index,stream)=>{
    if(index){player?.remote(stream);return}
    $('remote').srcObject=stream
    $('remote').play().catch(()=>{})
-  },()=>toast('Medya bağlantısı kurulamadı. Farklı bir ağ deneyin.'))
+  },()=>toast('Medya bağlantısı kurulamadı. Farklı bir ağ deneyin.'),iceServers)
   devices.forEach((t,i)=>rtc.update(i,t));state();player?.online()
  },
  message(m){
