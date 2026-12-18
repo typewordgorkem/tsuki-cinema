@@ -209,7 +209,8 @@ function join(id, initiator, iceServers) {
   tune();
   refresh();
   state(id);
-  send({ profile: you.me, to: id });
+  // The room hears about a newcomer only after the profile is chosen.
+  if (you.ready) send({ profile: you.me, to: id });
   player?.online();
 }
 function clear() {

@@ -50,7 +50,8 @@ export function profiles(host, changed) {
   let me = saved
     ? profile(saved, fallback)
     : { name: fallback, avatar: Math.floor(Math.random() * faces.length) };
-  let draft;
+  let draft,
+    ready = !!saved;
   const dialog = $("profile");
   function select(avatar) {
     draft = avatar;
@@ -93,17 +94,28 @@ export function profiles(host, changed) {
     e.preventDefault();
     me = profile({ name: $("nick").value, avatar: draft }, fallback);
     store();
+    ready = true;
     $("saveProfile").textContent = "Kaydet";
     dialog.close();
     changed(me);
   };
-  dialog.addEventListener("close", store);
+  // Closing the first-run dialog keeps the suggested profile and announces it.
+  dialog.addEventListener("close", () => {
+    store();
+    if (ready) return;
+    ready = true;
+    $("saveProfile").textContent = "Kaydet";
+    changed(me);
+  });
   $("ownEdit").onclick = $("editProfile").onclick = show;
   if (saved) $("saveProfile").textContent = "Kaydet";
   else show();
   return {
     get me() {
       return me;
+    },
+    get ready() {
+      return ready;
     },
   };
 }

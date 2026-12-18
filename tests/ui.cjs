@@ -37,10 +37,17 @@ const { chromium, webkit } = require("playwright"),
     await g.goto(url);
     // First visit asks for a nickname before anything else.
     await g.waitForSelector("#profile[open]");
+    await h.waitForSelector("body.online");
+    await h.waitForTimeout(600);
+    assert.equal(await h.innerText(".peer .name"), "Katılımcı");
+    assert(!(await h.innerText("#notice")).includes("katıldı"));
     await g.fill("#nick", "  Yıldız\u202e  ");
     await g.click("#faces [data-face='5']");
     await g.click("#saveProfile");
     assert.equal(await g.innerText("#ownName"), "Yıldız · sen");
+    await h.waitForFunction(
+      () => document.querySelector("#notice").innerText === "Yıldız katıldı",
+    );
     if (process.env.WEBKIT) {
       for (const p of [h, g]) {
         console.log(
