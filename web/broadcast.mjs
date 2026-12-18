@@ -92,7 +92,7 @@ export function broadcast({ player, toast, link }) {
         toast("Oyun sesi alınamadı. Yayın için bir ses girişi seçebilirsin.");
       link()?.setLimits({
         maxFramerate: fps,
-        maxBitrate: height === 1080 ? 10000000 : fps === 60 ? 5500000 : 2900000,
+        maxBitrate: height === 1080 ? 16000000 : fps === 60 ? 5500000 : 2900000,
       });
       picker.close();
       player.screen(stream);
@@ -109,7 +109,7 @@ export function broadcast({ player, toast, link }) {
             " FPS"
           : "Yayın hazır";
         $("stats").textContent =
-          quality + " · " + (hasSound ? "Ses açık" : "Sessiz");
+          quality + (report?.frameHeight < height ? " · Hedef " + height + "p" : "") + " · " + (hasSound ? "Ses açık" : "Sessiz");
         if (player.stream === stream) setTimeout(stats, 2500);
       }
       stats();

@@ -146,7 +146,7 @@ export function media(host, send, remote, fail, iceServers) {
     streams[index].addTrack(e.track);
     remote(index, streams[index]);
   };
-  let limits = { maxBitrate: 8000000, maxFramerate: 60 };
+  let limits = { maxBitrate: 16000000, maxFramerate: 60 };
   async function tune() {
     const sender = pc.getTransceivers()[2]?.sender;
     if (!sender?.track) return;

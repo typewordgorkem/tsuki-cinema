@@ -14,7 +14,7 @@
 
 ## Oyun yayını
 
-- **Yayın aç** menüsünde 720p60, 1080p60 veya 720p30 seç. Ekran, pencere veya sekme seçeneklerini işletim sistemi ve tarayıcı sunar. Paylaşım ekranındaki ses seçeneğini de işaretle. Mikrofon için alt çubuktaki düğmeyi kullan.
+- **Yayın aç** menüsünde varsayılan 1080p60 hedefi için video bit hızı üst sınırı 16 Mbit/s olarak ayarlanır. 720p60 ve 720p30 yalnızca sen seçersen kullanılır. Ekran, pencere veya sekme seçeneklerini işletim sistemi ve tarayıcı sunar. Paylaşım ekranındaki ses seçeneğini de işaretle. Mikrofon için alt çubuktaki düğmeyi kullan.
 - Yayın göstergesi göndericinin WebRTC ölçümünü gösterir. Kalite seçenekleri hedeftir. Kodlayıcı, ekran yenileme hızı, oyun yükü, alıcı ve ağ aktarım hızını etkiler. Donanım kodlaması garanti edilmez. Kamera isteği 480×360, 15 FPS düzeyindedir.
 - Tarayıcı sistem sesini sunmuyorsa **Ses ve OBS kaynaklarını listele** ile alternatif giriş seç. Bu düğme cihaz adlarını almak için kamera ve mikrofon izinlerini ister ve geçici izleri hemen kapatır. Seçtiğin ses girişinin gerçekten oyun sesini taşıdığını kontrol et.
 - **CachyOS / PipeWire** için proje kökünde `./scripts/game-audio.sh` çalıştır. Kaynakları yenile ve oyun sesi olarak Tsuki_Game_Audio seç. Terminalde Enter kaynağı kaldırır. İsteğe bağlı olarak `pactl list short sinks` ile bulduğun çıkış adını betiğe argüman verebilirsin. Bu çıkıştaki bildirimler ve görüşme dahil tüm sesler paylaşılır. Yankı olmaması için oyunu ve görüşmeyi ayrı çıkışlara yönlendir.
