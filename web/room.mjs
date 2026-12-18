@@ -1,4 +1,4 @@
-import { local } from "./mode.mjs";
+import { local, relay } from "./mode.mjs";
 import { sign, token, valid } from "./core.mjs";
 export async function connect(secret, host, events, options = {}) {
   const id = "tsuki-" + (await sign(secret, "room")).slice(0, 40);
@@ -9,6 +9,7 @@ export async function connect(secret, host, events, options = {}) {
           Number(location.port) || (location.protocol === "https:" ? 443 : 80),
         secure: location.protocol === "https:",
         path: "/signal",
+        ...(relay ? {config:relay} : {}),
       }
     : {};
   const peer = new Peer(host ? id : undefined, { ...config, ...options });
@@ -126,6 +127,7 @@ export async function connect(secret, host, events, options = {}) {
 // Fixed transceivers allow camera, mic and a shared movie to be toggled independently.
 export function media(host, send, remote, fail, iceServers) {
   const pc = new RTCPeerConnection({
+    iceTransportPolicy: relay?.iceTransportPolicy || "all",
     iceServers: iceServers || [
       { urls: "stun:stun.l.google.com:19302" },
       { urls: "stun:stun.cloudflare.com:3478" },

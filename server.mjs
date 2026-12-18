@@ -1,3 +1,4 @@
+import { createHmac, randomUUID } from "node:crypto";
 import express from "express";
 import { ExpressPeerServer } from "peer";
 import { createServer } from "node:http";
@@ -15,9 +16,21 @@ app.use((req, res, next) => {
   });
   next();
 });
-app.get("/web/mode.mjs", (_, res) =>
-  res.type("js").send("export const local = true"),
-);
+app.get("/web/mode.mjs", (_, res) => {
+  const { TURN_URL, TURN_SECRET, TURN_ONLY } = process.env;
+  let relay = null;
+  if (TURN_URL && TURN_SECRET) {
+    const username = Math.floor(Date.now() / 1000 + 21600) + ":" + randomUUID();
+    const credential = createHmac("sha1", TURN_SECRET).update(username).digest("base64");
+    relay = {
+      iceServers: [{ urls: TURN_URL.split(","), username, credential }],
+      iceTransportPolicy: TURN_ONLY === "1" ? "relay" : "all",
+    };
+  }
+  res.set("Cache-Control", "no-store").type("js").send(
+    "export const local=true; export const relay=" + JSON.stringify(relay)
+  );
+});
 for (const dir of ["web", "vendor"])
   app.use("/" + dir, express.static(root + dir));
 app.get("/", (_, res) => res.sendFile(root + "index.html"));

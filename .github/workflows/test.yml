@@ -18,9 +18,20 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npx playwright install --with-deps chromium webkit
+      - if: runner.os == 'macOS'
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install coturn
       - run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            export TURN_URL=turn:127.0.0.1:53470 TURN_SECRET=$(openssl rand -hex 32)
+            turnserver -n --no-cli --no-tls --no-dtls --no-multicast-peers --allow-loopback-peers \
+              --listening-ip=127.0.0.1 --relay-ip=127.0.0.1 --listening-port=53470 \
+              --min-port=53801 --max-port=53850 --realm=localhost --use-auth-secret \
+              --static-auth-secret="$TURN_SECRET" >"$RUNNER_TEMP/turn.log" 2>&1 &
+            relay_pid=$!
+          fi
           node server.mjs &
-          trap 'kill $!' EXIT
+          server_pid=$!
+          trap 'kill "$server_pid" ${relay_pid:-} || true' EXIT
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8374/
           npm run test:rtc
           node tests/cast.cjs

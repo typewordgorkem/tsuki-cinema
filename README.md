@@ -63,3 +63,9 @@ HEIGHT=720 node tests/motion.cjs
 Hareket testi sentetik bir görüntü kullanır. Oyun performansını ölçmek için gerçek yayındaki sayacı kontrol et. Dosya testi için GitHub Actions iş akışında üretilen WebM örneğine bak.
 
 PeerJS 1.5.5 tarayıcı paketi ve lisansı vendor klasöründedir.
+
+### İsteğe bağlı TURN aktarımı
+
+Kısıtlı ağlarda kendi sunucunda coturn REST kimlik doğrulaması kullanabilirsin. Özel kurulumda önce ters vekilde kimlik doğrulama etkinleştir. Siteye erişebilen herkes geçici aktarım yetkisi alır. Sunucu ortamına TURN_URL (örneğin `turn:turn.example.com:3478`) ve coturn ile ortak TURN_SECRET değerini ver. Ortak anahtarı kaynak koduna ekleme. Sunucu altı saatlik kimlik bilgileri üretir. Sadece aktarıcı üzerinden bağlanmak için TURN_ONLY=1 kullanılabilir. Bu modda yayın trafiği kendi aktarıcının bant genişliğini tüketir. GitHub Pages sürümü bu ayarları okumaz.
+
+Linux ve macOS için önerilen tarayıcı güncel Chrome. WebKit otomasyonunda macOS üzerinde doğrudan yerel bağlantı zaman aşımına uğrayabiliyor. Safari kullanıyorsan önce kısa bir görüşme ile dene.
