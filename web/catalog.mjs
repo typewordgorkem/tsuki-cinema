@@ -1,3 +1,5 @@
+// Checked from Türkiye in December 2026.
+const REGION = "Bu servis Türkiye'de sunulmuyor. Herkesin erişimi olmalı.";
 export const catalog = [
   ["Netflix", "www.netflix.com", "/login", "#ff6975"],
   ["Prime Video", "www.primevideo.com", "/", "#70caff"],
@@ -11,15 +13,23 @@ export const catalog = [
   ["TOD", "www.todtv.com.tr", "/", "#d8a0fc"],
   ["Crunchyroll", "www.crunchyroll.com", "/", "#ff9f73"],
   ["YouTube", "www.youtube.com", "/", "#ff8987"],
-  ["Paramount+", "www.paramountplus.com", "/", "#88aaff"],
-  ["Hulu", "www.hulu.com", "/", "#7bebb2"],
-  ["Peacock", "www.peacocktv.com", "/", "#f9d292"],
+  ["Paramount+", "www.paramountplus.com", "/", "#88aaff", REGION],
+  [
+    "Hulu",
+    "www.hulu.com",
+    "/",
+    "#7bebb2",
+    "Hulu bağlantısı Disney+ sayfasına yönleniyor. " + REGION,
+  ],
+  ["Peacock", "www.peacocktv.com", "/", "#f9d292", REGION],
   ["Twitch", "www.twitch.tv", "/", "#c090ff"],
   ["Vimeo", "vimeo.com", "/", "#86cfff"],
   ["puhutv", "puhutv.com", "/", "#fda791"],
   ["beIN CONNECT", "www.beinconnect.com.tr", "/", "#d19cf3"],
   ["Plex", "watch.plex.tv", "/", "#ffbf56"],
 ];
+const personal =
+  /^\/(?:(?:[a-z]{2}(?:-[a-z]{2})?|-)\/){0,3}(?:account|settings|profiles?|billing|payment|subscriptions?|subscribe|sign-?up|sign-?in|register|identity|checkout|purchase|login|logout|my|user|kids\/profile)(?:[/?#]|$)/i;
 export function platform(raw) {
   let u;
   try {
@@ -32,7 +42,7 @@ export function platform(raw) {
     [domain, domain.replace(/^www\./, "")].includes(u.hostname),
   );
   if (!site) return;
-  const [label, domain, home] = site;
+  const [label, domain, home, , note] = site;
   let path = home;
   if (label === "Netflix") {
     path =
@@ -40,13 +50,9 @@ export function platform(raw) {
         /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:watch|title)\/\d+\/?$/i,
       )?.[0] || home;
   } else if (label === "YouTube" && u.pathname !== "/") return;
-  else if (
-    /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:detail|video|watch|videos|movies|series|film|films|show|episode|browse|play|movie|shows|tr-tr|tr|en)\/[\w./-]+$/i.test(
-      u.pathname,
-    )
-  )
-    path = u.pathname;
-  return { kind: "platform", label, raw: "https://" + domain + path };
+  // Title pages carry over; account pages and query strings never do.
+  else if (u.pathname !== "/" && !personal.test(u.pathname)) path = u.pathname;
+  return { kind: "platform", label, note, raw: "https://" + domain + path };
 }
 const $ = (id) => document.getElementById(id);
 export function chooser(host, choose) {

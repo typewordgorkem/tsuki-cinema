@@ -1071,3 +1071,6 @@ footer > span:nth-child(2) {
   bottom: 8px;
   max-width: calc(100% - 16px);
 }
+.note {
+  color: #ffd6a0;
+}

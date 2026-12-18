@@ -94,6 +94,8 @@ export function platformControls(send, host, toast) {
       key = item.key;
       $("platformPanel").hidden = false;
       $("serviceName").textContent = item.label;
+      $("serviceNote").textContent = item.note || "";
+      $("serviceNote").hidden = !item.note;
       $("serviceLink").hidden = !item.raw;
       $("serviceLink").href = item.raw || "#";
       if (item.raw && !host && followWindow) {

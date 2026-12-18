@@ -51,6 +51,44 @@ test("keep platform playback in the provider tab and strip tracking tokens", () 
     platform("https://www.netflix.com/account").raw,
     "https://www.netflix.com/login",
   );
+  // Real title pages from each catalog service open as they are.
+  for (const link of [
+    "https://www.netflix.com/tr/title/80057281",
+    "https://www.primevideo.com/-/tr/detail/0ABCDEF/ref=atv_dp",
+    "https://www.disneyplus.com/tr-tr/browse/entity-8e1f6f7c-1234",
+    "https://www.hbomax.com/tr/tr/shows/the-last-of-us/abc-123",
+    "https://tv.apple.com/tr/show/foundation/umc.cmc.5983fipzqbicvrve6jdfep4x3",
+    "https://mubi.com/tr/tr/films/perfect-days",
+    "https://www.gain.tv/dizi/ayak-isleri",
+    "https://www.exxen.com/tr/detail/leyla-ile-mecnun",
+    "https://www.tabii.com/tr/detail/433523/cirak",
+    "https://www.todtv.com.tr/dizi/sahsiyet",
+    "https://www.crunchyroll.com/watch/GEVUZ0DGN/ryomen-sukuna",
+    "https://www.paramountplus.com/shows/yellowstone/",
+    "https://www.hulu.com/series/shogun-abc",
+    "https://www.peacocktv.com/watch/asset/tv/the-office/123",
+    "https://www.twitch.tv/videos/2200000000",
+    "https://www.twitch.tv/somechannel",
+    "https://vimeo.com/76979871",
+    "https://puhutv.com/kardes-cocuklari-1-bolum-izle",
+    "https://www.beinconnect.com.tr/canli-tv/bein-sports-1",
+    "https://watch.plex.tv/movie/the-gold-rush-1925",
+  ])
+    assert.equal(platform(link + "?ref=x&utm_source=y#t").raw, link);
+  for (const link of [
+    "https://www.disneyplus.com/identity/sign-up?pref=disney_basic",
+    "https://www.primevideo.com/-/tr/settings/payment",
+    "https://www.hbomax.com/tr/tr/account",
+    "https://www.twitch.tv/subscriptions",
+    "https://www.exxen.com/tr/profile/123",
+    "https://mubi.com/tr/tr/user/42",
+  ]) {
+    const { raw } = platform(link);
+    assert.equal(new URL(raw).search, "");
+    assert.match(new URL(raw).pathname, /^\/(tr)?$/);
+  }
+  assert.match(platform("https://www.peacocktv.com/").note, /Türkiye/);
+  assert.equal(platform("https://www.netflix.com/").note, undefined);
   assert.equal(platform("https://netflix.com.example.org/"), undefined);
   assert.equal(platform("https://username@netflix.com/"), undefined);
 });
