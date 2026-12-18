@@ -1,1 +1,42 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><title>Tsuki Cinema</title><h1>Tsuki Cinema</h1></html>
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101016"><meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Tsuki Cinema</title><link rel="icon" href="web/moon.svg"><link rel="stylesheet" href="web/style.css">
+<script defer src="vendor/peerjs.min.js"></script><script type="module" src="web/app.mjs"></script></head>
+<body>
+<header><div class="brand"><img src="web/moon.svg" width="40" height="40" alt="">Tsuki <span>Cinema</span></div>
+<div id="status" role="status">Bağlanıyor…</div>
+<button id="invite" class="accent" data-icon="link">Davet et</button></header>
+<main>
+<section id="stage">
+<div id="welcome"><small>月 &nbsp; / &nbsp; TSUKI CINEMA</small><h1>Bu gece ne<br><em>izliyoruz?</em></h1>
+<button id="choose" class="accent" data-icon="play">Film seç</button></div>
+<video id="film" controls playsinline hidden></video>
+<div id="youtube" hidden></div>
+<button id="unlock" class="accent" hidden data-icon="play">İzlemeye başla</button>
+</section>
+<aside>
+<div class="tile" id="other"><div class="avatar">☾</div><video id="remote" autoplay playsinline></video><label><i></i><span id="partner">Bekleniyor</span></label><span id="remoteMic" data-icon="mute"></span></div>
+<div class="tile" id="own"><div class="avatar">☀</div><video id="self" autoplay muted playsinline></video><label>Sen</label><span id="myMic" data-icon="mute"></span></div>
+</aside>
+<nav>
+<button id="change" data-icon="film">Film seç</button>
+<div class="tools">
+<button id="mic" title="Mikrofonu aç" aria-label="Mikrofonu aç" data-icon="mute"></button>
+<button id="cam" title="Kamerayı aç" aria-label="Kamerayı aç" data-icon="off"></button>
+<button id="exit" title="Odadan ayrıl" aria-label="Odadan ayrıl" data-icon="exit"></button>
+</div>
+<button id="wide" data-icon="wide" title="Tam ekran" aria-label="Tam ekran"></button>
+</nav>
+</main>
+<footer><span id="mode"></span><span>Kamera ve mikrofon başlangıçta kapalı</span></footer>
+<dialog id="picker"><button class="close" aria-label="Kapat" data-icon="x"></button><h2>Film seç</h2>
+<form id="urlForm"><label for="url">YouTube veya doğrudan video bağlantısı</label>
+<input type="url" id="url" required placeholder="https://…" autocomplete="off"><button class="accent" data-icon="play">Birlikte izle</button></form>
+<p id="warning" role="alert"></p>
+<div id="localFile"><hr><button id="fileButton" data-icon="film">Cihazdan video paylaş</button><input id="file" type="file" accept="video/*" hidden><p>Video doğrudan diğer izleyiciye aktarılır. Sunucuya yüklenmez.</p></div>
+</dialog>
+<dialog id="share"><button class="close" aria-label="Kapat" data-icon="x"></button><h2>Davet bağlantısı</h2><p>Bu sekmeyi açık tut. Bağlantıyı yalnızca birlikte izleyeceğin kişiyle paylaş.</p><input readonly id="address" aria-label="Davet bağlantısı"><button class="accent" id="copy" data-icon="link">Bağlantıyı kopyala</button></dialog>
+<dialog id="end"><h2>Odadan ayrıldın</h2><button class="accent" id="restart">Yeni oda aç</button></dialog>
+<div id="notice" role="status" hidden></div>
+</body></html>

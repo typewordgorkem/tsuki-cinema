@@ -1,0 +1,32 @@
+const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+const browser=await (process.env.WEBKIT?webkit:chromium).launch(process.env.WEBKIT?{}:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
+try{
+const h=await browser.newPage(),g=await browser.newPage()
+const errors=[]
+for(const p of [h,g]){
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(20000)
+}
+await h.goto(process.env.BASE||'http://127.0.0.1:8374/')
+await h.click('#invite')
+const url=await h.inputValue('#address')
+await h.click('#share .close')
+await g.goto(url)
+await Promise.all([h,g].map(p=>p.waitForSelector('body.online')))
+for(const [width,height] of [[1350,820],[390,844],[844,390]]){
+ await h.setViewportSize({width,height})
+ assert(await h.evaluate(()=>document.body.scrollWidth<=innerWidth))
+ if(process.env.SHOTS)await h.screenshot({path:process.env.SHOTS+width+'.png'})
+}
+if(!process.env.WEBKIT){
+ for(const p of [h,g]){await p.click('#cam');await p.click('#mic')}
+ for(const p of [h,g])await p.waitForFunction(()=>document.querySelector('#remote').videoWidth>0)
+ await g.click('#cam')
+ await h.waitForSelector('#remote.show',{state:'detached'})
+}
+await g.click('#exit')
+await h.waitForSelector('body.online',{state:'detached'})
+assert.deepEqual(errors,[])
+console.log('Invite, responsive layout and exit passed')
+}finally{await browser.close()}
+})()
