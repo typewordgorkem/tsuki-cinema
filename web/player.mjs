@@ -24,6 +24,7 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     pending,
     ignore = 0,
     timer,
+    watch,
     sharing,
     object,
     owns = false,
@@ -48,6 +49,7 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
   function reset() {
     tabs.reset();
     clearInterval(timer);
+    clearInterval(watch);
     clearTimeout(blocked);
     item = null;
     ready = false;
@@ -158,6 +160,14 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
       return;
     }
     if (item.kind === "youtube") {
+      // YouTube reports no state change for a seek while paused, so watch for it.
+      let last = 0;
+      watch = setInterval(() => {
+        if (!yt || !ready) return;
+        const now = snapshot();
+        if (!now.playing && Math.abs(now.time - last) > 0.5) publish();
+        last = now.time;
+      }, 1000);
       box.hidden = false;
       const target = document.createElement("div");
       box.append(target);
