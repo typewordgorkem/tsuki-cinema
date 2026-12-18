@@ -18,10 +18,17 @@
         <span>Cinema</span>
       </div>
       <div id="status" role="status">Bağlanıyor…</div>
-      <button id="invite" class="accent" data-icon="link">Davet et</button>
+      <button id="follow" class="accent" hidden>Otomatik takip</button><button id="invite" class="accent" data-icon="link">Davet et</button>
     </header>
     <main>
       <section id="stage">
+ <div id="platformPanel" hidden>
+ <small>SEKME EŞİTLEME</small><h2 id="serviceName"></h2>
+ <p>İkiniz de aynı bölümü kendi hesabınızda açın. Film bu sekmede yayınlanmaz. Kamera ve ses burada açık kalır.</p>
+ <div><a id="serviceLink" target="_blank" rel="noopener noreferrer">Platformu aç ↗</a><button id="count" class="accent">Birlikte say</button></div>
+ <p id="pair"></p>
+ <a href="https://github.com/typewordgorkem/tsuki-cinema#sekme-e%C5%9Fitleme" target="_blank" rel="noopener noreferrer">Otomatik eşitleme nasıl kurulur? ↗</a>
+ </div>
         <div id="welcome">
           <small>月 &nbsp; / &nbsp; TSUKI CINEMA</small>
           <h1>Bu gece ne<br /><em>izliyoruz?</em></h1>
@@ -111,7 +118,8 @@
         çubuktan ayrıca açabilirsin. Yankıyı önlemek için mümkünse yalnızca oyun
         sesini paylaş.
       </p>
-      <button id="display" class="accent" data-icon="cast">
+      <p>Netflix ve diğer korumalı videolarda siyah ekran oluşabilir. Bunun için Film seç → Sekme eşitleme kullan.</p>
+ <button id="display" class="accent" data-icon="cast">
         Ekran veya pencere seç
       </button>
       <div id="obs" hidden>
@@ -124,8 +132,8 @@
     <dialog id="picker">
       <button class="close" aria-label="Kapat" data-icon="x"></button>
       <h2>Film seç</h2>
-      <form id="urlForm">
-        <label for="url">YouTube veya doğrudan video bağlantısı</label>
+      <div id="catalog"></div><form id="urlForm">
+        <label for="url">YouTube, Netflix, platform veya video bağlantısı</label>
         <input
           type="url"
           id="url"
@@ -134,7 +142,9 @@
           autocomplete="off"
         /><button class="accent" data-icon="play">Birlikte izle</button>
       </form>
-      <p id="warning" role="alert"></p>
+      <p>Netflix ve benzeri servisler kendi sekmesinde açılır. İki kişinin de erişimi gerekir.</p>
+ <button id="anySite">Diğer platformlar · Sekme eşitleme</button>
+ <p id="warning" role="alert"></p>
       <div id="localFile">
         <hr />
         <button id="fileButton" data-icon="film">Cihazdan video paylaş</button

@@ -556,3 +556,14 @@ dialog {
     padding: 0 4px;
   }
 }
+#platformPanel{position:absolute;inset:0;overflow:auto;padding:5%;background:linear-gradient(90deg,#13101ff5,#171322ce),url(dusk.svg) center/cover}
+#platformPanel h2{font-size:clamp(21px,3vw,40px);margin:.4em 0}
+#platformPanel p{max-width:450px;color:#ddd6e4;font-size:clamp(12px,1.1vw,16px)}
+#platformPanel div{display:flex;gap:16px;align-items:center}
+#platformPanel a{color:var(--peach);font-size:14px}
+@media(max-width:650px){#platformPanel{padding:12px}#platformPanel small{display:none}#platformPanel p{margin:5px 0}#platformPanel h2{margin:0}#platformPanel button{height:32px;font-size:12px}#platformPanel a{font-size:12px}}
+#picker{width:min(580px,94vw)}
+#catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-height:29vh;overflow:auto;margin-bottom:18px;padding:3px}
+#catalog button{height:42px;justify-content:start;font-size:13px;gap:8px;padding:0 10px}
+#catalog button:before{content:'';background:var(--dot);width:7px;height:7px;border-radius:50%}
+@media(max-width:550px){#catalog{grid-template-columns:1fr 1fr}#follow{font-size:12px;padding:0 8px}}

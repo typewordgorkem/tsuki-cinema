@@ -36,6 +36,7 @@ jobs:
           npm run test:rtc
           node tests/cast.cjs
           node tests/ui.cjs
+          node tests/platform.cjs
           WEBKIT=1 node tests/ui.cjs
           if [ "$RUNNER_OS" = "Linux" ]; then
             sudo apt-get install -y ffmpeg
