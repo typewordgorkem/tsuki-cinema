@@ -11,6 +11,7 @@ Ev sahibi dahil beş kişilik film ve oyun odası. Görüntülü görüşme, eş
    İlk girişte takma ad ve avatar seçilir. Profil bu tarayıcıda saklanır ve alttaki **Profil** düğmesiyle değiştirilir. Seçilen fotoğraf 96×96 JPEG olarak küçültülür ve yalnızca odadakilere gönderilir.
 3. Kamera ve mikrofon ayrı ayrı açılır. Kapatmak cihazın ilgili medya izini durdurur. Kulaklık kullanılması önerilir.
    Alt çubuktaki gülen yüz düğmesi tepki menüsünü açar. Gönderilen tepki, gönderenin adıyla birlikte herkesin ekranında yükselip kaybolur. Hareket azaltma ayarı açıksa tepki yerinde belirip söner.
+   Konuşma balonu düğmesi sohbeti açar. Mesajlar yalnızca o an odada olanlara gider, sunucuda veya tarayıcıda saklanmaz. Sohbet kapalıyken gelen mesajlar sayaçla ve kısa bir bildirimle gösterilir.
 4. **Film seç** ile gömülmesine izin verilen YouTube videosu veya doğrudan HTTPS MP4, WebM ya da M4V adresi gir. Her cihaz kendi oynatıcısını çalıştırır. Herkes durdurup ileri sarabilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
 5. Yerel dosya paylaşımında dosyayı seçen kişi oynatmayı yönetir. Bu seçenek video.captureStream destekleyen tarayıcılarda görünür. Netflix ve diğer korumalı servislerde aşağıdaki sekme modunu kullan.
 

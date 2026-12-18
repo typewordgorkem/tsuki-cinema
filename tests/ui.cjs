@@ -111,6 +111,22 @@ const { chromium, webkit } = require("playwright"),
     await h.waitForFunction(() => !document.querySelector(".float"), null, {
       timeout: 8000,
     });
+    await g.click("#talk");
+    await g.fill("#chatText", "<b>merhaba</b> 🍿");
+    await g.press("#chatText", "Enter");
+    await h.waitForSelector("#unread:not([hidden])");
+    assert.equal(await h.innerText("#unread"), "1");
+    await h.click("#talk");
+    assert.equal(
+      await h.innerText("#messages li"),
+      "Yıldız\n<b>merhaba</b> 🍿",
+    );
+    assert.equal(await h.locator("#messages b").count(), 0);
+    assert(await h.locator("#unread").isHidden());
+    if (process.env.SHOTS)
+      await h.screenshot({ path: process.env.SHOTS + "chat.png" });
+    await h.click("#chatClose");
+    await g.click("#chatClose");
     for (const [width, height] of [
       [1350, 820],
       [390, 844],

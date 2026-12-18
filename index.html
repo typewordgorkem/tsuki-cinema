@@ -113,6 +113,13 @@
             data-icon="smile"
           ></button
           ><button
+            id="talk"
+            title="Sohbet"
+            aria-label="Sohbet"
+            data-icon="chat"
+          >
+            <b id="unread" hidden></b></button
+          ><button
             id="exit"
             title="Odadan ayrıl"
             aria-label="Odadan ayrıl"
@@ -288,6 +295,27 @@
       <button class="accent" id="restart">Yeni oda aç</button>
     </dialog>
     <div id="reactions" popover aria-label="Tepkiler"></div>
+    <section id="chat" popover="manual" aria-label="Sohbet">
+      <header>
+        <h2>Sohbet</h2>
+        <button
+          id="chatClose"
+          aria-label="Sohbeti kapat"
+          data-icon="x"
+        ></button>
+      </header>
+      <ol id="messages" aria-live="polite"></ol>
+      <p id="chatEmpty">Mesajlar yalnızca odadakilere gider ve kaydedilmez.</p>
+      <form id="chatForm">
+        <input
+          id="chatText"
+          maxlength="500"
+          autocomplete="off"
+          placeholder="Mesaj yaz"
+          aria-label="Mesaj"
+        /><button class="accent" aria-label="Gönder" data-icon="send"></button>
+      </form>
+    </section>
     <div id="notice" role="status" hidden></div>
   </body>
 </html>

@@ -5,6 +5,7 @@ import { connect, media, seats } from "./room.mjs";
 import { token, valid, profile } from "./core.mjs";
 import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
+import { chat } from "./chat.mjs";
 import { local } from "./mode.mjs";
 const $ = (id) => document.getElementById(id);
 const icons = {
@@ -20,6 +21,8 @@ const icons = {
   exit: "M2 15Q12 6 22 15l-3 4-4-3v-2H9v2l-4 3Z",
   x: "M6 6l12 12M6 18L18 6",
   edit: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
+  chat: "M4 5h16v11H9l-5 4z",
+  send: "M3 11l18-8-8 18-2-8z",
   smile:
     "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8 14a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01",
 };
@@ -246,6 +249,7 @@ function self() {
 self();
 const tour = guide(host);
 const emote = reactions(send);
+const talk = chat(send, toast);
 player = createPlayer({
   send,
   host,
@@ -286,7 +290,9 @@ room = await connect(secret, host, {
       p.tile.querySelector(".name").textContent = p.profile.name;
       if (first) toast(p.profile.name + " katıldı");
     }
-    emote.receive(m, p.profile?.name || "Katılımcı", from);
+    const name = p.profile?.name || "Katılımcı";
+    emote.receive(m, name, from);
+    talk.receive(m, name, from);
     player?.receive(m, from);
   },
   offline: clear,
