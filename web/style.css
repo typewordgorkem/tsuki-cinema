@@ -567,3 +567,16 @@ dialog {
 #catalog button{height:42px;justify-content:start;font-size:13px;gap:8px;padding:0 10px}
 #catalog button:before{content:'';background:var(--dot);width:7px;height:7px;border-radius:50%}
 @media(max-width:550px){#catalog{grid-template-columns:1fr 1fr}#follow{font-size:12px;padding:0 8px}}
+#guide{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;margin:0 0 16px;background:#211f2b;border:var(--border);border-radius:18px}
+#progress{font-size:11px;letter-spacing:.04em;margin-right:12px}
+#guide strong{font-size:14px}
+#guide p{margin:5px 0 0;color:#c7c1d2;max-width:760px}
+.actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.actions button,#helpGuide{font-size:13px;height:36px;padding:0 9px;background:transparent;border:none;color:#cec8da}
+#guideAction{background:#43313c;color:#ffd2c5;padding:0 14px}
+#back,#skip{font-size:22px}
+#helpGuide{text-decoration:underline;text-underline-offset:3px}
+.guided{outline:2px solid #ffb6ae;outline-offset:3px}
+.expanded #guide{display:none}
+@media(max-width:800px){#guide{align-items:start;flex-direction:column;padding:10px;gap:6px}#guide p{font-size:12px}#guide strong{font-size:13px}.actions{width:100%}#skip{margin-left:auto}#helpGuide{white-space:nowrap}footer span:last-child{display:none}}
+@media(orientation:landscape) and (max-height:520px){#guide{display:none}}

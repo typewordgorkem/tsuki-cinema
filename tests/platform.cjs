@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{
- const b=await chromium.launch()
+ const b=await chromium.launch({args:['--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns']})
  try{
   const h=await b.newPage(),g=await b.newPage()
   for(const p of [h,g]){p.on('pageerror',e=>{throw e});p.setDefaultTimeout(20000)}

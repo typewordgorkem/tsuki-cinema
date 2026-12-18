@@ -1,3 +1,4 @@
+import {guide} from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media } from "./room.mjs";
@@ -114,8 +115,9 @@ for (const [i, key] of ["cam", "mic"].entries())
         return;
       }
       track.onended = () => draw(i, null);
-      draw(i, track);
-    } catch {
+      draw(i, track);tour.done(key);
+    } catch (err) {
+      tour.blocked(key,err);
       toast(
         (i ? "Mikrofon" : "Kamera") +
           " açılamadı. Tarayıcı izinlerini kontrol et.",
@@ -157,6 +159,7 @@ if (!valid(secret)) {
   status("Geçersiz bağlantı");
   throw Error("Invalid invitation");
 }
+const tour=guide(host);
 player = createPlayer({ send, host, toast, link: () => rtc });
 broadcast({ player, toast, link: () => rtc });
 const hint = setTimeout(() => {
@@ -168,7 +171,7 @@ room = await connect(secret, host, {
     if (!rtc) status(host ? "Davet bekleniyor" : "Odaya katılıyor…");
   },
   online(iceServers) {
-    clearTimeout(hint);
+    clearTimeout(hint);if(host)tour.done("invite");
     document.body.classList.add("online");
     status("İkiniz de buradasınız");
     $("partner").textContent = "Partnerin";

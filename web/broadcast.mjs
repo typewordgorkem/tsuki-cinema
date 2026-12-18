@@ -1,3 +1,4 @@
+import { permission } from "./guide.mjs";
 const $ = (id) => document.getElementById(id);
 export function broadcast({ player, toast, link }) {
   const picker = $("broadcast"),
@@ -117,7 +118,7 @@ export function broadcast({ player, toast, link }) {
       stream?.getTracks().forEach((t) => t.stop());
       $("help").textContent =
         err.name === "NotAllowedError"
-          ? "Paylaşım iptal edildi veya izin verilmedi."
+          ? permission("display",err)
           : "Kaynak açılamadı. Seçimi veya tarayıcı izinlerini kontrol et.";
     }
   }
