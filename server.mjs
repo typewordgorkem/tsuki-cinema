@@ -21,15 +21,20 @@ app.get("/web/mode.mjs", (_, res) => {
   let relay = null;
   if (TURN_URL && TURN_SECRET) {
     const username = Math.floor(Date.now() / 1000 + 21600) + ":" + randomUUID();
-    const credential = createHmac("sha1", TURN_SECRET).update(username).digest("base64");
+    const credential = createHmac("sha1", TURN_SECRET)
+      .update(username)
+      .digest("base64");
     relay = {
       iceServers: [{ urls: TURN_URL.split(","), username, credential }],
       iceTransportPolicy: TURN_ONLY === "1" ? "relay" : "all",
     };
   }
-  res.set("Cache-Control", "no-store").type("js").send(
-    "export const local=true; export const relay=" + JSON.stringify(relay)
-  );
+  res
+    .set("Cache-Control", "no-store")
+    .type("js")
+    .send(
+      "export const local=true; export const relay=" + JSON.stringify(relay),
+    );
 });
 for (const dir of ["web", "vendor"])
   app.use("/" + dir, express.static(root + dir));

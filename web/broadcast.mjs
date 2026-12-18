@@ -110,7 +110,10 @@ export function broadcast({ player, toast, link }) {
             " FPS"
           : "Yayın hazır";
         $("stats").textContent =
-          quality + (report?.frameHeight < height ? " · Hedef " + height + "p" : "") + " · " + (hasSound ? "Ses açık" : "Sessiz");
+          quality +
+          (report?.frameHeight < height ? " · Hedef " + height + "p" : "") +
+          " · " +
+          (hasSound ? "Ses açık" : "Sessiz");
         if (player.stream === stream) setTimeout(stats, 2500);
       }
       stats();
@@ -118,7 +121,7 @@ export function broadcast({ player, toast, link }) {
       stream?.getTracks().forEach((t) => t.stop());
       $("help").textContent =
         err.name === "NotAllowedError"
-          ? permission("display",err)
+          ? permission("display", err)
           : "Kaynak açılamadı. Seçimi veya tarayıcı izinlerini kontrol et.";
     }
   }

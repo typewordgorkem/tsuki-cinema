@@ -40,7 +40,8 @@ const { chromium } = require("playwright");
     await h.click("#share .close");
     await h.waitForSelector("body.online");
     await h.click("#cast");
-    if (process.env.HEIGHT) await h.selectOption("#quality", process.env.HEIGHT + "-60");
+    if (process.env.HEIGHT)
+      await h.selectOption("#quality", process.env.HEIGHT + "-60");
     await h.selectOption("#sound", "none");
     await h.click("#display");
     await g.waitForFunction(
@@ -62,9 +63,14 @@ const { chromium } = require("playwright");
         };
       }),
     );
-    const dimensions = await g.locator("#film").evaluate(v=>[v.videoWidth,v.videoHeight]);
-    const height=Number(process.env.HEIGHT||1080);
-    require("node:assert/strict").deepEqual(dimensions,[height*16/9,height]);
+    const dimensions = await g
+      .locator("#film")
+      .evaluate((v) => [v.videoWidth, v.videoHeight]);
+    const height = Number(process.env.HEIGHT || 1080);
+    require("node:assert/strict").deepEqual(dimensions, [
+      (height * 16) / 9,
+      height,
+    ]);
     console.log(await h.innerText("#stats"));
   } finally {
     await b.close();

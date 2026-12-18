@@ -1,0 +1,92 @@
+// Bind only the two tabs explicitly selected from the toolbar.
+async function bind(tab) {
+  const id = tab.id;
+  const { room, film } = await chrome.storage.session.get(["room", "film"]);
+  if (id === room || id === film) {
+    await detach(id);
+    return;
+  }
+  const [{ result: role }] = await chrome.scripting.executeScript({
+    target: { tabId: id },
+    func: () => {
+      if (
+        document.querySelector("#platformPanel") &&
+        document.querySelector("#guide") &&
+        document.title === "Tsuki Cinema"
+      )
+        return "room";
+      return document.querySelector("video") ? "film" : "empty";
+    },
+  });
+  if (role === "empty" || (role === "film" && !room)) {
+    await badge(
+      id,
+      "!",
+      role === "empty"
+        ? "Önce filmi oynatıp duraklat."
+        : "Önce Tsuki Cinema sekmesini bağla.",
+    );
+    return;
+  }
+  const old = role === "room" ? room : film;
+  if (old) await detach(old);
+  await chrome.storage.session.set({ [role]: id });
+  await chrome.scripting.executeScript({
+    target: { tabId: id },
+    files: [role + ".js"],
+  });
+  await badge(
+    id,
+    role === "room" ? "ODA" : "▶",
+    "Eşitlemeyi kapatmak için tekrar tıkla",
+  );
+  if (role === "film") await notify(room, { attached: true });
+}
+async function badge(tabId, text, title) {
+  await chrome.action.setBadgeText({ tabId, text });
+  await chrome.action.setTitle({ tabId, title });
+}
+async function notify(tabId, data) {
+  if (tabId)
+    try {
+      await chrome.tabs.sendMessage(tabId, data);
+    } catch {}
+}
+async function detach(id) {
+  const { room, film } = await chrome.storage.session.get(["room", "film"]);
+  if (id !== room && id !== film) return;
+  const roles = id === room ? ["room", "film"] : ["film"];
+  await chrome.storage.session.remove(roles);
+  for (const tabId of id === room ? [room, film] : [film]) {
+    if (!tabId) continue;
+    await notify(tabId, { detach: true });
+    await badge(tabId, "", "Tsuki’ye bağla").catch(() => {});
+  }
+  if (id === film) await notify(room, { attached: false });
+}
+chrome.action.onClicked.addListener((tab) =>
+  bind(tab).catch(() => badge(tab.id, "!", "Bu sekmede erişim yok")),
+);
+chrome.tabs.onRemoved.addListener((id) => detach(id));
+chrome.runtime.onMessage.addListener((m, sender) => {
+  const id = sender.tab?.id;
+  if (!id) return;
+  if (m.unload) {
+    detach(id);
+    return;
+  }
+  chrome.storage.session.get(["room", "film"]).then(({ room, film }) => {
+    if (id === room && m.check) return notify(room, { attached: !!film });
+    if (id === film && m.blocked) return notify(room, { blocked: true });
+    if (
+      typeof m.playing !== "boolean" ||
+      !Number.isFinite(m.time) ||
+      m.time < 0 ||
+      m.time > 604800
+    )
+      return;
+    const state = { time: m.time, playing: m.playing, pulse: !!m.pulse };
+    if (id === room) notify(film, state);
+    if (id === film) notify(room, state);
+  });
+});

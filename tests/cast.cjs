@@ -51,7 +51,8 @@ const { chromium } = require("playwright"),
     assert(
       await h.evaluate(
         () =>
-          window.requested.video.width.ideal === 1920 && window.requested.video.height.ideal === 1080 &&
+          window.requested.video.width.ideal === 1920 &&
+          window.requested.video.height.ideal === 1080 &&
           window.requested.video.frameRate.ideal === 60 &&
           window.requested.audio,
       ),

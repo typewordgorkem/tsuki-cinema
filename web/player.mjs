@@ -1,5 +1,5 @@
-import {chooser} from "./catalog.mjs";
-import {platform,platformControls} from "./platform.mjs";
+import { chooser } from "./catalog.mjs";
+import { platform, platformControls } from "./platform.mjs";
 import { source, token, drift } from "./core.mjs";
 const $ = (id) => document.getElementById(id);
 let api;
@@ -28,7 +28,7 @@ export function createPlayer({ send, toast, host, link }) {
     sharing,
     object,
     owns = false;
-  const tabs=platformControls(send,host,toast);
+  const tabs = platformControls(send, host, toast);
   const shared = () => item?.kind === "file" || item?.kind === "screen";
   const snapshot = () => ({
     time: yt ? yt.getCurrentTime() : video.currentTime,
@@ -133,7 +133,10 @@ export function createPlayer({ send, toast, host, link }) {
     owns = mine;
     if (mine) send({ item });
     $("welcome").hidden = true;
-    if(item.kind==="platform"){tabs.show(item);return}
+    if (item.kind === "platform") {
+      tabs.show(item);
+      return;
+    }
     if (!shared() && host)
       timer = setInterval(() => {
         if (ready && snapshot().playing) publish(true);
@@ -206,21 +209,26 @@ export function createPlayer({ send, toast, host, link }) {
     $("warning").textContent = "";
     $("picker").showModal();
   };
-  function selectPlatform(desc){
-    if(!host){$("warning").textContent="Platformu ev sahibi seçer.";return}
-    start({...desc,key:token()},true);$("picker").close()
-    if(desc.raw)window.open(desc.raw,'_blank','noopener,noreferrer')
+  function selectPlatform(desc) {
+    if (!host) {
+      $("warning").textContent = "Platformu ev sahibi seçer.";
+      return;
+    }
+    start({ ...desc, key: token() }, true);
+    $("picker").close();
+    if (desc.raw) window.open(desc.raw, "_blank", "noopener,noreferrer");
   }
-  chooser(host,selectPlatform)
-  $("anySite").hidden=!host
-  $("anySite").onclick=()=>selectPlatform({kind:"platform",label:"Diğer platform",raw:""})
+  chooser(host, selectPlatform);
+  $("anySite").hidden = !host;
+  $("anySite").onclick = () =>
+    selectPlatform({ kind: "platform", label: "Diğer platform", raw: "" });
   $("urlForm").onsubmit = (e) => {
     e.preventDefault();
     try {
       const raw = $("url").value.trim();
-      const service=platform(raw)
-      if(service)return selectPlatform(service)
-      start({...source(raw),raw,key:token()},true);
+      const service = platform(raw);
+      if (service) return selectPlatform(service);
+      start({ ...source(raw), raw, key: token() }, true);
       $("picker").close();
     } catch (err) {
       $("warning").textContent = err.message;
@@ -265,12 +273,13 @@ export function createPlayer({ send, toast, host, link }) {
       if (m.item) {
         const { kind, raw, key } = m.item;
         if (typeof key !== "string" || key === item?.key) return;
-        if(kind==="platform"){
-          if(host)return;
-          const desc=raw===""?{kind,label:"Diğer platform",raw}:platform(raw);
-          if(desc)start({...desc,key},false);
-        }
-        else if (kind === "screen" || kind === "file") start({ kind, key }, false);
+        if (kind === "platform") {
+          if (host) return;
+          const desc =
+            raw === "" ? { kind, label: "Diğer platform", raw } : platform(raw);
+          if (desc) start({ ...desc, key }, false);
+        } else if (kind === "screen" || kind === "file")
+          start({ kind, key }, false);
         else
           try {
             start({ ...source(raw), raw, key }, false);

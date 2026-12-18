@@ -10,7 +10,19 @@
 2. Sekmeyi açık tut. Davetli, bağlantıyı güncel bir masaüstü tarayıcıda açar. Hesap ve eklenti gerekmez. Tarayıcı otomatik sesi engellerse sayfaya dokun.
 3. Kamera ve mikrofon ayrı ayrı açılır. Kapatmak cihazın ilgili medya izini durdurur. Kulaklık kullanılması önerilir.
 4. **Film seç** ile gömülmesine izin verilen YouTube videosu veya doğrudan HTTPS MP4, WebM ya da M4V adresi gir. İki cihaz kendi oynatıcısını çalıştırır. İki kişi de durdurup ileri sarabilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
-5. Yerel dosya paylaşımında dosyayı seçen kişi oynatmayı yönetir. Bu seçenek video.captureStream destekleyen tarayıcılarda görünür. Netflix ve diğer DRM korumalı hizmetler için oynatıcı entegrasyonu yoktur.
+5. Yerel dosya paylaşımında dosyayı seçen kişi oynatmayı yönetir. Bu seçenek video.captureStream destekleyen tarayıcılarda görünür. Netflix ve diğer korumalı servislerde aşağıdaki sekme modunu kullan.
+
+## Sekme eşitleme
+
+Katalogdaki 20 servis için bağlantı kısayolu bulunur. Katalogda görünmek, ilgili servisin tüm oynatıcılarında komut eşitlemesinin doğrulandığı anlamına gelmez. Üyelik, bölge, reklamlar, dil ve içerik erişimi her izleyicinin hesabına bağlıdır.
+
+1. Davetli **Otomatik takip** seçerse yeni bir bekleme sekmesi açılır. Sekmeyi kapatmadan odaya dön. Ev sahibi **Film seç** ile platform seçtiğinde iki kişi de sağlayıcının kendi sitesini kullanır. Otomatik açılış engellenirse **Platformu aç** düğmesine bas.
+2. Netflix için giriş sayfası veya adres kutusuna yapıştırılan başlık bağlantısı açılır. İki kişi de kendi hesabında aynı bölümü açıp duraklatır. Tanınmayan platformlar için **Diğer platformlar** seçilir ve iki izleyici de siteyi kendisi açar.
+3. Kurulumsuz kullanımda **Birlikte say** ortak geri sayımı başlatır. İkiniz de aynı anda oynatın.
+4. Otomatik komut eşitlemesi için iki bilgisayarda [Tsuki Sync](https://typewordgorkem.github.io/tsuki-cinema/web/tsuki-sync.zip) arşivini çıkar. Chrome’da `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle ile klasörü seç. Kaynaklar [extension](extension) dizinindedir.
+5. Eklenti simgesine önce Tsuki odasında, sonra film sekmesinde bas. ODA ve ▶ rozetleri etkin sekmeleri gösterir. Tekrar basarak bağlantıyı kes. Tam sayfa geçişi sonrasında tekrar bağlamak gerekebilir.
+
+Eklenti tarayıcının standart HTML video denetimlerini kullanır. Görüntüyü yakalamaz. DRM, hesap veya ödeme denetimlerini değiştirmez. Site oynatıcıyı gizliyorsa, başka bir alan adındaki çerçevede çalıştırıyorsa veya komutları reddediyorsa geri sayımı kullan. Testlerde iki ayrı Chromium profili ve örnek video kullanılmıştır.
 
 ## Oyun yayını
 

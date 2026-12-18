@@ -9,7 +9,7 @@ export async function connect(secret, host, events, options = {}) {
           Number(location.port) || (location.protocol === "https:" ? 443 : 80),
         secure: location.protocol === "https:",
         path: "/signal",
-        ...(relay ? {config:relay} : {}),
+        ...(relay ? { config: relay } : {}),
       }
     : {};
   const peer = new Peer(host ? id : undefined, { ...config, ...options });

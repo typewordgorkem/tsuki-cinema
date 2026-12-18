@@ -18,21 +18,37 @@
         <span>Cinema</span>
       </div>
       <div id="status" role="status">Bağlanıyor…</div>
-      <button id="follow" class="accent" hidden>Otomatik takip</button><button id="invite" class="accent" data-icon="link">Davet et</button>
+      <button id="follow" class="accent" hidden>Otomatik takip</button
+      ><button id="invite" class="accent" data-icon="link">Davet et</button>
     </header>
     <section id="guide" aria-label="Başlangıç rehberi">
-      <div aria-live="polite"><small id="progress"></small><strong id="instruction"></strong><p id="explain"></p></div>
-      <div class="actions"><button id="back" aria-label="Önceki adım">‹</button><button id="guideAction"></button><button id="forward"></button><button id="skip" aria-label="Rehberi kapat">×</button></div>
+      <div aria-live="polite">
+        <small id="progress"></small><strong id="instruction"></strong>
+        <p id="explain"></p>
+      </div>
+      <div class="actions">
+        <button id="back" aria-label="Önceki adım">‹</button
+        ><button id="guideAction"></button><button id="forward"></button
+        ><button id="skip" aria-label="Rehberi kapat">×</button>
+      </div>
     </section>
     <main>
       <section id="stage">
- <div id="platformPanel" hidden>
- <small>SEKME EŞİTLEME</small><h2 id="serviceName"></h2>
- <p>İkiniz de aynı bölümü kendi hesabınızda açın. Film bu sekmede yayınlanmaz. Kamera ve ses burada açık kalır.</p>
- <div><a id="serviceLink" target="_blank" rel="noopener noreferrer">Platformu aç ↗</a><button id="count" class="accent">Birlikte say</button></div>
- <p id="pair"></p>
- <a href="https://github.com/typewordgorkem/tsuki-cinema#sekme-e%C5%9Fitleme" target="_blank" rel="noopener noreferrer">Otomatik eşitleme nasıl kurulur? ↗</a>
- </div>
+        <div id="platformPanel" hidden>
+          <small>SEKME EŞİTLEME</small>
+          <h2 id="serviceName"></h2>
+          <p>
+            İkiniz de aynı bölümü kendi hesabınızda açın. Film bu sekmede
+            yayınlanmaz. Kamera ve ses burada açık kalır.
+          </p>
+          <div>
+            <a id="serviceLink" target="_blank" rel="noopener noreferrer"
+              >Platformu aç ↗</a
+            ><button id="count" class="accent">Birlikte say</button>
+          </div>
+          <p id="pair"></p>
+          <button id="howSync">Otomatik eşitleme kurulumu ↗</button>
+        </div>
         <div id="welcome">
           <small>月 &nbsp; / &nbsp; TSUKI CINEMA</small>
           <h1>Bu gece ne<br /><em>izliyoruz?</em></h1>
@@ -100,7 +116,8 @@
       </nav>
     </main>
     <footer>
-      <span id="mode"></span><button id="helpGuide">Rehberi aç</button><span>Kamera ve mikrofon başlangıçta kapalı</span>
+      <span id="mode"></span><button id="helpGuide">Rehberi aç</button
+      ><span>Kamera ve mikrofon başlangıçta kapalı</span>
     </footer>
     <dialog id="broadcast">
       <button class="close" aria-label="Kapat" data-icon="x"></button>
@@ -122,8 +139,11 @@
         çubuktan ayrıca açabilirsin. Yankıyı önlemek için mümkünse yalnızca oyun
         sesini paylaş.
       </p>
-      <p>Netflix ve diğer korumalı videolarda siyah ekran oluşabilir. Bunun için Film seç → Sekme eşitleme kullan.</p>
- <button id="display" class="accent" data-icon="cast">
+      <p>
+        Netflix ve diğer korumalı videolarda siyah ekran oluşabilir. Bunun için
+        Film seç → Sekme eşitleme kullan.
+      </p>
+      <button id="display" class="accent" data-icon="cast">
         Ekran veya pencere seç
       </button>
       <div id="obs" hidden>
@@ -133,11 +153,51 @@
         ><button id="obsStart">OBS görüntüsünü paylaş</button>
       </div>
     </dialog>
+    <dialog id="setup">
+      <button class="close" aria-label="Kapat" data-icon="x"></button>
+      <h2>Tsuki Sync</h2>
+      <p>
+        İki bilgisayarda da güncel Chrome kullanın. Eklenti yalnızca seçtiğin
+        iki sekmenin oynatma komutlarını eşitler.
+      </p>
+      <ol>
+        <li>
+          <a download href="web/tsuki-sync.zip">Eklentiyi indir</a> ve ZIP
+          dosyasını klasöre çıkar.
+        </li>
+        <li>
+          Adres çubuğuna <code>chrome://extensions</code> yaz. Geliştirici
+          modunu açıp Paketlenmemiş öğe yükle ile manifest.json bulunan klasörü
+          seç.
+        </li>
+        <li>
+          Yapboz simgesinden Tsuki Sync’i sabitle. Bu odada simgesine bas. ODA
+          işareti görünmeli.
+        </li>
+        <li>
+          Platform sekmesinde ikiniz de aynı bölümü açıp duraklatın. O sekmede
+          de eklentiye basın. ▶ işareti bağlantıyı gösterir.
+        </li>
+        <li>
+          İki oynatıcı bağlandığında biriniz oynatmayı başlatsın. Sayfayı
+          yenilersen sekmeyi yeniden bağla.
+        </li>
+      </ol>
+      <p id="syncStatus" role="status"></p>
+      <p>
+        Ünlem görürsen önce oda sekmesini bağla, ardından filmi açıp tekrar
+        dene. Oynatıcı eşitlenemiyorsa iki tarafta eklentiyi ayırıp geri sayımı
+        kullanın.
+      </p>
+    </dialog>
     <dialog id="picker">
       <button class="close" aria-label="Kapat" data-icon="x"></button>
       <h2>Film seç</h2>
-      <div id="catalog"></div><form id="urlForm">
-        <label for="url">YouTube, Netflix, platform veya video bağlantısı</label>
+      <div id="catalog"></div>
+      <form id="urlForm">
+        <label for="url"
+          >YouTube, Netflix, platform veya video bağlantısı</label
+        >
         <input
           type="url"
           id="url"
@@ -146,9 +206,12 @@
           autocomplete="off"
         /><button class="accent" data-icon="play">Birlikte izle</button>
       </form>
-      <p>Netflix ve benzeri servisler kendi sekmesinde açılır. İki kişinin de erişimi gerekir.</p>
- <button id="anySite">Diğer platformlar · Sekme eşitleme</button>
- <p id="warning" role="alert"></p>
+      <p>
+        Netflix ve benzeri servisler kendi sekmesinde açılır. İki kişinin de
+        erişimi gerekir.
+      </p>
+      <button id="anySite">Diğer platformlar · Sekme eşitleme</button>
+      <p id="warning" role="alert"></p>
       <div id="localFile">
         <hr />
         <button id="fileButton" data-icon="film">Cihazdan video paylaş</button
