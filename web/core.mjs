@@ -1,20 +1,39 @@
-export const token = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b=>b.toString(16).padStart(2,'0')).join('')
-export const valid = value => /^[0-9a-f]{48}$/.test(value)
-const bytes = s => new TextEncoder().encode(s)
-export async function sign(secret, message){
-  const key=await crypto.subtle.importKey('raw',bytes(secret),{name:'HMAC',hash:'SHA-256'},false,['sign'])
-  return Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',key,bytes(message))),b=>b.toString(16).padStart(2,'0')).join('')
+export const token = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+export const valid = (value) => /^[0-9a-f]{48}$/.test(value);
+const bytes = (s) => new TextEncoder().encode(s);
+export async function sign(secret, message) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    bytes(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return Array.from(
+    new Uint8Array(await crypto.subtle.sign("HMAC", key, bytes(message))),
+    (b) => b.toString(16).padStart(2, "0"),
+  ).join("");
 }
-export function source(raw){
-  const url=new URL(raw)
-  if(url.protocol!=='https:' || url.username || url.password) throw Error('HTTPS bağlantısı gerekli')
-  const domain=url.hostname.replace(/^(www|m)\./,'')
-  if(['youtube.com','youtu.be','youtube-nocookie.com'].includes(domain)){
-    const id=domain==='youtu.be'?url.pathname.slice(1):url.searchParams.get('v')||url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1]
-    if(!/^[\w-]{11}$/.test(id)) throw Error('YouTube bağlantısını kontrol et')
-    return {kind:'youtube',id}
+export function source(raw) {
+  const url = new URL(raw);
+  if (url.protocol !== "https:" || url.username || url.password)
+    throw Error("HTTPS bağlantısı gerekli");
+  const domain = url.hostname.replace(/^(www|m)\./, "");
+  if (["youtube.com", "youtu.be", "youtube-nocookie.com"].includes(domain)) {
+    const id =
+      domain === "youtu.be"
+        ? url.pathname.slice(1)
+        : url.searchParams.get("v") ||
+          url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
+    if (!/^[\w-]{11}$/.test(id)) throw Error("YouTube bağlantısını kontrol et");
+    return { kind: "youtube", id };
   }
-  if(!/\.(mp4|webm|m4v)$/i.test(url.pathname)) throw Error('YouTube ya da doğrudan MP4, WebM bağlantısı kullan')
-  return {kind:'video',id:url.href}
+  if (!/\.(mp4|webm|m4v)$/i.test(url.pathname))
+    throw Error("YouTube ya da doğrudan MP4, WebM bağlantısı kullan");
+  return { kind: "video", id: url.href };
 }
-export const drift = (now,target,playing) => Math.abs(now-target)>(playing?1.2:0.2)
+export const drift = (now, target, playing) =>
+  Math.abs(now - target) > (playing ? 1.2 : 0.2);
