@@ -91,6 +91,26 @@ const { chromium, webkit } = require("playwright"),
           .querySelector(".peer .avatar img")
           ?.src.startsWith("data:image/jpeg;base64,"),
     );
+    await g.click("#react");
+    await g.click("#reactions button:nth-child(2)");
+    await h.waitForFunction(() =>
+      [...document.querySelectorAll(".float")].some(
+        (f) => f.innerText.includes("😂") && f.innerText.includes("Yıldız"),
+      ),
+    );
+    assert.match(await g.innerText(".float"), /Sen/);
+    if (process.env.SHOTS)
+      await h.screenshot({ path: process.env.SHOTS + "emote.png" });
+    for (let i = 0; i < 40; i++)
+      await g.click("#reactions button:nth-child(1)", { noWaitAfter: true });
+    assert(
+      (await h.locator(".float").count()) <= 24,
+      "floating reactions stay bounded",
+    );
+    await g.keyboard.press("Escape");
+    await h.waitForFunction(() => !document.querySelector(".float"), null, {
+      timeout: 8000,
+    });
     for (const [width, height] of [
       [1350, 820],
       [390, 844],

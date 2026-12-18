@@ -72,3 +72,4 @@ export function profile(raw, fallback = "Misafir") {
         : 0;
   return { name: name || fallback, avatar };
 }
+export const emotes = ["💖", "😂", "😮", "👏", "🔥", "🍿", "😢", "🎉"];

@@ -1,0 +1,51 @@
+import { emotes } from "./core.mjs";
+const $ = (id) => document.getElementById(id);
+const gap = 150;
+export function reactions(send) {
+  const recent = new Map();
+  function show(index, name, from = "") {
+    const now = Date.now();
+    // Each sender gets a short cooldown and the stage keeps a bounded number.
+    if (now - (recent.get(from) || 0) < gap) return false;
+    if ($("floats").childElementCount >= 24) return false;
+    recent.set(from, now);
+    const el = document.createElement("div");
+    el.className = "float";
+    el.style.left = 6 + Math.random() * 78 + "%";
+    el.style.setProperty("--sway", (Math.random() * 2 - 1) * 28 + "px");
+    const face = document.createElement("span");
+    face.textContent = emotes[index];
+    const who = document.createElement("small");
+    who.textContent = name;
+    el.append(face, who);
+    el.onanimationend = () => el.remove();
+    $("floats").append(el);
+    return true;
+  }
+  emotes.forEach((emote, i) => {
+    const b = document.createElement("button");
+    b.textContent = emote;
+    b.setAttribute("aria-label", "Tepki " + emote);
+    b.onclick = () => {
+      if (show(i, "Sen")) send({ emote: i });
+    };
+    $("reactions").append(b);
+  });
+  $("reactions").addEventListener("toggle", (e) => {
+    if (e.newState !== "open") return;
+    const r = $("react").getBoundingClientRect(),
+      box = $("reactions");
+    box.style.left =
+      Math.min(
+        Math.max(r.left + r.width / 2, box.offsetWidth / 2 + 8),
+        innerWidth - box.offsetWidth / 2 - 8,
+      ) + "px";
+    box.style.top = Math.max(8, r.top - box.offsetHeight - 12) + "px";
+  });
+  return {
+    receive(m, name, from) {
+      if (Number.isInteger(m.emote) && m.emote >= 0 && m.emote < emotes.length)
+        show(m.emote, name, from);
+    },
+  };
+}
