@@ -31,9 +31,13 @@ const VIDEO =
     await h.click("#invite");
     const url = await h.inputValue("#address");
     await h.click("#share .close");
+    // The second guest comes back with a saved profile.
+    await guests[1].addInitScript(() =>
+      localStorage.setItem("tsuki-profile", '{"name":"Misafir 2","avatar":3}'),
+    );
     for (const [i, g] of guests.entries()) {
       await g.goto(url);
-      await named(g, "Misafir " + (i + 1));
+      if (!i) await named(g, "Misafir 1");
       await g.waitForSelector("body.online");
     }
     await h.waitForFunction(

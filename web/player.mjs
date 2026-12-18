@@ -26,7 +26,8 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     timer,
     sharing,
     object,
-    owns = false;
+    owns = false,
+    blocked;
   const tabs = platformControls(send, host, toast);
   const shared = () => item?.kind === "file" || item?.kind === "screen";
   const snapshot = () => ({
@@ -47,6 +48,7 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
   function reset() {
     tabs.reset();
     clearInterval(timer);
+    clearTimeout(blocked);
     item = null;
     ready = false;
     pending = null;
@@ -79,8 +81,14 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     $("welcome").hidden = false;
   }
   function play() {
-    if (yt) yt.playVideo();
-    else
+    clearTimeout(blocked);
+    if (yt) {
+      yt.playVideo();
+      // Browsers refuse playback with sound until the page has been touched once.
+      blocked = setTimeout(() => {
+        if (yt && ![1, 3].includes(yt.getPlayerState())) unlock.hidden = false;
+      }, 2500);
+    } else
       video
         .play()
         .then(() => (unlock.hidden = true))
@@ -103,8 +111,10 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
       if (yt) yt.seekTo(m.time, true);
       else video.currentTime = m.time;
     }
-    if (m.playing) play();
-    else if (yt) yt.pauseVideo();
+    if (m.playing) return play();
+    clearTimeout(blocked);
+    unlock.hidden = true;
+    if (yt) yt.pauseVideo();
     else video.pause();
   }
   function loaded() {
@@ -160,6 +170,7 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
             events: {
               onReady: loaded,
               onStateChange: (e) => {
+                if (e.data === 1) unlock.hidden = true;
                 if ([0, 1, 2].includes(e.data)) publish();
               },
               onError: (e) =>
