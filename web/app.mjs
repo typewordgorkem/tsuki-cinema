@@ -79,6 +79,9 @@ let room,
   player,
   limits;
 const devices = [null, null];
+// Pages builds live in v/<commit>/; a long-open tab can meet a newer guest.
+const build = document.baseURI.match(/\/v\/(\w+)\//)?.[1] || "dev";
+let warned = false;
 const peers = new Map();
 const send = (m) => room?.send(m);
 const state = (to) => send({ av: devices.map(Boolean), to });
@@ -209,6 +212,7 @@ function join(id, initiator, iceServers) {
   tune();
   refresh();
   state(id);
+  send({ build, to: id });
   // The room hears about a newcomer only after the profile is chosen.
   if (you.ready) send({ profile: you.me, to: id });
   player?.online();
@@ -283,6 +287,12 @@ room = await connect(secret, host, {
         p.video.play().catch(() => toast("Sesi açmak için ekrana dokun"));
       p.video.classList.toggle("show", !!m.av[0]);
       p.tile.querySelector(".mic").hidden = !!m.av[1];
+    }
+    if (typeof m.build === "string" && m.build !== build && !warned) {
+      warned = true;
+      toast(
+        "Odadakiler farklı sürüm kullanıyor. Sorun olursa herkes sayfayı yenilesin.",
+      );
     }
     if (m.profile) {
       const first = !p.profile;
