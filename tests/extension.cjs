@@ -33,15 +33,36 @@ const { chromium } = require("playwright"),
         ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
       const room = ctx.pages()[0],
         film = await ctx.newPage();
-      await film.route("**/sample", (r) =>
-        r.fulfill({
-          contentType: "text/html",
-          body: '<video src="/test.webm" controls></video>',
-        }),
+      const shadow =
+        '<tsuki-player></tsuki-player><script>customElements.define("tsuki-player", class extends HTMLElement { constructor() { super(); this.attachShadow({ mode: "open" }).innerHTML = \'<video src="/test.webm" controls></video>\'; } });</script>';
+      const html = (body) => (r) =>
+        r.fulfill({ contentType: "text/html", body });
+      // The second profile embeds its player in a frame and hides it in a
+      // shadow root, next to a foreign frame the extension cannot enter.
+      await film.route(
+        "**/sample",
+        html(
+          ctxs.length === 1
+            ? '<video src="/test.webm" controls></video>'
+            : '<iframe src="http://localhost:8374/ad"></iframe><iframe src="/inner" width="640" height="360"></iframe>',
+        ),
       );
-      await film.route("**/test.webm", (r) =>
-        r.fulfill({ contentType: "video/webm", path: process.env.MOVIE }),
-      );
+      await film.route("**/inner", html(shadow));
+      await film.route("**/ad", html("<p>ad</p>"));
+      await film.route("**/test.webm", (r) => {
+        // Range replies keep the sample seekable, as streaming sites are.
+        const data = fs.readFileSync(process.env.MOVIE),
+          start = Number(r.request().headers().range?.match(/\d+/)?.[0] || 0);
+        return r.fulfill({
+          status: 206,
+          contentType: "video/webm",
+          headers: {
+            "accept-ranges": "bytes",
+            "content-range": `bytes ${start}-${data.length - 1}/${data.length}`,
+          },
+          body: data.subarray(start),
+        });
+      });
       await film.goto("http://127.0.0.1:8374/sample");
       return { room, film, worker };
     }
@@ -65,19 +86,33 @@ const { chromium } = require("playwright"),
     await a.room.waitForFunction(() =>
       document.querySelector("#pair").innerText.includes("2 oynatıcı bağlı"),
     );
-    await a.film.locator("video").evaluate((v) => v.play());
-    await b.film.waitForFunction(
-      () => document.querySelector("video").currentTime > 0.9,
-    );
-    await b.film.locator("video").evaluate((v) => v.pause());
-    await a.film.waitForFunction(
-      () =>
-        document.querySelector("video").paused &&
-        document.querySelector("video").currentTime < 5,
-    );
+    const player = (side) =>
+      side.film.frames().find((f) => f.url().endsWith("/inner")) ||
+      side.film.mainFrame();
+    const state = (side) =>
+      player(side)
+        .locator("video")
+        .evaluate((v) => ({ t: v.currentTime, paused: v.paused }));
+    const until = async (side, ok) => {
+      for (let i = 0; i < 100 && !ok(await state(side)); i++)
+        await side.film.waitForTimeout(100);
+      assert.ok(ok(await state(side)), JSON.stringify(await state(side)));
+    };
+    await player(a)
+      .locator("video")
+      .evaluate((v) => v.play());
+    await until(b, (s) => s.t > 0.9);
+    await player(b)
+      .locator("video")
+      .evaluate((v) => v.pause());
+    await until(a, (s) => s.paused && s.t < 5);
+    await player(b)
+      .locator("video")
+      .evaluate((v) => (v.currentTime = 6));
+    await until(a, (s) => s.paused && Math.abs(s.t - 6) < 0.3);
     assert.equal(await a.room.locator("#film").isVisible(), false);
     console.log(
-      "Two separate extension profiles synchronized play and pause without video capture",
+      "Two extension profiles, one with a framed shadow DOM player, synchronized play, pause and seek",
     );
   } finally {
     await Promise.all(ctxs.map((c) => c.close()));

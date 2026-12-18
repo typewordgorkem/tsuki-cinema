@@ -6,8 +6,9 @@ async function bind(tab) {
     await detach(id);
     return;
   }
-  const [{ result: role }] = await chrome.scripting.executeScript({
-    target: { tabId: id },
+  // Vimeo and many local services play inside an embedded frame.
+  const found = await chrome.scripting.executeScript({
+    target: { tabId: id, allFrames: true },
     func: () => {
       if (
         document.querySelector("#platformPanel") &&
@@ -15,9 +16,17 @@ async function bind(tab) {
         document.title === "Tsuki Cinema"
       )
         return "room";
-      return document.querySelector("video") ? "film" : "empty";
+      const deep = (root) =>
+        [...root.querySelectorAll("*")].some(
+          (el) =>
+            el instanceof HTMLVideoElement ||
+            (el.shadowRoot && deep(el.shadowRoot)),
+        );
+      return deep(document) ? "film" : "empty";
     },
   });
+  const roles = found.map((f) => f.result);
+  const role = ["room", "film"].find((r) => roles.includes(r)) || "empty";
   if (role === "empty" || (role === "film" && !room)) {
     await badge(
       id,
@@ -32,9 +41,18 @@ async function bind(tab) {
   if (old) await detach(old);
   await chrome.storage.session.set({ [role]: id });
   await chrome.scripting.executeScript({
-    target: { tabId: id },
+    target: { tabId: id, allFrames: role === "film" },
     files: [role + ".js"],
   });
+  if (
+    role === "film" &&
+    /(^|\.)netflix\.com$/.test(new URL(tab.url || "https://x/").hostname)
+  )
+    await chrome.scripting.executeScript({
+      target: { tabId: id },
+      files: ["netflix.js"],
+      world: "MAIN",
+    });
   await badge(
     id,
     role === "room" ? "ODA" : "▶",

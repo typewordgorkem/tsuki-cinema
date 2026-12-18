@@ -115,3 +115,20 @@ test("profiles from other participants are sanitized", () => {
   const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
   assert.equal(profile({ avatar: jpeg }).avatar, jpeg);
 });
+test("the extension download matches the extension sources", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const unzip = (...args) =>
+    execFileSync("unzip", [...args], { encoding: "utf8" });
+  const files = readdirSync("extension").sort();
+  assert.deepEqual(
+    unzip("-Z1", "web/tsuki-sync.zip").trim().split("\n").sort(),
+    files,
+  );
+  for (const f of files)
+    assert.equal(
+      unzip("-p", "web/tsuki-sync.zip", f),
+      readFileSync("extension/" + f, "utf8"),
+      f,
+    );
+});
