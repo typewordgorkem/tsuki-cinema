@@ -1,6 +1,6 @@
 const {chromium,webkit}=require('playwright'),assert=require('node:assert/strict')
 ;(async()=>{
-const browser=await (process.env.WEBKIT?webkit:chromium).launch(process.env.WEBKIT?{}:{args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
+const browser=await (process.env.WEBKIT?webkit:chromium).launch(process.env.WEBKIT?{}:{args:['--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
 try{
 const h=await browser.newPage(),g=await browser.newPage()
 const errors=[]

@@ -1,3 +1,4 @@
+import {createPlayer} from "./player.mjs"
 import {connect,media} from './room.mjs'
 import {token,valid} from './core.mjs'
 import {local} from './mode.mjs'
@@ -81,6 +82,7 @@ $('exit').onclick=()=>{leave();$('end').showModal()}
 $('end').oncancel=e=>e.preventDefault()
 $('restart').onclick=()=>location.replace(location.pathname+'?new='+Date.now())
 if(!valid(secret)){status('Geçersiz bağlantı');throw Error('Invalid invitation')}
+player=createPlayer({send,host,toast,link:()=>rtc})
 room=await connect(secret,host,{
  ready(){if(!rtc)status(host?'Davet bekleniyor':'Odaya katılıyor…')},
  online(){

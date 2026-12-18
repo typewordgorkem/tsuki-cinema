@@ -63,3 +63,5 @@ nav{padding:8px}.tools{gap:7px}.tools button,#wide{width:42px;height:42px}.tile 
 }
 @media(orientation:landscape) and (max-height:520px){header,footer{display:none}main{grid-template-columns:3.34fr 1fr;margin:auto;max-width:185vh;gap:6px}aside{height:auto;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:6px}h1{font-size:10vh}nav{padding:3px}.avatar{height:42px;font-size:23px}}
 @media(max-width:560px){#welcome{padding:5%}#welcome h1{margin:.25em 0 .44em}}
+#streamBar{position:absolute;z-index:3;top:12px;right:12px;display:flex;align-items:center;gap:12px;background:#11121cef;border-radius:14px;padding-left:12px;font-size:12px}
+#stop{background:#622c39;height:38px}
