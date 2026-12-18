@@ -124,6 +124,8 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     const stream = item && streamOf(item.from);
     if (!stream || !shared() || owns || video.srcObject === stream) return;
     video.hidden = false;
+    // A live share has no timeline; a local pause would only freeze this view.
+    video.controls = false;
     video.srcObject = stream;
     play();
   }
@@ -160,9 +162,15 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
               onStateChange: (e) => {
                 if ([0, 1, 2].includes(e.data)) publish();
               },
-              onError: () =>
+              onError: (e) =>
                 toast(
-                  "Bu video gömülü oynatmaya izin vermiyor veya kullanılamıyor",
+                  [101, 150].includes(e.data)
+                    ? "Bu video başka sitelerde oynatılmaya izin vermiyor"
+                    : e.data === 100
+                      ? "Video bulunamadı veya gizli"
+                      : e.data === 2
+                        ? "YouTube bağlantısını kontrol et"
+                        : "YouTube oynatıcısı durdu. Sayfayı yenileyip tekrar dene",
                 ),
             },
           });

@@ -78,6 +78,7 @@ node tests/ui.cjs
 WEBKIT=1 node tests/ui.cjs
 node tests/cast.cjs
 node tests/group.cjs
+node tests/youtube.cjs  # İnternet gerekir, CI'da çalışmaz
 node tests/motion.cjs
 HEIGHT=720 node tests/motion.cjs
 ```

@@ -1056,3 +1056,18 @@ footer > span:nth-child(2) {
     width: auto;
   }
 }
+[data-people="3"] .tile > span,
+[data-people="4"] .tile > span,
+[data-people="5"] .tile > span {
+  top: 10px;
+  bottom: auto;
+  left: 10px;
+  right: auto;
+}
+[data-people="3"] .tile label,
+[data-people="4"] .tile label,
+[data-people="5"] .tile label {
+  left: 8px;
+  bottom: 8px;
+  max-width: calc(100% - 16px);
+}
