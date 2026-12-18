@@ -38,7 +38,7 @@
           <small>SEKME EŞİTLEME</small>
           <h2 id="serviceName"></h2>
           <p>
-            İkiniz de aynı bölümü kendi hesabınızda açın. Film bu sekmede
+            Herkes aynı bölümü kendi hesabında açsın. Film bu sekmede
             yayınlanmaz. Kamera ve ses burada açık kalır.
           </p>
           <div>
@@ -63,19 +63,25 @@
           İzlemeye başla
         </button>
       </section>
-      <aside>
-        <div class="tile" id="other">
-          <div class="avatar">☾</div>
-          <video id="remote" autoplay playsinline></video
-          ><label><i></i><span id="partner">Bekleniyor</span></label
-          ><span id="remoteMic" data-icon="mute"></span>
-        </div>
+      <aside id="people">
         <div class="tile" id="own">
           <div class="avatar">☀</div>
           <video id="self" autoplay muted playsinline></video><label>Sen</label
           ><span id="myMic" data-icon="mute"></span>
         </div>
+        <div class="tile" id="waiting">
+          <div class="avatar">☾</div>
+          <label><i></i><span>Bekleniyor</span></label>
+        </div>
       </aside>
+      <template id="peerTile">
+        <div class="tile peer">
+          <div class="avatar">☾</div>
+          <video autoplay playsinline></video
+          ><label><i></i><span class="name">Katılımcı</span></label
+          ><span class="mic" data-icon="mute"></span>
+        </div>
+      </template>
       <nav>
         <button id="change" data-icon="film">Film seç</button>
         <div class="tools">
@@ -157,8 +163,8 @@
       <button class="close" aria-label="Kapat" data-icon="x"></button>
       <h2>Tsuki Sync</h2>
       <p>
-        İki bilgisayarda da güncel Chrome kullanın. Eklenti yalnızca seçtiğin
-        iki sekmenin oynatma komutlarını eşitler.
+        Her bilgisayarda güncel Chrome kullanın. Eklenti yalnızca seçtiğin iki
+        sekmenin oynatma komutlarını eşitler.
       </p>
       <ol>
         <li>
@@ -175,11 +181,11 @@
           işareti görünmeli.
         </li>
         <li>
-          Platform sekmesinde ikiniz de aynı bölümü açıp duraklatın. O sekmede
-          de eklentiye basın. ▶ işareti bağlantıyı gösterir.
+          Platform sekmesinde herkes aynı bölümü açıp duraklatın. O sekmede de
+          eklentiye basın. ▶ işareti bağlantıyı gösterir.
         </li>
         <li>
-          İki oynatıcı bağlandığında biriniz oynatmayı başlatsın. Sayfayı
+          Oynatıcılar bağlandığında biriniz oynatmayı başlatsın. Sayfayı
           yenilersen sekmeyi yeniden bağla.
         </li>
       </ol>
@@ -207,7 +213,7 @@
         /><button class="accent" data-icon="play">Birlikte izle</button>
       </form>
       <p>
-        Netflix ve benzeri servisler kendi sekmesinde açılır. İki kişinin de
+        Netflix ve benzeri servisler kendi sekmesinde açılır. Her izleyicinin
         erişimi gerekir.
       </p>
       <button id="anySite">Diğer platformlar · Sekme eşitleme</button>
@@ -223,7 +229,7 @@
       <button class="close" aria-label="Kapat" data-icon="x"></button>
       <h2>Davet bağlantısı</h2>
       <p>
-        Bu sekmeyi açık tut. Bağlantıyı yalnızca birlikte izleyeceğin kişiyle
+        Bu sekmeyi açık tut. Bağlantıyı yalnızca birlikte izleyeceğin kişilerle
         paylaş.
       </p>
       <input readonly id="address" aria-label="Davet bağlantısı" /><button

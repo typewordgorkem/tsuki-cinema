@@ -32,11 +32,11 @@ const { chromium } = require("playwright");
               ready() {
                 if (host) open(false);
               },
-              online() {
+              join(id, initiator, ice) {
                 console.log("online", host);
                 rtc = media(
-                  host,
-                  conn.send,
+                  initiator,
+                  (m) => conn.send({ ...m, to: id }),
                   (i, s) => {
                     if (i) return;
                     for (const t of s.getTracks())
@@ -46,10 +46,12 @@ const { chromium } = require("playwright");
                       };
                   },
                   reject,
+                  ice,
                 );
                 rtc.update(0, stream.getVideoTracks()[0]);
                 rtc.update(1, stream.getAudioTracks()[0]);
               },
+              leave() {},
               message: (m) => rtc.handle(m),
               offline() {},
               busy() {},

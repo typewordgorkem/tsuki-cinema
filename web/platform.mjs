@@ -3,8 +3,8 @@ const $ = (id) => document.getElementById(id);
 export function platformControls(send, host, toast) {
   let key,
     countdown,
-    linked = false,
-    partner = false;
+    linked = false;
+  const paired = new Set();
   let followWindow = null;
   function follow() {
     const open = followWindow && !followWindow.closed;
@@ -35,11 +35,13 @@ export function platformControls(send, host, toast) {
     $("syncStatus").textContent =
       (linked ? "Sen bağlandın" : "Senin sekmen bekleniyor") +
       " · " +
-      (partner ? "Partnerin bağlandı" : "Partnerin bekleniyor");
+      (paired.size
+        ? paired.size + " izleyici daha bağlandı"
+        : "Diğer izleyiciler bekleniyor");
     $("pair").textContent = linked
-      ? partner
-        ? "İki oynatıcı bağlı"
-        : "Sen bağlandın · Partnerin bekleniyor"
+      ? paired.size
+        ? paired.size + 1 + " oynatıcı bağlı"
+        : "Sen bağlandın · Diğer izleyiciler bekleniyor"
       : "Eklentisiz izlemek için geri sayımı başlat.";
   }
   function count() {
@@ -113,21 +115,26 @@ export function platformControls(send, host, toast) {
     },
     reset() {
       key = null;
-      partner = false;
+      paired.clear();
       linked = false;
       clearInterval(countdown);
       $("platformPanel").hidden = true;
       $("count").textContent = "Birlikte say";
     },
     offline() {
-      partner = false;
+      paired.clear();
       label();
     },
-    receive(m) {
+    left(id) {
+      paired.delete(id);
+      label();
+    },
+    receive(m, from) {
       if (!key) return;
       if (m.count === key) count();
       if (m.paired === key) {
-        partner = !!m.active;
+        if (m.active) paired.add(from);
+        else paired.delete(from);
         if (!m.reply) send({ paired: key, active: linked, reply: true });
         label();
       }

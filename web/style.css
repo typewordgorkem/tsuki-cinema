@@ -163,8 +163,15 @@ em {
 }
 aside {
   display: grid;
-  grid-template-rows: 1fr 1fr;
+  grid-auto-rows: 1fr;
   gap: 16px;
+  min-height: 0;
+}
+[data-people="3"] aside,
+[data-people="4"] aside,
+[data-people="5"] aside {
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 .tile {
   display: grid;
@@ -201,6 +208,14 @@ aside {
   left: auto;
   right: 14px;
   padding: 6px;
+}
+.tile label {
+  max-width: calc(100% - 64px);
+}
+.tile label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tile svg {
   width: 17px;
@@ -369,11 +384,19 @@ body.expanded {
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  aside {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto;
+  aside,
+  [data-people] aside {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(50% - 6px);
+    overflow-x: auto;
     height: min(28vh, 35vw);
     gap: 12px;
+  }
+  [data-people="3"] aside,
+  [data-people="4"] aside,
+  [data-people="5"] aside {
+    grid-auto-columns: 42%;
   }
   h1 {
     font-size: 8vw;
@@ -457,10 +480,13 @@ body.expanded {
     max-width: 185vh;
     gap: 6px;
   }
-  aside {
+  aside,
+  [data-people] aside {
     height: auto;
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
+    grid-auto-flow: row;
+    grid-auto-rows: calc(50% - 3px);
+    overflow-y: auto;
     gap: 6px;
   }
   h1 {

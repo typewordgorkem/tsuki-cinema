@@ -1,5 +1,9 @@
 import { local, relay } from "./mode.mjs";
 import { sign, token, valid } from "./core.mjs";
+// Guests prove the invitation to the host, which relays room messages and
+// stamps the sender so a guest cannot speak for someone else.
+export const seats = 4;
+const ident = (v) => typeof v === "string" && v.length > 0 && v.length <= 64;
 export async function connect(secret, host, events, options = {}) {
   const id = "tsuki-" + (await sign(secret, "room")).slice(0, 40);
   const config = local
@@ -13,28 +17,56 @@ export async function connect(secret, host, events, options = {}) {
       }
     : {};
   const peer = new Peer(host ? id : undefined, { ...config, ...options });
-  let active,
-    pending,
+  const guests = new Map(),
+    pending = new Set();
+  let link,
+    ice,
     timer,
     closed = false,
     retry = 0;
-  const send = (data) => {
-    if (active?.open) active.send(data);
-  };
+  const others = (skip) => [...guests].filter(([k]) => k !== skip);
+  function send(data) {
+    if (!host) return link?.open && link.send(data);
+    const targets = data.to ? [[data.to, guests.get(data.to)]] : others();
+    for (const [, c] of targets) if (c?.open) c.send(data);
+  }
   const again = () => {
-    if (host || closed || active) return;
+    if (host || closed || link || pending.size) return;
     clearTimeout(timer);
     timer = setTimeout(dial, Math.min(12000, 1500 * ++retry));
   };
+  function relayed(c, m) {
+    const from = c.peer;
+    if (m.to && m.to !== "host") {
+      const target = guests.get(m.to);
+      if (target?.open) target.send({ ...m, from });
+      return;
+    }
+    events.message(m, from);
+    if (!m.to)
+      for (const [, o] of others(from)) if (o.open) o.send({ ...m, from });
+  }
+  function hostMessage(m) {
+    if (!m.from) {
+      if (Array.isArray(m.peers))
+        m.peers.filter(ident).forEach((p) => events.join(p, false, ice));
+      if (ident(m.joined) && m.joined !== peer.id)
+        events.join(m.joined, true, ice);
+      if (ident(m.left)) events.leave(m.left);
+      if (m.peers || m.joined || m.left) return;
+    } else if (!ident(m.from) || m.from === peer.id) return;
+    events.message(m, m.from || "host");
+  }
   function setup(c) {
-    if (active || pending) {
+    if (host && guests.size + pending.size >= seats) {
       c.on("open", () => {
         c.send({ busy: true });
         setTimeout(() => c.close(), 300);
       });
       return;
     }
-    pending = c;
+    pending.add(c);
+    let verified = false;
     const nonce = token();
     const limit = setTimeout(() => {
       c.close();
@@ -42,9 +74,18 @@ export async function connect(secret, host, events, options = {}) {
     }, 18000);
     function lost() {
       clearTimeout(limit);
-      if (active !== c && pending !== c) return;
-      active = pending = null;
-      events.offline();
+      pending.delete(c);
+      if (host) {
+        if (guests.get(c.peer) !== c) return;
+        guests.delete(c.peer);
+        events.leave(c.peer);
+        send({ left: c.peer });
+        return;
+      }
+      if (link === c) {
+        link = null;
+        events.offline();
+      }
       again();
     }
     c.on("close", lost);
@@ -54,11 +95,11 @@ export async function connect(secret, host, events, options = {}) {
     });
     c.on("data", async (m) => {
       if (!m || typeof m !== "object") return;
-      if (c === active) {
-        events.message(m);
+      if (verified) {
+        if (host) relayed(c, m);
+        else hostMessage(m);
         return;
       }
-      if (c !== pending) return;
       if (!host && m.busy) {
         events.busy();
         return;
@@ -75,7 +116,7 @@ export async function connect(secret, host, events, options = {}) {
         secret,
         (host ? "guest:" : "host:") + nonce + ":" + m.challenge,
       );
-      if (m.proof !== check || pending !== c) {
+      if (m.proof !== check || !pending.has(c)) {
         c.close();
         return;
       }
@@ -85,14 +126,24 @@ export async function connect(secret, host, events, options = {}) {
           proof: await sign(secret, "host:" + m.challenge + ":" + nonce),
         });
       clearTimeout(limit);
-      pending = null;
-      active = c;
-      retry = 0;
-      events.online(c.peerConnection.getConfiguration().iceServers);
+      pending.delete(c);
+      verified = true;
+      ice = c.peerConnection.getConfiguration().iceServers;
+      if (host) {
+        // Newcomers learn the room first; existing members then call them.
+        c.send({ peers: [...guests.keys()] });
+        send({ joined: c.peer });
+        guests.set(c.peer, c);
+        events.join(c.peer, true, ice);
+      } else {
+        link = c;
+        retry = 0;
+        events.join("host", false, ice);
+      }
     });
   }
   function dial() {
-    if (!closed && !host && !pending && !active)
+    if (!closed && !host && !pending.size && !link)
       setup(peer.connect(id, { reliable: true, serialization: "json" }));
   }
   peer.on("open", () => {
@@ -102,8 +153,8 @@ export async function connect(secret, host, events, options = {}) {
   peer.on("connection", (c) => (host ? setup(c) : c.close()));
   peer.on("error", (e) => {
     if (e.type === "peer-unavailable") {
-      pending?.close();
-      pending = null;
+      for (const c of pending) c.close();
+      pending.clear();
       events.offline();
       again();
     } else events.error(e.type);

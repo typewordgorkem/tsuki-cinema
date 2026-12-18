@@ -14,7 +14,7 @@ function youtube() {
     });
   return api;
 }
-export function createPlayer({ send, toast, host, link }) {
+export function createPlayer({ send, toast, host, link, streamOf }) {
   const video = $("film"),
     box = $("youtube"),
     unlock = $("unlock");
@@ -24,7 +24,6 @@ export function createPlayer({ send, toast, host, link }) {
     pending,
     ignore = 0,
     timer,
-    remote,
     sharing,
     object,
     owns = false;
@@ -122,9 +121,10 @@ export function createPlayer({ send, toast, host, link }) {
     link()?.update(3, sharing.getAudioTracks()[0]);
   }
   function view() {
-    if (!remote || !shared() || owns) return;
+    const stream = item && streamOf(item.from);
+    if (!stream || !shared() || owns || video.srcObject === stream) return;
     video.hidden = false;
-    video.srcObject = remote;
+    video.srcObject = stream;
     play();
   }
   function start(desc, mine, file) {
@@ -251,9 +251,10 @@ export function createPlayer({ send, toast, host, link }) {
     get stream() {
       return sharing;
     },
-    remote(stream) {
-      remote = stream;
-      view();
+    remote: view,
+    left(id) {
+      tabs.left(id);
+      if (item && !owns && shared() && item.from === id) reset();
     },
     online() {
       if (owns && item) {
@@ -264,12 +265,11 @@ export function createPlayer({ send, toast, host, link }) {
     },
     offline() {
       tabs.offline();
-      remote = null;
       if (shared() || !owns) reset();
     },
     close: reset,
-    receive(m) {
-      tabs.receive(m);
+    receive(m, from) {
+      tabs.receive(m, from);
       if (m.item) {
         const { kind, raw, key } = m.item;
         if (typeof key !== "string" || key === item?.key) return;
@@ -279,7 +279,7 @@ export function createPlayer({ send, toast, host, link }) {
             raw === "" ? { kind, label: "Diğer platform", raw } : platform(raw);
           if (desc) start({ ...desc, key }, false);
         } else if (kind === "screen" || kind === "file")
-          start({ kind, key }, false);
+          start({ kind, key, from }, false);
         else
           try {
             start({ ...source(raw), raw, key }, false);

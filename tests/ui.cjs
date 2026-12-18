@@ -75,10 +75,10 @@ const { chromium, webkit } = require("playwright"),
       }
       for (const p of [h, g])
         await p.waitForFunction(
-          () => document.querySelector("#remote").videoWidth > 0,
+          () => document.querySelector(".peer video").videoWidth > 0,
         );
       await g.click("#cam");
-      await h.waitForSelector("#remote.show", { state: "detached" });
+      await h.waitForSelector(".peer video.show", { state: "detached" });
     }
     await g.click("#exit");
     await h.waitForSelector("body.online", { state: "detached" });

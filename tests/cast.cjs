@@ -39,8 +39,8 @@ const { chromium } = require("playwright"),
     await h.click("#cast");
     await h.click("#display");
     await g.waitForFunction(() =>
-      ["remote", "film"].every((id) => {
-        const v = document.getElementById(id);
+      [".peer video", "#film"].every((id) => {
+        const v = document.querySelector(id);
         return (
           v.videoWidth > 0 &&
           v.currentTime > 0 &&

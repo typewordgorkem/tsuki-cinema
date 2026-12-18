@@ -60,7 +60,7 @@ const { chromium } = require("playwright"),
       });
     }
     await a.room.waitForFunction(() =>
-      document.querySelector("#pair").innerText.includes("İki oynatıcı"),
+      document.querySelector("#pair").innerText.includes("2 oynatıcı bağlı"),
     );
     await a.film.locator("video").evaluate((v) => v.play());
     await b.film.waitForFunction(

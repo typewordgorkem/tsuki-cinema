@@ -1,7 +1,7 @@
 import { guide } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
-import { connect, media } from "./room.mjs";
+import { connect, media, seats } from "./room.mjs";
 import { token, valid } from "./core.mjs";
 import { local } from "./mode.mjs";
 const $ = (id) => document.getElementById(id);
@@ -66,13 +66,33 @@ $("wide").onclick = async () => {
     document.body.classList.toggle("expanded");
   }
 };
-let rtc,
-  room,
+let room,
   ended = false,
-  player;
+  player,
+  limits;
 const devices = [null, null];
+const peers = new Map();
 const send = (m) => room?.send(m);
-const state = () => send({ av: devices.map(Boolean) });
+const state = (to) => send({ av: devices.map(Boolean), to });
+// One connection per participant: every upload is encoded once per viewer.
+const mesh = {
+  update(i, track) {
+    for (const p of peers.values()) p.rtc.update(i, track);
+  },
+  setLimits(next) {
+    limits = next;
+    tune();
+  },
+  async metrics() {
+    for (const p of peers.values()) return p.rtc.metrics();
+  },
+};
+function tune() {
+  if (!limits) return;
+  const max = limits.maxBitrate;
+  const maxBitrate = Math.round(Math.max(max / (peers.size || 1), max * 0.4));
+  for (const p of peers.values()) p.rtc.setLimits({ ...limits, maxBitrate });
+}
 function draw(i, track) {
   const key = i ? "mic" : "cam",
     el = $(key),
@@ -86,7 +106,7 @@ function draw(i, track) {
     $("self").srcObject = track ? new MediaStream([track]) : null;
     $("self").classList.toggle("show", active);
   } else $("myMic").hidden = active;
-  rtc?.update(i, track);
+  mesh.update(i, track);
   state();
 }
 for (const [i, key] of ["cam", "mic"].entries())
@@ -127,15 +147,63 @@ for (const [i, key] of ["cam", "mic"].entries())
       $(key).disabled = false;
     }
   };
+function refresh() {
+  const n = peers.size;
+  document.body.classList.toggle("online", n > 0);
+  document.body.classList.toggle("full", n >= seats);
+  $("waiting").hidden = n > 0;
+  document.body.dataset.people = String(n + 1);
+  status(
+    n
+      ? n + 1 + " kişi odada"
+      : host
+        ? "Davet bekleniyor"
+        : "Ev sahibi bekleniyor…",
+  );
+}
+function drop(id) {
+  const p = peers.get(id);
+  if (!p) return;
+  peers.delete(id);
+  p.rtc.close();
+  p.tile.remove();
+  player?.left(id);
+  if (!peers.size) player?.offline();
+  tune();
+  refresh();
+}
+function join(id, initiator, iceServers) {
+  drop(id);
+  const tile = $("peerTile").content.firstElementChild.cloneNode(true),
+    video = tile.querySelector("video");
+  icon(tile.querySelector(".mic"), "mute");
+  tile.dataset.peer = id;
+  $("people").append(tile);
+  const p = { tile, video, share: null };
+  p.rtc = media(
+    initiator,
+    (m) => send({ ...m, to: id }),
+    (index, stream) => {
+      if (index) {
+        p.share = stream;
+        player?.remote();
+        return;
+      }
+      video.srcObject = stream;
+      video.play().catch(() => {});
+    },
+    () => toast("Medya bağlantısı kurulamadı. Farklı bir ağ deneyin."),
+    iceServers,
+  );
+  peers.set(id, p);
+  devices.forEach((t, i) => p.rtc.update(i, t));
+  tune();
+  refresh();
+  state(id);
+  player?.online();
+}
 function clear() {
-  rtc?.close();
-  rtc = null;
-  document.body.classList.remove("online");
-  $("remote").srcObject = null;
-  $("remote").classList.remove("show");
-  $("remoteMic").hidden = false;
-  $("partner").textContent = "Bekleniyor";
-  player?.offline();
+  for (const id of [...peers.keys()]) drop(id);
 }
 function leave() {
   ended = true;
@@ -161,59 +229,42 @@ if (!valid(secret)) {
   throw Error("Invalid invitation");
 }
 const tour = guide(host);
-player = createPlayer({ send, host, toast, link: () => rtc });
-broadcast({ player, toast, link: () => rtc });
+player = createPlayer({
+  send,
+  host,
+  toast,
+  link: () => mesh,
+  streamOf: (id) => peers.get(id)?.share,
+});
+broadcast({ player, toast, link: () => mesh });
 const hint = setTimeout(() => {
-  if (!rtc && !ended && !host)
+  if (!peers.size && !ended && !host)
     toast("Bağlantı gecikirse iki tarafta da mikrofon iznini kontrol edin.");
 }, 14000);
 room = await connect(secret, host, {
   ready() {
-    if (!rtc) status(host ? "Davet bekleniyor" : "Odaya katılıyor…");
+    if (!peers.size) status(host ? "Davet bekleniyor" : "Odaya katılıyor…");
   },
-  online(iceServers) {
+  join(id, initiator, iceServers) {
     clearTimeout(hint);
     if (host) tour.done("invite");
-    document.body.classList.add("online");
-    status("İkiniz de buradasınız");
-    $("partner").textContent = "Partnerin";
-    rtc = media(
-      host,
-      send,
-      (index, stream) => {
-        if (index) {
-          player?.remote(stream);
-          return;
-        }
-        $("remote").srcObject = stream;
-        $("remote")
-          .play()
-          .catch(() => {});
-      },
-      () => toast("Medya bağlantısı kurulamadı. Farklı bir ağ deneyin."),
-      iceServers,
-    );
-    devices.forEach((t, i) => rtc.update(i, t));
-    state();
-    player?.online();
+    join(id, initiator, iceServers);
   },
-  message(m) {
+  leave: drop,
+  message(m, from) {
+    const p = peers.get(from);
+    if (!p) return;
     if (m.sdp || m.ice)
-      rtc?.handle(m).catch(() => toast("Medya bağlantısı kesildi"));
+      p.rtc.handle(m).catch(() => toast("Medya bağlantısı kesildi"));
     if (Array.isArray(m.av)) {
-      if (m.av[1] && $("remote").paused)
-        $("remote")
-          .play()
-          .catch(() => toast("Sesi açmak için ekrana dokun"));
-      $("remote").classList.toggle("show", !!m.av[0]);
-      $("remoteMic").hidden = !!m.av[1];
+      if (m.av[1] && p.video.paused)
+        p.video.play().catch(() => toast("Sesi açmak için ekrana dokun"));
+      p.video.classList.toggle("show", !!m.av[0]);
+      p.tile.querySelector(".mic").hidden = !!m.av[1];
     }
-    player?.receive(m);
+    player?.receive(m, from);
   },
-  offline() {
-    clear();
-    status(host ? "Davet bekleniyor" : "Ev sahibi bekleniyor…");
-  },
+  offline: clear,
   busy() {
     status("Oda dolu");
   },
@@ -226,8 +277,6 @@ room = await connect(secret, host, {
   },
 });
 document.addEventListener("click", () => {
-  if ($("remote").srcObject && $("remote").paused)
-    $("remote")
-      .play()
-      .catch(() => {});
+  for (const { video } of peers.values())
+    if (video.srcObject && video.paused) video.play().catch(() => {});
 });

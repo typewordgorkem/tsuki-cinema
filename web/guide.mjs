@@ -67,7 +67,7 @@ export function guide(host) {
     host
       ? [
           "Odan hazır",
-          "Özel bağlantıyı kopyala ve partnerine gönder. Bu sekmeyi açık tut.",
+          "Özel bağlantıyı kopyala ve en fazla dört kişiye gönder. Bu sekmeyi açık tut.",
           "Davet et",
           "invite",
         ]
@@ -92,7 +92,7 @@ export function guide(host) {
     platform
       ? [
           "Aynı bölümü açın",
-          "İkiniz de platformda kendi hesabınızla oturum açın. Aynı bölümü başa alıp duraklatın. Eklentiniz yoksa birlikte sayın.",
+          "Herkes platformda kendi hesabıyla oturum açsın. Aynı bölümü başa alıp duraklatın. Eklenti yoksa birlikte sayın.",
           "Birlikte say",
           "count",
         ]
