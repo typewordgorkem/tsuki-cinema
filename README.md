@@ -17,7 +17,7 @@ Ev sahibi dahil beş kişilik film ve oyun odası. Görüntülü görüşme, eş
 
 ## Sekme eşitleme
 
-Katalogdaki 20 servis için bağlantı kısayolu bulunur. Katalogda görünmek, ilgili servisin tüm oynatıcılarında komut eşitlemesinin doğrulandığı anlamına gelmez. Üyelik, bölge, reklamlar, dil ve içerik erişimi her izleyicinin hesabına bağlıdır.
+Katalogdaki 20 servis için bağlantı kısayolu bulunur. Adres kutusuna yapıştırılan dizi, film veya bölüm bağlantısı sorgu parametreleri temizlenerek herkese aynen açılır. Hesap, profil ve ödeme sayfaları paylaşılmaz; bunların yerine servisin ana sayfası açılır. Paramount+, Hulu ve Peacock Türkiye'den açılmadığı için seçildiklerinde uyarı gösterilir. Katalogda görünmek, ilgili servisin tüm oynatıcılarında komut eşitlemesinin doğrulandığı anlamına gelmez. Üyelik, bölge, reklamlar, dil ve içerik erişimi her izleyicinin hesabına bağlıdır.
 
 1. Davetli **Otomatik takip** seçerse yeni bir bekleme sekmesi açılır. Sekmeyi kapatmadan odaya dön. Ev sahibi **Film seç** ile platform seçtiğinde herkes sağlayıcının kendi sitesini kullanır. Otomatik açılış engellenirse **Platformu aç** düğmesine bas.
 2. Netflix için giriş sayfası veya adres kutusuna yapıştırılan başlık bağlantısı açılır. Herkes kendi hesabında aynı bölümü açıp duraklatır. Tanınmayan platformlar için **Diğer platformlar** seçilir ve izleyiciler siteyi kendisi açar.
@@ -25,7 +25,9 @@ Katalogdaki 20 servis için bağlantı kısayolu bulunur. Katalogda görünmek, 
 4. Otomatik komut eşitlemesi için her bilgisayarda [Tsuki Sync](https://typewordgorkem.github.io/tsuki-cinema/web/tsuki-sync.zip) arşivini çıkar. Chrome’da `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle ile klasörü seç. Kaynaklar [extension](extension) dizinindedir.
 5. Eklenti simgesine önce Tsuki odasında, sonra film sekmesinde bas. ODA ve ▶ rozetleri etkin sekmeleri gösterir. Tekrar basarak bağlantıyı kes. Tam sayfa geçişi sonrasında tekrar bağlamak gerekebilir.
 
-Eklenti tarayıcının standart HTML video denetimlerini kullanır. Görüntüyü yakalamaz. DRM, hesap veya ödeme denetimlerini değiştirmez. Site oynatıcıyı gizliyorsa, başka bir alan adındaki çerçevede çalıştırıyorsa veya komutları reddediyorsa geri sayımı kullan. Testlerde iki ayrı Chromium profili ve örnek video kullanılmıştır.
+Eklenti tarayıcının standart HTML video denetimlerini kullanır. Görüntüyü yakalamaz. DRM, hesap veya ödeme denetimlerini değiştirmez. Gölge DOM içindeki ve aynı sitenin çerçevesindeki oynatıcıları bulur. Netflix'te ileri sarma Netflix'in kendi oynatıcısı üzerinden yapılır. Twitch gibi canlı yayınlarda yalnızca oynat ve duraklat eşitlenir. Site oynatıcıyı başka bir alan adındaki çerçevede çalıştırıyorsa veya komutları reddediyorsa geri sayımı kullan.
+
+Hesapsız denenebilen servislerde eşitleme gerçek sayfalarda denendi: YouTube, puhutv ve tabii'de oynatma, duraklatma, sarma ve yerel değişikliklerin bildirilmesi çalıştı. Twitch canlı yayınında oynat ve duraklat çalıştı. Vimeo otomatik tarayıcıya bot doğrulaması gösterdiği, Plex ve Crunchyroll oynatma için giriş istediği için denenemedi. Ücretli servisler hesap olmadan denenemedi. Otomatik testte iki ayrı Chromium profili, gölge DOM ve çerçeve içindeki örnek oynatıcı kullanılır.
 
 ## Oyun yayını
 
