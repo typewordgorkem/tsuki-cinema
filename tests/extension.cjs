@@ -26,6 +26,9 @@ const { chromium } = require("playwright"),
         ],
       });
       ctxs.push(ctx);
+      await ctx.addInitScript(() =>
+        localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
+      );
       const worker =
         ctx.serviceWorkers()[0] || (await ctx.waitForEvent("serviceworker"));
       const room = ctx.pages()[0],

@@ -12,6 +12,9 @@ const { chromium } = require("playwright"),
   });
   try {
     const ctx = await b.newContext();
+    await ctx.addInitScript(() =>
+      localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
+    );
     await ctx.addInitScript(() => {
       const devices = navigator.mediaDevices;
       devices.getDisplayMedia = () =>

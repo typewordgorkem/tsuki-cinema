@@ -1,0 +1,109 @@
+import { faces, profile } from "./core.mjs";
+const $ = (id) => document.getElementById(id);
+const key = "tsuki-profile";
+export function paint(el, who) {
+  el.replaceChildren();
+  if (typeof who.avatar === "string") {
+    const img = new Image();
+    img.alt = "";
+    img.src = who.avatar;
+    el.append(img);
+  } else el.textContent = faces[who.avatar];
+}
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(),
+      url = URL.createObjectURL(file);
+    img.onload = () => {
+      const side = Math.min(img.width, img.height),
+        canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 96;
+      canvas
+        .getContext("2d")
+        .drawImage(
+          img,
+          (img.width - side) / 2,
+          (img.height - side) / 2,
+          side,
+          side,
+          0,
+          0,
+          96,
+          96,
+        );
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.8));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(Error("Fotoğraf açılamadı"));
+    };
+    img.src = url;
+  });
+}
+export function profiles(host, changed) {
+  const fallback = host ? "Ev sahibi" : "Misafir";
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(key));
+  } catch {}
+  let me = saved
+    ? profile(saved, fallback)
+    : { name: fallback, avatar: Math.floor(Math.random() * faces.length) };
+  let draft;
+  const dialog = $("profile");
+  function select(avatar) {
+    draft = avatar;
+    paint($("preview"), { avatar });
+    for (const b of $("faces").children)
+      b.setAttribute("aria-checked", String(+b.dataset.face === avatar));
+  }
+  faces.forEach((face, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "radio");
+    b.dataset.face = i;
+    b.textContent = face;
+    b.onclick = () => select(i);
+    $("faces").append(b);
+  });
+  $("photo").onclick = () => $("photoFile").click();
+  $("photoFile").onchange = async () => {
+    const file = $("photoFile").files[0];
+    $("photoFile").value = "";
+    if (!file) return;
+    try {
+      select(await shrink(file));
+    } catch (err) {
+      $("profileNote").textContent = err.message;
+    }
+  };
+  function show() {
+    $("nick").value = me.name;
+    $("profileNote").textContent = "";
+    select(me.avatar);
+    dialog.showModal();
+  }
+  function store() {
+    try {
+      localStorage.setItem(key, JSON.stringify(me));
+    } catch {}
+  }
+  $("profileForm").onsubmit = (e) => {
+    e.preventDefault();
+    me = profile({ name: $("nick").value, avatar: draft }, fallback);
+    store();
+    $("saveProfile").textContent = "Kaydet";
+    dialog.close();
+    changed(me);
+  };
+  dialog.addEventListener("close", store);
+  $("ownEdit").onclick = $("editProfile").onclick = show;
+  if (saved) $("saveProfile").textContent = "Kaydet";
+  else show();
+  return {
+    get me() {
+      return me;
+    },
+  };
+}

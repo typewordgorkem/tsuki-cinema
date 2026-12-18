@@ -11,6 +11,10 @@ const { chromium } = require("playwright");
   try {
     const h = await b.newPage(),
       g = await b.newPage();
+    for (const p of [h, g])
+      await p.addInitScript(() =>
+        localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
+      );
     await h.addInitScript(() => {
       navigator.mediaDevices.getDisplayMedia = async () => {
         const c = document.createElement("canvas");

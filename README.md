@@ -8,6 +8,7 @@ Ev sahibi dahil beş kişilik film ve oyun odası. Görüntülü görüşme, eş
 
 1. **Oda aç** bağlantısına gir. **Davet et → Bağlantıyı kopyala** ile üretilen özel adresi paylaş. Ana sayfa adresi her açılışta yeni bir oda oluşturur.
 2. Sekmeyi açık tut. Davetli, bağlantıyı güncel bir masaüstü tarayıcıda açar. Hesap ve eklenti gerekmez. Tarayıcı otomatik sesi engellerse sayfaya dokun.
+   İlk girişte takma ad ve avatar seçilir. Profil bu tarayıcıda saklanır ve alttaki **Profil** düğmesiyle değiştirilir. Seçilen fotoğraf 96×96 JPEG olarak küçültülür ve yalnızca odadakilere gönderilir.
 3. Kamera ve mikrofon ayrı ayrı açılır. Kapatmak cihazın ilgili medya izini durdurur. Kulaklık kullanılması önerilir.
 4. **Film seç** ile gömülmesine izin verilen YouTube videosu veya doğrudan HTTPS MP4, WebM ya da M4V adresi gir. Her cihaz kendi oynatıcısını çalıştırır. Herkes durdurup ileri sarabilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
 5. Yerel dosya paylaşımında dosyayı seçen kişi oynatmayı yönetir. Bu seçenek video.captureStream destekleyen tarayıcılarda görünür. Netflix ve diğer korumalı servislerde aşağıdaki sekme modunu kullan.

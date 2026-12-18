@@ -2,7 +2,8 @@ import { guide } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media, seats } from "./room.mjs";
-import { token, valid } from "./core.mjs";
+import { token, valid, profile } from "./core.mjs";
+import { profiles, paint } from "./profile.mjs";
 import { local } from "./mode.mjs";
 const $ = (id) => document.getElementById(id);
 const icons = {
@@ -17,6 +18,7 @@ const icons = {
   wide: "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6",
   exit: "M2 15Q12 6 22 15l-3 4-4-3v-2H9v2l-4 3Z",
   x: "M6 6l12 12M6 18L18 6",
+  edit: "M4 20h4L19 9l-4-4L4 16zM14 6l4 4",
 };
 function icon(el, key) {
   el.querySelector("svg")?.remove();
@@ -165,6 +167,7 @@ function drop(id) {
   const p = peers.get(id);
   if (!p) return;
   peers.delete(id);
+  if (p.profile && !ended) toast(p.profile.name + " ayrıldı");
   p.rtc.close();
   p.tile.remove();
   player?.left(id);
@@ -200,6 +203,7 @@ function join(id, initiator, iceServers) {
   tune();
   refresh();
   state(id);
+  send({ profile: you.me, to: id });
   player?.online();
 }
 function clear() {
@@ -228,6 +232,15 @@ if (!valid(secret)) {
   status("Geçersiz bağlantı");
   throw Error("Invalid invitation");
 }
+const you = profiles(host, (me) => {
+  self();
+  send({ profile: me });
+});
+function self() {
+  paint($("ownAvatar"), you.me);
+  $("ownName").textContent = you.me.name + " · sen";
+}
+self();
 const tour = guide(host);
 player = createPlayer({
   send,
@@ -261,6 +274,13 @@ room = await connect(secret, host, {
         p.video.play().catch(() => toast("Sesi açmak için ekrana dokun"));
       p.video.classList.toggle("show", !!m.av[0]);
       p.tile.querySelector(".mic").hidden = !!m.av[1];
+    }
+    if (m.profile) {
+      const first = !p.profile;
+      p.profile = profile(m.profile);
+      paint(p.tile.querySelector(".avatar"), p.profile);
+      p.tile.querySelector(".name").textContent = p.profile.name;
+      if (first) toast(p.profile.name + " katıldı");
     }
     player?.receive(m, from);
   },

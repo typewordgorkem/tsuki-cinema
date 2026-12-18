@@ -65,9 +65,16 @@
       </section>
       <aside id="people">
         <div class="tile" id="own">
-          <div class="avatar">☀</div>
-          <video id="self" autoplay muted playsinline></video><label>Sen</label
-          ><span id="myMic" data-icon="mute"></span>
+          <div class="avatar" id="ownAvatar">☀</div>
+          <video id="self" autoplay muted playsinline></video
+          ><label><span id="ownName">Sen</span></label
+          ><span id="myMic" data-icon="mute"></span
+          ><button
+            id="ownEdit"
+            data-icon="edit"
+            title="Profili düzenle"
+            aria-label="Profili düzenle"
+          ></button>
         </div>
         <div class="tile" id="waiting">
           <div class="avatar">☾</div>
@@ -122,7 +129,10 @@
       </nav>
     </main>
     <footer>
-      <span id="mode"></span><button id="helpGuide">Rehberi aç</button
+      <span id="mode"></span
+      ><span
+        ><button id="editProfile">Profil</button
+        ><button id="helpGuide">Rehberi aç</button></span
       ><span>Kamera ve mikrofon başlangıçta kapalı</span>
     </footer>
     <dialog id="broadcast">
@@ -239,6 +249,31 @@
       >
         Bağlantıyı kopyala
       </button>
+    </dialog>
+    <dialog id="profile">
+      <button class="close" aria-label="Kapat" data-icon="x"></button>
+      <h2>Profilin</h2>
+      <p>Odadaki herkes takma adını ve avatarını görür.</p>
+      <form id="profileForm">
+        <div class="who">
+          <div class="avatar" id="preview"></div>
+          <div>
+            <label for="nick">Takma ad</label
+            ><input
+              id="nick"
+              autofocus
+              maxlength="24"
+              autocomplete="nickname"
+              placeholder="Adın"
+            />
+          </div>
+        </div>
+        <div id="faces" role="radiogroup" aria-label="Avatar"></div>
+        <button type="button" id="photo">Fotoğraf seç</button
+        ><input id="photoFile" type="file" accept="image/*" hidden />
+        <p id="profileNote" role="alert"></p>
+        <button class="accent" id="saveProfile">Odaya gir</button>
+      </form>
     </dialog>
     <dialog id="end">
       <h2>Odadan ayrıldın</h2>

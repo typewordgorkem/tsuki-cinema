@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { token, valid, sign, source, drift } from "../web/core.mjs";
+import {
+  token,
+  valid,
+  sign,
+  source,
+  drift,
+  profile,
+  faces,
+} from "../web/core.mjs";
 test("private invitation and unique challenge", async () => {
   const key = token();
   assert(valid(key));
@@ -45,4 +53,27 @@ test("keep platform playback in the provider tab and strip tracking tokens", () 
   );
   assert.equal(platform("https://netflix.com.example.org/"), undefined);
   assert.equal(platform("https://username@netflix.com/"), undefined);
+});
+test("profiles from other participants are sanitized", () => {
+  assert.deepEqual(profile({ name: " Ay‮\n ", avatar: 3 }), {
+    name: "Ay",
+    avatar: 3,
+  });
+  assert.equal(profile({ name: "x".repeat(40) }).name.length, 24);
+  assert.equal(profile({ name: "🌙".repeat(30) }).name, "🌙".repeat(24));
+  assert.deepEqual(profile(null, "Ev sahibi"), {
+    name: "Ev sahibi",
+    avatar: 0,
+  });
+  for (const avatar of [
+    faces.length,
+    -1,
+    1.5,
+    "javascript:alert(1)",
+    "data:image/svg+xml;base64,PHN2Zz4=",
+    "data:image/jpeg;base64," + "A".repeat(30000),
+  ])
+    assert.equal(profile({ name: "a", avatar }).avatar, 0);
+  const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+  assert.equal(profile({ avatar: jpeg }).avatar, jpeg);
 });

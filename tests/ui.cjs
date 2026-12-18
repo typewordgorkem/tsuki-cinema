@@ -14,11 +14,14 @@ const { chromium, webkit } = require("playwright"),
         },
   );
   try {
-    const ctx = await browser.newContext(
-        process.env.WEBKIT ? { permissions: ["camera", "microphone"] } : {},
-      ),
-      h = await ctx.newPage(),
-      g = await ctx.newPage();
+    const options = process.env.WEBKIT
+        ? { permissions: ["camera", "microphone"] }
+        : {},
+      h = await (await browser.newContext(options)).newPage(),
+      g = await (await browser.newContext(options)).newPage();
+    await h.addInitScript(() =>
+      localStorage.setItem("tsuki-profile", '{"name":"Ay","avatar":0}'),
+    );
     const errors = [];
     for (const p of [h, g]) {
       p.on("pageerror", (e) => errors.push(e.message));
@@ -32,6 +35,12 @@ const { chromium, webkit } = require("playwright"),
     const url = await h.inputValue("#address");
     await h.click("#share .close");
     await g.goto(url);
+    // First visit asks for a nickname before anything else.
+    await g.waitForSelector("#profile[open]");
+    await g.fill("#nick", "  Yıldız\u202e  ");
+    await g.click("#faces [data-face='5']");
+    await g.click("#saveProfile");
+    assert.equal(await g.innerText("#ownName"), "Yıldız · sen");
     if (process.env.WEBKIT) {
       for (const p of [h, g]) {
         console.log(
@@ -58,6 +67,30 @@ const { chromium, webkit } = require("playwright"),
       console.log(errors);
       throw e;
     }
+    await h.waitForFunction(
+      () => document.querySelector(".peer .name")?.innerText === "Yıldız",
+    );
+    assert.equal(await h.innerText(".peer .avatar"), "🦄");
+    assert.equal(await h.innerText("#ownName"), "Ay · sen");
+    await h.click("#ownEdit");
+    await h.fill("#nick", "Ay ışığı");
+    await h.setInputFiles("#photoFile", {
+      name: "ay.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    });
+    await h.waitForSelector("#preview img");
+    await h.click("#saveProfile");
+    await g.waitForFunction(
+      () =>
+        document.querySelector(".peer .name")?.innerText === "Ay ışığı" &&
+        document
+          .querySelector(".peer .avatar img")
+          ?.src.startsWith("data:image/jpeg;base64,"),
+    );
     for (const [width, height] of [
       [1350, 820],
       [390, 844],

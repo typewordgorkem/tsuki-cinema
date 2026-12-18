@@ -37,3 +37,38 @@ export function source(raw) {
 }
 export const drift = (now, target, playing) =>
   Math.abs(now - target) > (playing ? 1.2 : 0.2);
+export const faces = [
+  "🌙",
+  "🦊",
+  "🐱",
+  "🐼",
+  "🐸",
+  "🦄",
+  "🐧",
+  "🐻",
+  "🌸",
+  "🍿",
+  "🎮",
+  "👾",
+];
+const photo = /^data:image\/jpeg;base64,[a-z0-9+/]+={0,2}$/i;
+// Profiles arrive from other participants, so only plain text and small JPEGs pass.
+export function profile(raw, fallback = "Misafir") {
+  const name =
+    typeof raw?.name === "string"
+      ? [...raw.name.replace(/[\p{Cc}\p{Cf}]/gu, "").trim()]
+          .slice(0, 24)
+          .join("")
+      : "";
+  const avatar =
+    Number.isInteger(raw?.avatar) &&
+    raw.avatar >= 0 &&
+    raw.avatar < faces.length
+      ? raw.avatar
+      : typeof raw?.avatar === "string" &&
+          raw.avatar.length <= 24000 &&
+          photo.test(raw.avatar)
+        ? raw.avatar
+        : 0;
+  return { name: name || fallback, avatar };
+}
