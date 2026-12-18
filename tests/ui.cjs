@@ -14,7 +14,9 @@ const { chromium, webkit } = require("playwright"),
         },
   );
   try {
-    const ctx = await browser.newContext(),
+    const ctx = await browser.newContext(
+        process.env.WEBKIT ? { permissions: ["camera", "microphone"] } : {},
+      ),
       h = await ctx.newPage(),
       g = await ctx.newPage();
     const errors = [];
