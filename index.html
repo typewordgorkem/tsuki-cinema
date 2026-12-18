@@ -59,6 +59,15 @@
         <div id="streamBar" hidden>
           <span id="stats"></span><button id="stop">Yayını durdur</button>
         </div>
+        <input
+          id="shareVolume"
+          type="range"
+          min="0"
+          max="100"
+          value="100"
+          aria-label="Yayın ses seviyesi"
+          hidden
+        />
         <div id="youtube" hidden></div>
         <div id="floats" aria-live="polite"></div>
         <button id="unlock" class="accent" hidden data-icon="play">
@@ -84,11 +93,21 @@
         </div>
       </aside>
       <template id="peerTile">
-        <div class="tile peer">
+        <div class="tile peer" tabindex="0">
           <div class="avatar">☾</div>
           <video autoplay playsinline></video
           ><label><i></i><span class="name">Katılımcı</span></label
           ><span class="mic" data-icon="mute"></span>
+          <div class="peerTools">
+            <input
+              class="volume"
+              type="range"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="Katılımcı ses seviyesi"
+            /><button class="kick" type="button" hidden>Çıkar</button>
+          </div>
         </div>
       </template>
       <nav>

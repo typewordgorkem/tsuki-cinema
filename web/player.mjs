@@ -17,7 +17,9 @@ function youtube() {
 export function createPlayer({ send, toast, host, link, streamOf }) {
   const video = $("film"),
     box = $("youtube"),
-    unlock = $("unlock");
+    unlock = $("unlock"),
+    level = $("shareVolume");
+  level.oninput = () => (video.volume = level.value / 100);
   let item,
     yt,
     ready = false,
@@ -79,7 +81,12 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     object = null;
     video.muted = false;
     video.controls = true;
-    unlock.hidden = video.hidden = box.hidden = $("streamBar").hidden = true;
+    unlock.hidden =
+      video.hidden =
+      box.hidden =
+      level.hidden =
+      $("streamBar").hidden =
+        true;
     $("welcome").hidden = false;
   }
   function play() {
@@ -138,6 +145,8 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     video.hidden = false;
     // A live share has no timeline; a local pause would only freeze this view.
     video.controls = false;
+    level.hidden = false;
+    video.volume = level.value / 100;
     video.srcObject = stream;
     play();
   }

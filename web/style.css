@@ -1074,3 +1074,45 @@ footer > span:nth-child(2) {
 .note {
   color: #ffd6a0;
 }
+.peerTools {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #101019cc;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+/* Touch screens reveal the controls when the tile is tapped. */
+.tile:hover .peerTools,
+.tile:focus-within .peerTools {
+  opacity: 1;
+}
+.peerTools {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 20px);
+}
+.volume {
+  width: min(84px, 100%);
+  accent-color: var(--peach);
+}
+.kick {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #5a2a36;
+  color: #fff;
+}
+#shareVolume {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 140px;
+  z-index: 4;
+  accent-color: var(--peach);
+}

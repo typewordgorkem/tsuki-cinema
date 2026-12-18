@@ -42,6 +42,8 @@ Hesapsız denenebilen servislerde eşitleme gerçek sayfalarda denendi: YouTube,
 
 Oda bir ev sahibi ve en fazla dört davetliden oluşur. Ev sahibi davetleri doğrular ve oda mesajlarını iletir. Görüntü ve ses her katılımcı arasında doğrudan akar. Ev sahibi ayrılırsa oda kapanır.
 
+Katılımcı kutusunun üzerine gelince veya dokununca o kişinin ses seviyesi ayarlanır. Ekran yayınını izleyenler yayın sesini sağ üstteki sürgüyle ayarlar. Ev sahibi **Çıkar** ile bir katılımcıyı odadan çıkarır. Çıkarılan sekme tekrar bağlanmaz. Davet bağlantısı aynı kaldığı için sayfayı yenileyen kişi yeniden girebilir. Kalıcı olarak dışarıda tutmak için yeni oda aç.
+
 Her izleyici için ayrı bir bağlantı kurulur. Yayın yapan kişi görüntüyü her izleyici için ayrı kodlar. 1080p60 yayında izleyici başına bit hızı paylaştırılır ve 6,4 Mbit/s altına düşmez. Dört izleyicili 1080p60 yayın için yaklaşık 26 Mbit/s yükleme hızı ve güçlü bir işlemci gerekir. Bağlantı yetmezse 720p60 seç.
 
 ## Kendi sunucunda

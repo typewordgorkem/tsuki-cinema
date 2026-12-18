@@ -192,6 +192,14 @@ function join(id, initiator, iceServers) {
   tile.dataset.peer = id;
   $("people").append(tile);
   const p = { tile, video, share: null };
+  const volume = tile.querySelector(".volume"),
+    kick = tile.querySelector(".kick");
+  volume.oninput = () => (video.volume = volume.value / 100);
+  kick.hidden = !host;
+  kick.onclick = () => {
+    const name = p.profile?.name || "Katılımcı";
+    if (confirm(name + " odadan çıkarılsın mı?")) room.remove(id);
+  };
   p.rtc = media(
     initiator,
     (m) => send({ ...m, to: id }),
@@ -299,6 +307,8 @@ room = await connect(secret, host, {
       p.profile = profile(m.profile);
       paint(p.tile.querySelector(".avatar"), p.profile);
       p.tile.querySelector(".name").textContent = p.profile.name;
+      p.tile.querySelector(".volume").ariaLabel =
+        p.profile.name + " ses seviyesi";
       if (first) toast(p.profile.name + " katıldı");
     }
     const name = p.profile?.name || "Katılımcı";
@@ -309,6 +319,12 @@ room = await connect(secret, host, {
   offline: clear,
   busy() {
     status("Oda dolu");
+  },
+  removed() {
+    leave();
+    status("Ev sahibi seni odadan çıkardı");
+    $("end").querySelector("h2").textContent = "Ev sahibi seni odadan çıkardı";
+    $("end").showModal();
   },
   error(type) {
     status(

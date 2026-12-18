@@ -49,6 +49,17 @@ const { chromium } = require("playwright"),
     for (const p of all) await p.click("#cam");
     await Promise.all(all.map((p) => seen(p, 4)));
     assert.equal(await h.innerText("#status"), "5 kişi odada");
+    // Only the host may remove people; everyone sets their own volume.
+    assert.equal(await h.locator(".peer .kick:visible").count(), 4);
+    assert.equal(await guests[0].locator(".peer .kick:visible").count(), 0);
+    await h.locator(".peer .volume").first().fill("30");
+    assert.equal(
+      await h
+        .locator(".peer video")
+        .first()
+        .evaluate((v) => v.volume),
+      0.3,
+    );
     for (const [width, height] of [
       [1350, 820],
       [390, 844],
@@ -79,6 +90,9 @@ const { chromium } = require("playwright"),
           }),
         ),
     );
+    await h.locator("#shareVolume").fill("50");
+    assert.equal(await h.locator("#film").evaluate((v) => v.volume), 0.5);
+    assert.equal(await caster.locator("#shareVolume").isVisible(), false);
 
     await caster.click("#exit");
     const rest = all.filter((p) => p !== caster);
@@ -92,9 +106,33 @@ const { chromium } = require("playwright"),
       ),
     );
     await Promise.all(rest.map((p) => seen(p, 3)));
+    assert.equal(await h.locator("#shareVolume").isVisible(), false);
+
+    h.once("dialog", (d) => d.accept());
+    await h.locator(".peer .kick").first().click();
+    const out = rest.slice(1);
+    const gone = await Promise.any(
+      out.map((p) => p.waitForSelector("#end[open]").then(() => p)),
+    );
+    assert.equal(
+      await gone.innerText("#end h2"),
+      "Ev sahibi seni odadan çıkardı",
+    );
+    const stay = [h, ...out.filter((p) => p !== gone)];
+    await Promise.all(
+      stay.map((p) =>
+        p.waitForFunction(
+          () => document.querySelectorAll(".peer").length === 2,
+        ),
+      ),
+    );
+    // The removed tab does not dial back in.
+    await gone.waitForTimeout(5000);
+    assert.equal(await gone.locator(".peer").count(), 0);
+    assert.equal(await h.innerText("#status"), "3 kişi odada");
     assert.deepEqual(errors, []);
     console.log(
-      "Five seats, full-room refusal, guest broadcast to all and departure passed",
+      "Five seats, full-room refusal, volumes, guest broadcast, departure and removal passed",
     );
   } finally {
     await b.close();

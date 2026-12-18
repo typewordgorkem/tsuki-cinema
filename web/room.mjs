@@ -18,7 +18,8 @@ export async function connect(secret, host, events, options = {}) {
     : {};
   const peer = new Peer(host ? id : undefined, { ...config, ...options });
   const guests = new Map(),
-    pending = new Set();
+    pending = new Set(),
+    removed = new Set();
   let link,
     ice,
     timer,
@@ -47,6 +48,11 @@ export async function connect(secret, host, events, options = {}) {
       for (const [, o] of others(from)) if (o.open) o.send({ ...m, from });
   }
   function hostMessage(m) {
+    if (!m.from && m.removed) {
+      closed = true;
+      events.removed();
+      return;
+    }
     if (!m.from) {
       if (Array.isArray(m.peers))
         m.peers.filter(ident).forEach((p) => events.join(p, false, ice));
@@ -57,14 +63,19 @@ export async function connect(secret, host, events, options = {}) {
     } else if (!ident(m.from) || m.from === peer.id) return;
     events.message(m, m.from || "host");
   }
+  function refuse(c, reply) {
+    const bye = () => {
+      c.send(reply);
+      setTimeout(() => c.close(), 300);
+    };
+    if (c.open) bye();
+    else c.on("open", bye);
+  }
   function setup(c) {
-    if (host && guests.size + pending.size >= seats) {
-      c.on("open", () => {
-        c.send({ busy: true });
-        setTimeout(() => c.close(), 300);
-      });
-      return;
-    }
+    // A removed visitor keeps this session id until the page is reloaded.
+    if (host && removed.has(c.peer)) return refuse(c, { removed: true });
+    if (host && guests.size + pending.size >= seats)
+      return refuse(c, { busy: true });
     pending.add(c);
     let verified = false;
     const nonce = token();
@@ -102,6 +113,12 @@ export async function connect(secret, host, events, options = {}) {
       }
       if (!host && m.busy) {
         events.busy();
+        return;
+      }
+      if (!host && m.removed) {
+        closed = true;
+        clearTimeout(timer);
+        events.removed();
         return;
       }
       if (!host && !m.proof && valid(m.challenge)) {
@@ -167,6 +184,12 @@ export async function connect(secret, host, events, options = {}) {
   });
   return {
     send,
+    remove(guest) {
+      const c = guests.get(guest);
+      if (!host || !c) return;
+      removed.add(guest);
+      refuse(c, { removed: true });
+    },
     close() {
       closed = true;
       clearTimeout(timer);
