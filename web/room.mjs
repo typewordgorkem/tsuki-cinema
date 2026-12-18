@@ -145,6 +145,7 @@ export function media(host, send, remote, fail, iceServers) {
     const config=sender.getParameters()
     if(!config.encodings?.length)return
     Object.assign(config.encodings[0],limits)
+    config.degradationPreference="maintain-resolution"
     await sender.setParameters(config).catch(()=>{})
   }
   async function replace(i){

@@ -41,6 +41,7 @@ export function broadcast({player,toast,link}){
    }
    if(!picker.open||stream.getVideoTracks()[0].readyState==='ended'){stream.getTracks().forEach(t=>t.stop());return}
    const video=stream.getVideoTracks()[0]
+   if(useOBS)await video.applyConstraints({width:{ideal:width},height:{ideal:height},frameRate:{max:fps}}).catch(()=>{})
    if('contentHint' in video)video.contentHint='motion'
    const hasSound=stream.getAudioTracks().length>0
    if(!hasSound&&selected!=='none')toast('Oyun sesi alınamadı. Yayın için bir ses girişi seçebilirsin.')
