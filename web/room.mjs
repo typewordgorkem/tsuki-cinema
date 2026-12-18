@@ -2,8 +2,16 @@ import { local } from "./mode.mjs";
 import { sign, token, valid } from "./core.mjs";
 export async function connect(secret, host, events, options = {}) {
   const id = "tsuki-" + (await sign(secret, "room")).slice(0, 40);
-  const config=local?{host:location.hostname,port:Number(location.port)||(location.protocol==="https:"?443:80),secure:location.protocol==="https:",path:"/signal"}:{};
-  const peer = new Peer(host ? id : undefined, {...config,...options});
+  const config = local
+    ? {
+        host: location.hostname,
+        port:
+          Number(location.port) || (location.protocol === "https:" ? 443 : 80),
+        secure: location.protocol === "https:",
+        path: "/signal",
+      }
+    : {};
+  const peer = new Peer(host ? id : undefined, { ...config, ...options });
   let active,
     pending,
     timer,
@@ -138,25 +146,31 @@ export function media(host, send, remote, fail, iceServers) {
     streams[index].addTrack(e.track);
     remote(index, streams[index]);
   };
-  let limits={maxBitrate:8000000,maxFramerate:60}
-  async function tune(){
-    const sender=pc.getTransceivers()[2]?.sender
-    if(!sender?.track)return
-    const config=sender.getParameters()
-    if(!config.encodings?.length)return
-    Object.assign(config.encodings[0],limits)
-    config.degradationPreference="maintain-resolution"
-    await sender.setParameters(config).catch(()=>{})
+  let limits = { maxBitrate: 8000000, maxFramerate: 60 };
+  async function tune() {
+    const sender = pc.getTransceivers()[2]?.sender;
+    if (!sender?.track) return;
+    const config = sender.getParameters();
+    if (!config.encodings?.length) return;
+    Object.assign(config.encodings[0], limits);
+    config.degradationPreference = "maintain-resolution";
+    await sender.setParameters(config).catch(() => {});
   }
-  async function replace(i){
-    const sender=pc.getTransceivers()[i]?.sender
-    if(!sender)return
-    try{
-      await sender.replaceTrack(tracks[i])
-      if(i===2)await tune()
-    }catch{if(pc.connectionState!=='closed')fail()}
+  async function replace(i) {
+    const sender = pc.getTransceivers()[i]?.sender;
+    if (!sender) return;
+    try {
+      await sender.replaceTrack(tracks[i]);
+      if (i === 2) await tune();
+    } catch {
+      if (pc.connectionState !== "closed") fail();
+    }
   }
-  function sync(){tracks.forEach((t,i)=>{if(t)replace(i)})}
+  function sync() {
+    tracks.forEach((t, i) => {
+      if (t) replace(i);
+    });
+  }
   async function describe() {
     await pc.setLocalDescription();
     send({ sdp: pc.localDescription.toJSON() });
@@ -171,12 +185,17 @@ export function media(host, send, remote, fail, iceServers) {
       tracks[i] = track || null;
       if (ready) replace(i);
     },
-    setLimits(next){limits=next;if(ready)tune()},
-    async metrics(){
-      const sender=pc.getTransceivers()[2]?.sender
-      if(!sender?.track)return
-      const report=await sender.getStats()
-      for(const entry of report.values())if(entry.type==='outbound-rtp'&&entry.kind==='video')return entry
+    setLimits(next) {
+      limits = next;
+      if (ready) tune();
+    },
+    async metrics() {
+      const sender = pc.getTransceivers()[2]?.sender;
+      if (!sender?.track) return;
+      const report = await sender.getStats();
+      for (const entry of report.values())
+        if (entry.type === "outbound-rtp" && entry.kind === "video")
+          return entry;
     },
     async handle(m) {
       if (m.ice) {

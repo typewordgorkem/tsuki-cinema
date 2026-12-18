@@ -1,8 +1,17 @@
 {
-  "name":"tsuki-cinema",
-  "version":"1.0.0",
-  "private":true,
-  "scripts":{"start":"node server.mjs","test":"node --test tests/*.test.mjs","test:rtc":"node tests/rtc.cjs"},
-  "dependencies":{"express":"^5.1.0","peer":"1.0.2"},
-  "devDependencies":{"playwright":"1.66.1"}
+  "name": "tsuki-cinema",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:rtc": "node tests/rtc.cjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "peer": "1.0.2"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
 }

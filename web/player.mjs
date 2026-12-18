@@ -1,135 +1,268 @@
-import {source,token,drift} from './core.mjs'
-const $=id=>document.getElementById(id)
-let api
-function youtube(){
- if(!api)api=new Promise((resolve,reject)=>{
-  window.onYouTubeIframeAPIReady=resolve
-  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=reject;document.head.append(s)
- })
- return api
+import { source, token, drift } from "./core.mjs";
+const $ = (id) => document.getElementById(id);
+let api;
+function youtube() {
+  if (!api)
+    api = new Promise((resolve, reject) => {
+      window.onYouTubeIframeAPIReady = resolve;
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.onerror = reject;
+      document.head.append(s);
+    });
+  return api;
 }
-export function createPlayer({send,toast,host,link}){
- const video=$('film'),box=$('youtube'),unlock=$('unlock')
- let item,yt,ready=false,pending,ignore=0,timer,remote,sharing,object,owns=false
- const shared=()=>item?.kind==='file'||item?.kind==='screen'
- const snapshot=()=>({time:yt?yt.getCurrentTime():video.currentTime,playing:yt?yt.getPlayerState()===1:!video.paused})
- function publish(pulse=false){
-  if(!item||!ready||(!owns&&shared())||Date.now()<ignore||item.kind==='screen')return
-  send({sync:item.key,...snapshot(),pulse})
- }
- function reset(){
-  clearInterval(timer);item=null;ready=false;pending=null;ignore=0;owns=false
-  yt?.destroy();yt=null;box.replaceChildren()
-  if(sharing){
-   sharing.getTracks().forEach(t=>t.stop());sharing=null
-   link()?.update(2,null);link()?.update(3,null)
+export function createPlayer({ send, toast, host, link }) {
+  const video = $("film"),
+    box = $("youtube"),
+    unlock = $("unlock");
+  let item,
+    yt,
+    ready = false,
+    pending,
+    ignore = 0,
+    timer,
+    remote,
+    sharing,
+    object,
+    owns = false;
+  const shared = () => item?.kind === "file" || item?.kind === "screen";
+  const snapshot = () => ({
+    time: yt ? yt.getCurrentTime() : video.currentTime,
+    playing: yt ? yt.getPlayerState() === 1 : !video.paused,
+  });
+  function publish(pulse = false) {
+    if (
+      !item ||
+      !ready ||
+      (!owns && shared()) ||
+      Date.now() < ignore ||
+      item.kind === "screen"
+    )
+      return;
+    send({ sync: item.key, ...snapshot(), pulse });
   }
-  video.onloadedmetadata=video.onerror=video.onplay=video.onpause=video.onseeked=null
-  video.pause();video.srcObject=null;video.removeAttribute('src');video.load()
-  if(object)URL.revokeObjectURL(object)
-  object=null;video.muted=false;video.controls=true
-  unlock.hidden=video.hidden=box.hidden=$('streamBar').hidden=true
-  $('welcome').hidden=false
- }
- function play(){
-  if(yt)yt.playVideo()
-  else video.play().then(()=>unlock.hidden=true).catch(e=>{if(e.name==='NotAllowedError')unlock.hidden=false})
- }
- unlock.onclick=play
- function apply(m){
-  if(!ready){pending=m;return}
-  if(shared()&&!owns)return
-  const s=snapshot(),seek=drift(s.time,m.time,m.playing)
-  if(!seek&&s.playing===m.playing)return
-  ignore=Date.now()+(yt?850:350)
-  if(seek){if(yt)yt.seekTo(m.time,true);else video.currentTime=m.time}
-  if(m.playing)play()
-  else if(yt)yt.pauseVideo()
-  else video.pause()
- }
- function loaded(){
-  ready=true
-  if(pending){const m=pending;pending=null;apply(m)}
-  else if(owns)publish()
- }
- function attach(){
-  if(!sharing)return
-  link()?.update(2,sharing.getVideoTracks()[0]);link()?.update(3,sharing.getAudioTracks()[0])
- }
- function view(){
-  if(!remote||!shared()||owns)return
-  video.hidden=false;video.srcObject=remote;play()
- }
- function start(desc,mine,file){
-  reset();item=desc;owns=mine
-  if(mine)send({item})
-  $('welcome').hidden=true
-  if(host||shared()&&owns)timer=setInterval(()=>{if(ready&&snapshot().playing)publish(true)},4000)
-  if(shared()&&!owns){view();return}
-  if(item.kind==='youtube'){
-   box.hidden=false
-   const target=document.createElement('div');box.append(target)
-   youtube().then(()=>{
-    if(desc!==item)return
-    yt=new YT.Player(target,{videoId:item.id,playerVars:{playsinline:1,origin:location.origin},events:{
-     onReady:loaded,onStateChange:e=>{if([0,1,2].includes(e.data))publish()},
-     onError:()=>toast('Bu video gömülü oynatmaya izin vermiyor veya kullanılamıyor')
-    }})
-   }).catch(()=>toast('YouTube yüklenemedi'))
-   return
+  function reset() {
+    clearInterval(timer);
+    item = null;
+    ready = false;
+    pending = null;
+    ignore = 0;
+    owns = false;
+    yt?.destroy();
+    yt = null;
+    box.replaceChildren();
+    if (sharing) {
+      sharing.getTracks().forEach((t) => t.stop());
+      sharing = null;
+      link()?.update(2, null);
+      link()?.update(3, null);
+    }
+    video.onloadedmetadata =
+      video.onerror =
+      video.onplay =
+      video.onpause =
+      video.onseeked =
+        null;
+    video.pause();
+    video.srcObject = null;
+    video.removeAttribute("src");
+    video.load();
+    if (object) URL.revokeObjectURL(object);
+    object = null;
+    video.muted = false;
+    video.controls = true;
+    unlock.hidden = video.hidden = box.hidden = $("streamBar").hidden = true;
+    $("welcome").hidden = false;
   }
-  video.hidden=false
-  if(item.kind==='screen'){
-    sharing=file;video.muted=true;video.controls=false;video.srcObject=file
-    $('streamBar').hidden=false;attach();play()
-    file.getVideoTracks()[0].onended=stop
-    return
+  function play() {
+    if (yt) yt.playVideo();
+    else
+      video
+        .play()
+        .then(() => (unlock.hidden = true))
+        .catch((e) => {
+          if (e.name === "NotAllowedError") unlock.hidden = false;
+        });
   }
-  video.onerror=()=>toast('Video açılamadı. Biçimi ve adresi kontrol et.')
-  video.onloadedmetadata=()=>{
-   if(desc!==item)return
-   if(file){
-    sharing=video.captureStream()
-    sharing.onaddtrack=attach;attach()
-   }
-   loaded()
+  unlock.onclick = play;
+  function apply(m) {
+    if (!ready) {
+      pending = m;
+      return;
+    }
+    if (shared() && !owns) return;
+    const s = snapshot(),
+      seek = drift(s.time, m.time, m.playing);
+    if (!seek && s.playing === m.playing) return;
+    ignore = Date.now() + (yt ? 850 : 350);
+    if (seek) {
+      if (yt) yt.seekTo(m.time, true);
+      else video.currentTime = m.time;
+    }
+    if (m.playing) play();
+    else if (yt) yt.pauseVideo();
+    else video.pause();
   }
-  video.onplay=video.onpause=video.onseeked=()=>publish()
-  video.src=file?(object=URL.createObjectURL(file)):item.id
- }
- function stop(){send({stop:item?.key});reset()}
- $('stop').onclick=stop
- $('choose').onclick=$('change').onclick=()=>{$('warning').textContent='';$('picker').showModal()}
- $('urlForm').onsubmit=e=>{
-  e.preventDefault()
-  try{
-   const raw=$('url').value.trim()
-   start({...source(raw),raw,key:token()},true);$('picker').close()
-  }catch(err){$('warning').textContent=err.message}
- }
- $('localFile').hidden=!video.captureStream
- $('fileButton').onclick=()=>$('file').click()
- $('file').onchange=()=>{
-  const file=$('file').files[0]
-  if(file){start({kind:'file',key:token()},true,file);$('picker').close();$('file').value=''}
- }
- return {
-  screen(stream){start({kind:'screen',key:token()},true,stream)},
-  get stream(){return sharing},
-  remote(stream){remote=stream;view()},
-  online(){if(owns&&item){send({item});attach();publish()}},
-  offline(){remote=null;if(shared()||!owns)reset()},
-  close:reset,
-  receive(m){
-   if(m.item){
-    const {kind,raw,key}=m.item
-    if(typeof key!=='string'||key===item?.key)return
-    if(kind==='screen'||kind==='file')start({kind,key},false)
-    else try{start({...source(raw),raw,key},false)}catch{}
-   }
-   if(!item)return
-   if(m.stop===item.key)reset()
-   else if(m.sync===item.key&&Number.isFinite(m.time)&&m.time>=0&&typeof m.playing==='boolean')apply(m)
+  function loaded() {
+    ready = true;
+    if (pending) {
+      const m = pending;
+      pending = null;
+      apply(m);
+    } else if (owns) publish();
   }
- }
+  function attach() {
+    if (!sharing) return;
+    link()?.update(2, sharing.getVideoTracks()[0]);
+    link()?.update(3, sharing.getAudioTracks()[0]);
+  }
+  function view() {
+    if (!remote || !shared() || owns) return;
+    video.hidden = false;
+    video.srcObject = remote;
+    play();
+  }
+  function start(desc, mine, file) {
+    reset();
+    item = desc;
+    owns = mine;
+    if (mine) send({ item });
+    $("welcome").hidden = true;
+    if (!shared() && host)
+      timer = setInterval(() => {
+        if (ready && snapshot().playing) publish(true);
+      }, 4000);
+    if (shared() && !owns) {
+      view();
+      return;
+    }
+    if (item.kind === "youtube") {
+      box.hidden = false;
+      const target = document.createElement("div");
+      box.append(target);
+      youtube()
+        .then(() => {
+          if (desc !== item) return;
+          yt = new YT.Player(target, {
+            videoId: item.id,
+            playerVars: { playsinline: 1, origin: location.origin },
+            events: {
+              onReady: loaded,
+              onStateChange: (e) => {
+                if ([0, 1, 2].includes(e.data)) publish();
+              },
+              onError: () =>
+                toast(
+                  "Bu video gömülü oynatmaya izin vermiyor veya kullanılamıyor",
+                ),
+            },
+          });
+        })
+        .catch(() => toast("YouTube yüklenemedi"));
+      return;
+    }
+    video.hidden = false;
+    if (item.kind === "screen") {
+      sharing = file;
+      video.muted = true;
+      video.controls = false;
+      video.srcObject = file;
+      $("streamBar").hidden = false;
+      attach();
+      play();
+      file.getVideoTracks()[0].onended = stop;
+      return;
+    }
+    if (file) {
+      $("streamBar").hidden = false;
+      $("stats").textContent = "Dosya paylaşımı";
+    }
+    video.onerror = () =>
+      toast("Video açılamadı. Biçimi ve adresi kontrol et.");
+    video.onloadedmetadata = () => {
+      if (desc !== item) return;
+      if (file) {
+        sharing = video.captureStream();
+        sharing.onaddtrack = attach;
+        attach();
+      }
+      loaded();
+    };
+    video.onplay = video.onpause = video.onseeked = () => publish();
+    video.src = file ? (object = URL.createObjectURL(file)) : item.id;
+  }
+  function stop() {
+    send({ stop: item?.key });
+    reset();
+  }
+  $("stop").onclick = stop;
+  $("choose").onclick = $("change").onclick = () => {
+    $("warning").textContent = "";
+    $("picker").showModal();
+  };
+  $("urlForm").onsubmit = (e) => {
+    e.preventDefault();
+    try {
+      const raw = $("url").value.trim();
+      start({ ...source(raw), raw, key: token() }, true);
+      $("picker").close();
+    } catch (err) {
+      $("warning").textContent = err.message;
+    }
+  };
+  $("localFile").hidden = !video.captureStream;
+  $("fileButton").onclick = () => $("file").click();
+  $("file").onchange = () => {
+    const file = $("file").files[0];
+    if (file) {
+      start({ kind: "file", key: token() }, true, file);
+      $("picker").close();
+      $("file").value = "";
+    }
+  };
+  return {
+    screen(stream) {
+      start({ kind: "screen", key: token() }, true, stream);
+    },
+    get stream() {
+      return sharing;
+    },
+    remote(stream) {
+      remote = stream;
+      view();
+    },
+    online() {
+      if (owns && item) {
+        send({ item });
+        attach();
+        publish();
+      }
+    },
+    offline() {
+      remote = null;
+      if (shared() || !owns) reset();
+    },
+    close: reset,
+    receive(m) {
+      if (m.item) {
+        const { kind, raw, key } = m.item;
+        if (typeof key !== "string" || key === item?.key) return;
+        if (kind === "screen" || kind === "file") start({ kind, key }, false);
+        else
+          try {
+            start({ ...source(raw), raw, key }, false);
+          } catch {}
+      }
+      if (!item) return;
+      if (m.stop === item.key) reset();
+      else if (
+        m.sync === item.key &&
+        Number.isFinite(m.time) &&
+        m.time >= 0 &&
+        typeof m.playing === "boolean"
+      )
+        apply(m);
+    },
+  };
 }

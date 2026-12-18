@@ -1,39 +1,86 @@
-const {chromium}=require('playwright'),assert=require('node:assert/strict')
-;(async()=>{
- const b=await chromium.launch({args:['--allow-loopback-in-peer-connection','--disable-features=WebRtcHideLocalIpsWithMdns','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--autoplay-policy=no-user-gesture-required']})
- try{
- const h=await b.newPage(),g=await b.newPage()
- for(const p of [h,g]){
-  p.on('pageerror',e=>{throw e})
-  p.setDefaultTimeout(16000)
- }
- await h.addInitScript(()=>{
-  const devices=navigator.mediaDevices
-  devices.getDisplayMedia=async o=>{
-   window.requested=o
-   return window.display=await devices.getUserMedia({video:{width:640,height:360},audio:true})
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+(async () => {
+  const b = await chromium.launch({
+    args: [
+      "--allow-loopback-in-peer-connection",
+      "--disable-features=WebRtcHideLocalIpsWithMdns",
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--autoplay-policy=no-user-gesture-required",
+    ],
+  });
+  try {
+    const h = await b.newPage(),
+      g = await b.newPage();
+    for (const p of [h, g]) {
+      p.on("pageerror", (e) => {
+        throw e;
+      });
+      p.setDefaultTimeout(16000);
+    }
+    await h.addInitScript(() => {
+      const devices = navigator.mediaDevices;
+      devices.getDisplayMedia = async (o) => {
+        window.requested = o;
+        return (window.display = await devices.getUserMedia({
+          video: { width: 640, height: 360 },
+          audio: true,
+        }));
+      };
+    });
+    await h.goto(process.env.BASE || "http://127.0.0.1:8374/");
+    await h.click("#invite");
+    await g.goto(await h.inputValue("#address"));
+    await h.click("#share .close");
+    await h.waitForSelector("body.online");
+    await h.click("#mic");
+    await h.click("#cam");
+    await h.click("#cast");
+    await h.click("#display");
+    await g.waitForFunction(() =>
+      ["remote", "film"].every((id) => {
+        const v = document.getElementById(id);
+        return (
+          v.videoWidth > 0 &&
+          v.currentTime > 0 &&
+          v.srcObject.getAudioTracks().some((t) => !t.muted)
+        );
+      }),
+    );
+    assert(
+      await h.evaluate(
+        () =>
+          window.requested.video.frameRate.ideal === 60 &&
+          window.requested.audio,
+      ),
+    );
+    await h.waitForFunction(() =>
+      document.getElementById("stats").innerText.includes("FPS"),
+    );
+    console.log(await h.innerText("#stats"));
+    await h.click("#stop");
+    await g.waitForSelector("#welcome");
+    assert(
+      await h.evaluate(() =>
+        window.display.getTracks().every((t) => t.readyState === "ended"),
+      ),
+    );
+    await h.click("#cast");
+    await h.click("#devices");
+    await h.waitForSelector("#obsStart");
+    await h.selectOption("#sound", { index: 2 });
+    await h.click("#obsStart");
+    await g.waitForFunction(() => {
+      const v = document.getElementById("film");
+      return v.videoWidth > 0 && v.currentTime > 0;
+    });
+    await g.click("#exit");
+    await h.waitForSelector("#welcome");
+    console.log(
+      "Dual video and audio, capture release, alternate input and disconnect passed",
+    );
+  } finally {
+    await b.close();
   }
- })
- await h.goto(process.env.BASE||'http://127.0.0.1:8374/')
- await h.click('#invite');await g.goto(await h.inputValue('#address'));await h.click('#share .close')
- await h.waitForSelector('body.online')
- await h.click('#mic');await h.click('#cam');await h.click('#cast');await h.click('#display')
- await g.waitForFunction(()=>['remote','film'].every(id=>{
-   const v=document.getElementById(id)
-   return v.videoWidth>0&&v.currentTime>0&&v.srcObject.getAudioTracks().some(t=>!t.muted)
- }))
- assert(await h.evaluate(()=>window.requested.video.frameRate.ideal===60&&window.requested.audio))
- await h.waitForFunction(()=>document.getElementById('stats').innerText.includes('FPS'))
- console.log(await h.innerText('#stats'))
- await h.click('#stop')
- await g.waitForSelector('#welcome')
- assert(await h.evaluate(()=>window.display.getTracks().every(t=>t.readyState==='ended')))
- await h.click('#cast');await h.click('#devices')
- await h.waitForSelector('#obsStart')
- await h.selectOption('#sound',{index:2});await h.click('#obsStart')
- await g.waitForFunction(()=>{const v=document.getElementById('film');return v.videoWidth>0&&v.currentTime>0})
- await g.click('#exit')
- await h.waitForSelector('#welcome')
- console.log('Dual video and audio, capture release, alternate input and disconnect passed')
- }finally{await b.close()}
-})()
+})();

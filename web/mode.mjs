@@ -1,1 +1,1 @@
-export const local = false
+export const local = false;

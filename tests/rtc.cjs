@@ -2,7 +2,8 @@ const { chromium } = require("playwright");
 (async () => {
   const browser = await chromium.launch({
     args: [
-      "--allow-loopback-in-peer-connection","--disable-features=WebRtcHideLocalIpsWithMdns",
+      "--allow-loopback-in-peer-connection",
+      "--disable-features=WebRtcHideLocalIpsWithMdns",
       "--use-fake-device-for-media-stream",
       "--use-fake-ui-for-media-stream",
     ],
