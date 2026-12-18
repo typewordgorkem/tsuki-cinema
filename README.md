@@ -65,6 +65,17 @@ cinema.example.com {
 
 Bu modda arayüz ve /signal bağlantı servisi aynı sunucuda çalışır. Daveti kendi alan adından oluştur. Sunucuyu özel tutmak için ters vekilde erişimi sınırlandır. Dışarıya açılan kurulumda herkes yeni oda oluşturabilir.
 
+
+### Mac'te kalıcı sunucu
+
+[deploy/macos/install.sh](deploy/macos/install.sh) Docker Desktop kurulu bir Mac'te uygulamayı konteynerde, TURN aktarıcısını launchd ajanı olarak çalıştırır. İkisi de oturum açıldığında kendiliğinden başlar. Güncellemek için repoyu çekip betiği tekrar çalıştır.
+
+```bash
+PUBLIC_IP=<modemin genel IP'si> LAN_IP=<Mac'in ev ağı IP'si> deploy/macos/install.sh
+```
+
+Modemde iki ayar gerekir. HTTPS adresi için Mac'teki 8374 portunu bir alan adına yayınla; Keenetic'te bu KeenDNS web uygulaması yayınıdır. TURN için UDP ve TCP 3478 ile UDP 49160–49200 aralığını Mac'e yönlendir. Aktarıcı yalnızca genel IP adreslerine aktarım yapar, ev ağına erişim vermez. Ortak anahtar `~/.config/tsuki/turn-secret` dosyasında durur.
+
 ## Bağlantı ve gizlilik
 
 Davet anahtarı adresin # bölümündedir. Davet bağlantısına sahip ilk dört kişi odaya katılır. Beşinci davetli oda dolu uyarısı alır. Linki gizli tut. Oda sahibi sayfayı yenilerse yeni davet gerekir. Statik sürüm PeerJS Cloud kullanır. Her iki modda da WebRTC ağ geçişi için üçüncü taraf STUN/TURN altyapısı kullanılabilir. Doğrudan bağlantı karşı tarafa IP adresini gösterebilir. Kısıtlı ağlarda bağlantı başarısız olabilir. WebRTC medyası şifreli taşınır. Uygulama kayıt tutmaz. YouTube seçildiğinde YouTube oynatıcısı yüklenir.
