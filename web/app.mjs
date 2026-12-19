@@ -6,6 +6,7 @@ import { token, valid, profile } from "./core.mjs";
 import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
+import { floating } from "./pip.mjs";
 import { local, live } from "./mode.mjs";
 import { t, onLang, label, apply } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
@@ -18,6 +19,7 @@ const icons = {
   mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8",
   off: "M2 2l20 20M3 6h3m4 0h5v5l6-4v10l-3-2M3 6v12h12v-3",
   cam: "M2 6h13v12H2ZM15 11l7-4v10l-7-4",
+  float: "M3 5h18v14H3zM12 12h6v4h-6z",
   wide: "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6",
   exit: "M2 15Q12 6 22 15l-3 4-4-3v-2H9v2l-4 3Z",
   x: "M6 6l12 12M6 18L18 6",
@@ -128,6 +130,7 @@ function names() {
   }
 }
 names();
+floating(toast);
 function draw(i, track) {
   const key = i ? "mic" : "cam",
     el = $(key),

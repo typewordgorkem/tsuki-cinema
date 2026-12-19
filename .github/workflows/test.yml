@@ -39,6 +39,7 @@ jobs:
           node tests/ui.cjs
           node tests/platform.cjs
           node tests/guide.cjs
+          node tests/pip.cjs
           node tests/latency.cjs
           WEBKIT=1 node tests/ui.cjs
           if [ "$RUNNER_OS" = "Linux" ]; then

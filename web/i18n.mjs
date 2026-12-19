@@ -162,6 +162,11 @@ const D = {
   "mic.off": ["Mikrofonu kapat", "Turn off microphone"],
   "cam.on": ["Kamerayı aç", "Turn on camera"],
   "cam.off": ["Kamerayı kapat", "Turn off camera"],
+  float: ["Yüzen pencere", "Floating window"],
+  "float.none": [
+    "Yüzen pencere için önce bir kamera açılmalı",
+    "Turn on a camera first to float it",
+  ],
   "mic.fail": [
     "Mikrofon açılamadı. Tarayıcı izinlerini kontrol et.",
     "Couldn't turn on the microphone. Check your browser permissions.",

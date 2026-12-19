@@ -10,6 +10,7 @@ Ev sahibi dahil beş kişilik film ve oyun odası. Görüntülü görüşme, eş
 2. Sekmeyi açık tut. Davetli, bağlantıyı güncel bir masaüstü tarayıcıda açar. Hesap ve eklenti gerekmez. Tarayıcı otomatik sesi engellerse sayfaya dokun.
    İlk girişte takma ad ve avatar seçilir. Profil bu tarayıcıda saklanır ve alttaki **Profil** düğmesiyle değiştirilir. Seçilen fotoğraf 96×96 JPEG olarak küçültülür ve yalnızca odadakilere gönderilir.
 3. Kamera ve mikrofon ayrı ayrı açılır. Kapatmak cihazın ilgili medya izini durdurur. Kulaklık kullanılması önerilir.
+   Netflix veya Apple TV gibi ayrı sekmede açılan bir platforma geçince kameralar ve mikrofon/kamera düğmeleri her zaman üstte duran küçük bir pencerede kalır. Chrome, Edge ve Helium bunu kamera ya da mikrofon açıkken sekme değişince kendiliğinden yapar; alttaki **Yüzen pencere** düğmesiyle elle de açılır. Firefox yalnızca düğmeyle açar, Safari tek bir kamerayı yüzdürür.
    Alt çubuktaki gülen yüz düğmesi tepki menüsünü açar. Gönderilen tepki, gönderenin adıyla birlikte herkesin ekranında yükselip kaybolur. Hareket azaltma ayarı açıksa tepki yerinde belirip söner.
    Konuşma balonu düğmesi sohbeti açar. Mesajlar yalnızca o an odada olanlara gider, sunucuda veya tarayıcıda saklanmaz. Sohbet kapalıyken gelen mesajlar sayaçla ve kısa bir bildirimle gösterilir.
 4. **Film seç** ile gömülmesine izin verilen YouTube videosu veya doğrudan HTTPS MP4, WebM ya da M4V adresi gir. Her cihaz kendi oynatıcısını çalıştırır. Herkes durdurup ileri sarabilir. Birinin videosu yüklenirken takılırsa herkes onu bekler, sonra birlikte devam edilir. Tsuki Sync kuruluysa ev sahibinin YouTube’da seçtiği kalite davetlilere de uygulanır. Bağlantısı yavaş olan davetli ⚙ menüsünden yalnızca kendisi için düşürebilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
@@ -99,6 +100,7 @@ node tests/ui.cjs
 WEBKIT=1 node tests/ui.cjs
 node tests/cast.cjs
 node tests/group.cjs
+node tests/pip.cjs  # Yüzen pencere
 node tests/latency.cjs  # Yayın gecikmesini ölçer
 MOVIE=/tmp/movie.webm node tests/sync.cjs  # Bağlantılı video eşitlemesini ölçer
 node tests/youtube.cjs  # İnternet gerekir, CI'da çalışmaz
