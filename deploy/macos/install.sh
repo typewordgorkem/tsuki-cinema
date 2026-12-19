@@ -50,6 +50,11 @@ cat >"$plist" <<EOF
 </plist>
 EOF
 launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+# bootout finishes in the background; wait for it before loading again.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  launchctl print "gui/$(id -u)/$label" >/dev/null 2>&1 || break
+  sleep 1
+done
 launchctl bootstrap "gui/$(id -u)" "$plist"
 sleep 2
 curl -fsS -o /dev/null "http://$LAN_IP:8374/" && echo "App on http://$LAN_IP:8374"
