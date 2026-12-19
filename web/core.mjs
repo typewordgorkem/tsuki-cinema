@@ -35,8 +35,13 @@ export function source(raw) {
     throw Error("YouTube ya da doğrudan MP4, WebM bağlantısı kullan");
   return { kind: "video", id: url.href };
 }
-export const drift = (now, target, playing) =>
-  Math.abs(now - target) > (playing ? 1.2 : 0.2);
+// Large gaps are closed with a seek. Small gaps while playing are closed by
+// playing a little faster or slower for a moment, so nobody sees a jump.
+export function correct(now, target, playing) {
+  const gap = target - now;
+  if (!playing || Math.abs(gap) > 1) return Math.abs(gap) > 0.05 ? "seek" : 0;
+  return Math.abs(gap) < 0.08 ? 0 : gap;
+}
 export const faces = [
   "🌙",
   "🦊",

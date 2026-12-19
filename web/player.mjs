@@ -1,6 +1,6 @@
 import { chooser } from "./catalog.mjs";
 import { platform, platformControls } from "./platform.mjs";
-import { source, token, drift } from "./core.mjs";
+import { source, token, correct } from "./core.mjs";
 const $ = (id) => document.getElementById(id);
 let api;
 function youtube() {
@@ -14,7 +14,7 @@ function youtube() {
     });
   return api;
 }
-export function createPlayer({ send, toast, host, link, streamOf }) {
+export function createPlayer({ send, toast, host, link, streamOf, clock }) {
   const video = $("film"),
     box = $("youtube"),
     unlock = $("unlock"),
@@ -30,7 +30,8 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     sharing,
     object,
     owns = false,
-    blocked;
+    blocked,
+    nudge;
   const tabs = platformControls(send, host, toast);
   const shared = () => item?.kind === "file" || item?.kind === "screen";
   const snapshot = () => ({
@@ -46,13 +47,14 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
       item.kind === "screen"
     )
       return;
-    send({ sync: item.key, ...snapshot(), pulse });
+    send({ sync: item.key, ...snapshot(), pulse, at: clock() });
   }
   function reset() {
     tabs.reset();
     clearInterval(timer);
     clearInterval(watch);
     clearTimeout(blocked);
+    pace(1);
     item = null;
     ready = false;
     pending = null;
@@ -89,6 +91,11 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
         true;
     $("welcome").hidden = false;
   }
+  // A remote command is echoed by the player once it takes effect, which may
+  // take a while when it buffers; that echo must not be sent back.
+  function settle() {
+    if (ignore > Date.now() + 400) ignore = Date.now() + 300;
+  }
   function play() {
     clearTimeout(blocked);
     if (yt) {
@@ -100,25 +107,51 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     } else
       video
         .play()
-        .then(() => (unlock.hidden = true))
+        .then(() => {
+          unlock.hidden = true;
+          settle();
+        })
         .catch((e) => {
           if (e.name === "NotAllowedError") unlock.hidden = false;
         });
   }
   unlock.onclick = play;
+  // Plays slightly faster or slower until the gap is gone, then returns to 1x.
+  function pace(rate, gap = 0) {
+    clearTimeout(nudge);
+    if (yt) {
+      const rates = yt.getAvailablePlaybackRates?.() || [1];
+      rate = rates.reduce((a, b) =>
+        Math.abs(b - rate) < Math.abs(a - rate) ? b : a,
+      );
+      // YouTube may offer only coarse steps; then catch up only larger gaps.
+      if (rate !== 1 && Math.abs(rate - 1) > 0.3) rate = 1;
+      yt.setPlaybackRate?.(rate);
+    } else video.playbackRate = rate;
+    if (rate !== 1)
+      nudge = setTimeout(() => pace(1), (gap / (rate - 1)) * 1000);
+  }
   function apply(m) {
     if (!ready) {
       pending = m;
       return;
     }
     if (shared() && !owns) return;
+    // Project the sender's position to now using the shared room clock.
+    const age = Number.isFinite(m.at)
+      ? Math.min(5, Math.max(0, (clock() - m.at) / 1000))
+      : 0;
+    const target = m.time + (m.playing ? age : 0);
     const s = snapshot(),
-      seek = drift(s.time, m.time, m.playing);
+      fix = correct(s.time, target, m.playing);
+    if (fix === "seek" || s.playing !== m.playing) pace(1);
+    else if (fix) pace(1 + Math.max(-0.15, Math.min(0.15, fix)), fix);
+    const seek = fix === "seek";
     if (!seek && s.playing === m.playing) return;
-    ignore = Date.now() + (yt ? 850 : 350);
+    ignore = Date.now() + (m.playing ? 4000 : yt ? 850 : 350);
     if (seek) {
-      if (yt) yt.seekTo(m.time, true);
-      else video.currentTime = m.time;
+      if (yt) yt.seekTo(target, true);
+      else video.currentTime = target;
     }
     if (m.playing) return play();
     clearTimeout(blocked);
@@ -163,7 +196,7 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
     if (!shared() && host)
       timer = setInterval(() => {
         if (ready && snapshot().playing) publish(true);
-      }, 4000);
+      }, 2000);
     if (shared() && !owns) {
       view();
       return;
@@ -189,7 +222,10 @@ export function createPlayer({ send, toast, host, link, streamOf }) {
             events: {
               onReady: loaded,
               onStateChange: (e) => {
-                if (e.data === 1) unlock.hidden = true;
+                if (e.data === 1) {
+                  unlock.hidden = true;
+                  setTimeout(settle);
+                }
                 if ([0, 1, 2].includes(e.data)) publish();
               },
               onError: (e) =>

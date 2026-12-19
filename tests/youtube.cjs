@@ -97,10 +97,10 @@ const VIDEO =
     console.log("Playing", s.map((x) => x.t.toFixed(1)).join(" / "));
     const spread = (s) =>
       Math.max(...s.map((x) => x.t)) - Math.min(...s.map((x) => x.t));
-    await h.waitForTimeout(4000);
+    await h.waitForTimeout(8000);
     s = await Promise.all(frames.map(state));
-    console.log("Drift after 4 s", spread(s).toFixed(2), "s");
-    assert(spread(s) < 2.5, "players stay together");
+    console.log("Drift after 8 s", spread(s).toFixed(2), "s");
+    assert(spread(s) < 0.3, "players stay together");
 
     if (process.env.SHOTS)
       for (const [i, p] of pages.entries())

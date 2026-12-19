@@ -5,7 +5,7 @@ import {
   valid,
   sign,
   source,
-  drift,
+  correct,
   profile,
   faces,
 } from "../web/core.mjs";
@@ -33,9 +33,12 @@ test("movie sources", () => {
     assert.throws(() => source(link));
 });
 test("do not constantly resync tiny delays", () => {
-  assert(!drift(2, 2.5, true));
-  assert(drift(2, 2.5, false));
-  assert(drift(0, 4, true));
+  assert.equal(correct(2, 2.5, true), 0.5);
+  assert.ok(Math.abs(correct(2, 1.7, true) + 0.3) < 1e-9);
+  assert.equal(correct(2, 2.05, true), 0);
+  assert.equal(correct(2, 2.5, false), "seek");
+  assert.equal(correct(2, 2.03, false), 0);
+  assert.equal(correct(0, 4, true), "seek");
 });
 import { platform } from "../web/platform.mjs";
 test("keep platform playback in the provider tab and strip tracking tokens", () => {

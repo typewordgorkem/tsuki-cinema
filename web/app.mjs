@@ -80,6 +80,13 @@ let room,
   limits;
 const devices = [null, null];
 // Pages builds live in v/<commit>/; a long-open tab can meet a newer guest.
+// Guests estimate the host's clock so sync messages can be aged precisely.
+let offset = 0,
+  best = Infinity;
+function ping() {
+  if (!host && peers.has("host")) send({ ping: Date.now(), to: "host" });
+}
+setInterval(ping, 30000);
 const build = document.baseURI.match(/\/v\/(\w+)\//)?.[1] || "dev";
 let warned = false;
 const peers = new Map();
@@ -221,6 +228,7 @@ function join(id, initiator, iceServers) {
   refresh();
   state(id);
   send({ build, to: id });
+  if (id === "host") for (let i = 0; i < 5; i++) setTimeout(ping, 300 * i);
   // The room hears about a newcomer only after the profile is chosen.
   if (you.ready) send({ profile: you.me, to: id });
   player?.online();
@@ -269,6 +277,7 @@ player = createPlayer({
   toast,
   link: () => mesh,
   streamOf: (id) => peers.get(id)?.share,
+  clock: () => Date.now() + offset,
 });
 broadcast({ player, toast, link: () => mesh });
 const hint = setTimeout(() => {
@@ -295,6 +304,17 @@ room = await connect(secret, host, {
         p.video.play().catch(() => toast("Sesi açmak için ekrana dokun"));
       p.video.classList.toggle("show", !!m.av[0]);
       p.tile.querySelector(".mic").hidden = !!m.av[1];
+    }
+    if (host && Number.isFinite(m.ping))
+      send({ pong: m.ping, at: Date.now(), to: from });
+    if (!host && from === "host" && Number.isFinite(m.pong)) {
+      const now = Date.now(),
+        rtt = now - m.pong;
+      // Keep the sample with the shortest round trip; let it age slowly.
+      if (rtt >= 0 && rtt <= best + 20) {
+        best = Math.min(best, rtt);
+        offset = m.at - (m.pong + now) / 2;
+      }
     }
     if (typeof m.build === "string" && m.build !== build && !warned) {
       warned = true;
