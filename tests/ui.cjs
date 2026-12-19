@@ -145,6 +145,17 @@ const { chromium, webkit } = require("playwright"),
       await h.screenshot({ path: process.env.SHOTS + "chat.png" });
     await h.click("#chatClose");
     await g.click("#chatClose");
+    // The theme switch flips the palette and is remembered.
+    const light = () =>
+      h.evaluate(() => document.documentElement.classList.contains("light"));
+    const before = await light();
+    await h.click("#theme");
+    assert.equal(await light(), !before);
+    assert.equal(
+      await h.evaluate(() => localStorage["tsuki-theme"]),
+      before ? "dark" : "light",
+    );
+    await h.click("#theme");
     for (const [width, height] of [
       [1350, 820],
       [390, 844],

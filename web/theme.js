@@ -1,0 +1,29 @@
+// Runs before the page paints so the chosen theme never flashes.
+(() => {
+  const root = document.documentElement,
+    saved = localStorage.getItem("tsuki-theme");
+  const set = (light) => {
+    root.classList.toggle("light", light);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", light ? "#f7f2ee" : "#101016");
+    const b = document.getElementById("theme");
+    if (!b) return;
+    b.textContent = light ? "☾" : "☀";
+    b.ariaLabel = light ? "Koyu temaya geç" : "Açık temaya geç";
+    b.title = b.ariaLabel;
+  };
+  set(
+    saved
+      ? saved === "light"
+      : matchMedia("(prefers-color-scheme: light)").matches,
+  );
+  addEventListener("DOMContentLoaded", () => {
+    set(root.classList.contains("light"));
+    document.getElementById("theme").onclick = () => {
+      const light = !root.classList.contains("light");
+      localStorage.setItem("tsuki-theme", light ? "light" : "dark");
+      set(light);
+    };
+  });
+})();

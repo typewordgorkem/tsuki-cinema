@@ -1128,3 +1128,132 @@ footer > span:nth-child(2) {
     animation: none;
   }
 }
+#theme {
+  width: 46px;
+  padding: 0;
+  font-size: 19px;
+}
+/* Light theme: the same layout on a daylight palette. */
+:root.light {
+  color-scheme: light;
+  --dim: #6c6577;
+  --border: 1px solid #2a223014;
+  color: #2a2230;
+  background: #f7f2ee;
+}
+.light body {
+  background: radial-gradient(ellipse at 34% 20%, #ffe6d688, transparent 70%);
+}
+.light button {
+  background: #fff;
+}
+.light button:hover {
+  background: #f1e8e4;
+}
+.light .accent {
+  background: var(--peach);
+}
+.light .accent:hover {
+  background: #ffcabe;
+}
+.light #stage {
+  background: #e9e2dd;
+}
+.light #welcome {
+  background:
+    linear-gradient(90deg, #fff8f2e6, transparent 74%),
+    url(day.svg) center/cover;
+}
+.light small {
+  color: #c2574b;
+}
+.light em {
+  color: #d0675c;
+}
+.light .tile {
+  background: radial-gradient(ellipse at 50% 45%, #fbe3e3, #f0d6dc);
+  color: #b4545a;
+}
+.light #own {
+  background: radial-gradient(ellipse at 50% 45%, #dcecf6, #cfe0ec);
+  color: #2f6b8c;
+}
+.light .avatar {
+  background: #ffffff80;
+}
+.light nav {
+  background: #fff;
+}
+.light #exit {
+  color: #b23b3b;
+  background: #fbe1e1;
+}
+.light #change,
+.light #wide {
+  background: transparent;
+}
+.light #change:hover,
+.light #wide:hover,
+.light #reactions button:hover,
+.light #reactions button:focus-visible {
+  background: #2a22300d;
+}
+.light dialog,
+.light #chat,
+.light #reactions {
+  background: #fff;
+  color: #2a2230;
+}
+.light #chat {
+  box-shadow: 0 18px 50px #2a22302a;
+}
+.light dialog::backdrop {
+  background: #2a223066;
+}
+.light input,
+.light select {
+  background: #faf6f3;
+}
+.light #platformPanel {
+  background:
+    linear-gradient(90deg, #fff9f4f5, #fff6efd6),
+    url(day.svg) center/cover;
+}
+.light #platformPanel p {
+  color: #4f4858;
+}
+.light #guide {
+  background: #fff;
+}
+.light #guide p {
+  color: #5b5466;
+}
+.light .actions button,
+.light #helpGuide,
+.light #editProfile {
+  background: transparent;
+  color: #5b5466;
+}
+.light #guideAction {
+  background: #ffe4dc;
+  color: #7a3a32;
+}
+.light #faces button,
+.light #messages li {
+  background: #2a22300a;
+}
+.light #faces [aria-checked="true"],
+.light #messages li.mine {
+  background: #ffe0d8;
+}
+.light .note {
+  color: #9a5b00;
+}
+.light #cast {
+  background: #ffe9e4;
+  color: #a5463c;
+}
+.light #unlock {
+  background: #fff;
+  color: #2a2230;
+}

@@ -41,6 +41,8 @@ Hesapsız denenebilen servislerde eşitleme gerçek sayfalarda denendi: YouTube,
 
 **Kodek** seçimi otomatikte tarayıcı ekran kartıyla kodlayabildiği AV1, H.264 veya VP9'u kullanır; donanım yoksa tarayıcının varsayılanı kalır. AV1 aynı bit hızında daha net görüntü verir ama donanım kodlayıcı yoksa işlemciyi yorar. Seçilen kodek yalnızca izleyicinin tarayıcısı da destekliyorsa kullanılır, aksi halde varsayılana dönülür. Yayın çubuğu kullanılan kodeği gösterir.
 
+Sağ üstteki ☀/☾ düğmesi açık ve koyu tema arasında geçiş yapar. Seçim tarayıcıda hatırlanır; ilk açılışta sistem teması kullanılır.
+
 ## Kalabalık oda
 
 Oda bir ev sahibi ve en fazla dört davetliden oluşur. Ev sahibi davetleri doğrular ve oda mesajlarını iletir. Görüntü ve ses her katılımcı arasında doğrudan akar. Ev sahibi ayrılırsa oda kapanır.
