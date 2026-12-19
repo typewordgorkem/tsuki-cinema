@@ -1,9 +1,10 @@
 {
  "manifest_version":3,
  "name":"Tsuki Sync",
- "description":"Seçtiğin Tsuki Cinema odasıyla film sekmesinin oynatma komutlarını eşitle.",
- "version":"1.1.0",
+ "description":"Seçtiğin Tsuki odasıyla film sekmesinin oynatma komutlarını eşitle.",
+ "version":"1.2.0",
  "action":{"default_title":"Bu sekmeyi Tsuki’ye bağla veya ayır"},
  "background":{"service_worker":"worker.js"},
- "permissions":["activeTab","scripting","storage"]
+ "permissions":["activeTab","scripting","storage"],
+ "content_scripts":[{"matches":["https://www.youtube.com/embed/*"],"js":["youtube.js"],"all_frames":true,"world":"MAIN","run_at":"document_idle"}]
 }

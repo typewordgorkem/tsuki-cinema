@@ -1,4 +1,4 @@
-# Tsuki Cinema 🌙
+# Tsuki 🌙
 
 [Oda aç](https://typewordgorkem.github.io/tsuki-cinema/) · [Tarayıcı testleri](https://github.com/typewordgorkem/tsuki-cinema/actions)
 
@@ -12,7 +12,7 @@ Ev sahibi dahil beş kişilik film ve oyun odası. Görüntülü görüşme, eş
 3. Kamera ve mikrofon ayrı ayrı açılır. Kapatmak cihazın ilgili medya izini durdurur. Kulaklık kullanılması önerilir.
    Alt çubuktaki gülen yüz düğmesi tepki menüsünü açar. Gönderilen tepki, gönderenin adıyla birlikte herkesin ekranında yükselip kaybolur. Hareket azaltma ayarı açıksa tepki yerinde belirip söner.
    Konuşma balonu düğmesi sohbeti açar. Mesajlar yalnızca o an odada olanlara gider, sunucuda veya tarayıcıda saklanmaz. Sohbet kapalıyken gelen mesajlar sayaçla ve kısa bir bildirimle gösterilir.
-4. **Film seç** ile gömülmesine izin verilen YouTube videosu veya doğrudan HTTPS MP4, WebM ya da M4V adresi gir. Her cihaz kendi oynatıcısını çalıştırır. Herkes durdurup ileri sarabilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
+4. **Film seç** ile gömülmesine izin verilen YouTube videosu veya doğrudan HTTPS MP4, WebM ya da M4V adresi gir. Her cihaz kendi oynatıcısını çalıştırır. Herkes durdurup ileri sarabilir. Birinin videosu yüklenirken takılırsa herkes onu bekler, sonra birlikte devam edilir. Tsuki Sync kuruluysa ev sahibinin YouTube’da seçtiği kalite davetlilere de uygulanır. Bağlantısı yavaş olan davetli ⚙ menüsünden yalnızca kendisi için düşürebilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
 5. Yerel dosya paylaşımında dosyayı seçen kişi oynatmayı yönetir. Bu seçenek video.captureStream destekleyen tarayıcılarda görünür. Netflix ve diğer korumalı servislerde aşağıdaki sekme modunu kullan.
 
 ## Sekme eşitleme
@@ -99,6 +99,7 @@ node tests/group.cjs
 node tests/latency.cjs  # Yayın gecikmesini ölçer
 MOVIE=/tmp/movie.webm node tests/sync.cjs  # Bağlantılı video eşitlemesini ölçer
 node tests/youtube.cjs  # İnternet gerekir, CI'da çalışmaz
+node tests/quality.cjs  # YouTube kalite eşitlemesi, internet gerekir
 node tests/motion.cjs
 HEIGHT=720 node tests/motion.cjs
 ```

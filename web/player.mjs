@@ -14,6 +14,17 @@ function youtube() {
     });
   return api;
 }
+const QUALITY = {
+  hd2160: "2160p",
+  hd1440: "1440p",
+  hd1080: "1080p",
+  hd720: "720p",
+  large: "480p",
+  medium: "360p",
+  small: "240p",
+  tiny: "144p",
+  auto: "otomatik",
+};
 export function createPlayer({ send, toast, host, link, streamOf, clock }) {
   const video = $("film"),
     box = $("youtube"),
@@ -31,7 +42,17 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
     object,
     owns = false,
     blocked,
-    nudge;
+    nudge,
+    want = false,
+    held = false,
+    holding,
+    stalling,
+    stalled = false,
+    quality = "auto",
+    heard = "auto",
+    tuned = false;
+  // Peers whose video is loading; everyone waits for them.
+  const waiting = new Set();
   const tabs = platformControls(send, host, toast);
   const shared = () => item?.kind === "file" || item?.kind === "screen";
   const snapshot = () => ({
@@ -43,18 +64,32 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       !item ||
       !ready ||
       (!owns && shared()) ||
+      held ||
       Date.now() < ignore ||
       item.kind === "screen"
     )
       return;
-    send({ sync: item.key, ...snapshot(), pulse, at: clock() });
+    const s = snapshot();
+    want = s.playing;
+    send({
+      sync: item.key,
+      ...s,
+      pulse,
+      at: clock(),
+      ...(host && yt && { quality }),
+    });
   }
   function reset() {
     tabs.reset();
     clearInterval(timer);
     clearInterval(watch);
     clearTimeout(blocked);
+    clearTimeout(holding);
+    clearTimeout(stalling);
     pace(1);
+    waiting.clear();
+    want = held = stalled = tuned = false;
+    quality = heard = "auto";
     item = null;
     ready = false;
     pending = null;
@@ -74,6 +109,8 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       video.onplay =
       video.onpause =
       video.onseeked =
+      video.onwaiting =
+      video.onplaying =
         null;
     video.pause();
     video.srcObject = null;
@@ -116,6 +153,79 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
         });
   }
   unlock.onclick = play;
+  // Pauses while anyone is still loading and resumes once all are ready.
+  function hold() {
+    const on = waiting.size > 0;
+    if (on === held) return;
+    held = on;
+    clearTimeout(holding);
+    if (on) {
+      // A peer that never recovers must not freeze the room for good.
+      holding = setTimeout(() => {
+        waiting.clear();
+        hold();
+      }, 15000);
+      ignore = Date.now() + 1000;
+      if (yt) yt.pauseVideo();
+      else video.pause();
+    } else if (want) {
+      ignore = Date.now() + 1500;
+      play();
+    }
+  }
+  // A short load after a seek is normal; only a longer one holds the room.
+  function loading(on) {
+    clearTimeout(stalling);
+    if (on)
+      stalling = setTimeout(() => {
+        const still = yt
+          ? yt.getPlayerState() === 3
+          : !video.paused && video.readyState < 3;
+        if (!still || !want || held || stalled) return;
+        stalled = true;
+        send({ stall: item.key, on: true });
+      }, 1000);
+    else if (stalled) {
+      stalled = false;
+      send({ stall: item.key, on: false });
+    }
+  }
+  // The embed API cannot set quality; Tsuki Sync reads and sets it in the frame.
+  function ask(set) {
+    yt?.getIframe?.()?.contentWindow?.postMessage(
+      { tsuki: "quality", set },
+      "https://www.youtube.com",
+    );
+  }
+  window.addEventListener("message", (e) => {
+    if (
+      !yt ||
+      e.origin !== "https://www.youtube.com" ||
+      e.source !== yt.getIframe?.()?.contentWindow ||
+      e.data?.tsuki !== "quality" ||
+      !Object.hasOwn(QUALITY, e.data.pref)
+    )
+      return;
+    if (!tuned && !host && heard !== "auto") ask(heard);
+    tuned = true;
+    if (!host || e.data.pref === quality) return;
+    quality = e.data.pref;
+    publish();
+  });
+  function listen(q) {
+    if (!Object.hasOwn(QUALITY, q) || q === heard) return;
+    heard = q;
+    if (tuned) ask(q);
+    toast(
+      tuned
+        ? "Ev sahibi kaliteyi " +
+            QUALITY[q] +
+            " yaptı. İnternetin yavaşsa ⚙ menüsünden kendin için düşürebilirsin."
+        : "Ev sahibi kaliteyi " +
+            QUALITY[q] +
+            " seçti. ⚙ menüsünden sen de seçebilirsin.",
+    );
+  }
   // Plays slightly faster or slower until the gap is gone, then returns to 1x.
   function pace(rate, gap = 0) {
     clearTimeout(nudge);
@@ -142,6 +252,7 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       ? Math.min(5, Math.max(0, (clock() - m.at) / 1000))
       : 0;
     const target = m.time + (m.playing ? age : 0);
+    want = m.playing;
     const s = snapshot(),
       fix = correct(s.time, target, m.playing);
     if (fix === "seek" || s.playing !== m.playing) pace(1);
@@ -153,7 +264,7 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       if (yt) yt.seekTo(target, true);
       else video.currentTime = target;
     }
-    if (m.playing) return play();
+    if (m.playing) return held || play();
     clearTimeout(blocked);
     unlock.hidden = true;
     if (yt) yt.pauseVideo();
@@ -220,8 +331,13 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
             videoId: item.id,
             playerVars: { playsinline: 1, origin: location.origin },
             events: {
-              onReady: loaded,
+              onReady: () => {
+                loaded();
+                ask();
+                setTimeout(ask, 2000);
+              },
               onStateChange: (e) => {
+                loading(e.data === 3);
                 if (e.data === 1) {
                   unlock.hidden = true;
                   setTimeout(settle);
@@ -272,6 +388,8 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       loaded();
     };
     video.onplay = video.onpause = video.onseeked = () => publish();
+    video.onwaiting = () => loading(true);
+    video.onplaying = () => loading(false);
     video.src = file ? (object = URL.createObjectURL(file)) : item.id;
   }
   function stop() {
@@ -328,6 +446,7 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
     remote: view,
     left(id) {
       tabs.left(id);
+      if (waiting.delete(id)) hold();
       if (item && !owns && shared() && item.from === id) reset();
     },
     online() {
@@ -342,7 +461,7 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       if (shared() || !owns) reset();
     },
     close: reset,
-    receive(m, from) {
+    receive(m, from, name) {
       tabs.receive(m, from);
       if (m.item) {
         const { kind, raw, key } = m.item;
@@ -361,13 +480,21 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       }
       if (!item) return;
       if (m.stop === item.key) reset();
-      else if (
+      else if (m.stall === item.key && !shared()) {
+        if (m.on && !waiting.has(from))
+          toast((name || "Biri") + " için video yükleniyor, bekleniyor…");
+        if (m.on) waiting.add(from);
+        else waiting.delete(from);
+        hold();
+      } else if (
         m.sync === item.key &&
         Number.isFinite(m.time) &&
         m.time >= 0 &&
         typeof m.playing === "boolean"
-      )
+      ) {
+        if (!host && from === "host" && yt) listen(m.quality);
         apply(m);
+      }
     },
   };
 }

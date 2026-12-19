@@ -80,14 +80,31 @@ const movie = fs.readFileSync(process.env.MOVIE);
     await g.locator("#film").evaluate((v) => (v.currentTime = 1));
     await h.waitForTimeout(2500);
     const afterSeek = await spread();
+    // The guest's video stalls on a slow connection: the host waits for it.
+    await g.locator("#film").evaluate((v) => {
+      Object.defineProperty(v, "readyState", {
+        get: () => 1,
+        configurable: true,
+      });
+      v.dispatchEvent(new Event("waiting"));
+    });
+    await h.waitForFunction(() => document.querySelector("#film").paused);
+    await h.waitForSelector("#notice:has-text('bekleniyor')");
+    await g.locator("#film").evaluate((v) => {
+      delete v.readyState;
+      v.dispatchEvent(new Event("playing"));
+    });
+    await h.waitForFunction(() => !document.querySelector("#film").paused);
+    await h.waitForTimeout(3000);
+    const afterStall = await spread();
     await h.locator("#film").evaluate((v) => v.pause());
     await g.waitForFunction(() => document.querySelector("#film").paused);
     const paused = await spread();
     console.log(
-      `Linked video sync: ${Math.round(afterPlay * 1000)} ms after play, ${Math.round(afterSeek * 1000)} ms after a guest seek, ${Math.round(paused * 1000)} ms paused`,
+      `Linked video sync: ${Math.round(afterPlay * 1000)} ms after play, ${Math.round(afterSeek * 1000)} ms after a guest seek, ${Math.round(afterStall * 1000)} ms after a stall, ${Math.round(paused * 1000)} ms paused`,
     );
     const limit = Number(process.env.LIMIT || 0.15);
-    for (const s of [afterPlay, afterSeek, paused])
+    for (const s of [afterPlay, afterSeek, afterStall, paused])
       assert.ok(s < limit, String(s));
   } finally {
     await b.close();

@@ -334,7 +334,7 @@ room = await connect(secret, host, {
     const name = p.profile?.name || "Katılımcı";
     emote.receive(m, name, from);
     talk.receive(m, name, from);
-    player?.receive(m, from);
+    player?.receive(m, from, name);
   },
   offline: clear,
   busy() {
