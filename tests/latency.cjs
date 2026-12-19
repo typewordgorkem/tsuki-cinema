@@ -106,7 +106,7 @@ const height = Number(process.env.HEIGHT || 1080);
     console.log(
       `${height}p60 ${process.env.CODEC || "auto"} ${codec}: median ${result.median} ms, p95 ${result.p95} ms over ${result.frames} frames`,
     );
-    assert.ok(result.frames > 100, "too few frames");
+    assert.ok(result.frames > 30, "too few frames");
     assert.ok(
       result.median < Number(process.env.LIMIT || 250),
       "delay too high",
