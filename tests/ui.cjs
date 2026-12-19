@@ -118,11 +118,22 @@ const { chromium, webkit } = require("playwright"),
     await h.waitForFunction(() => !document.querySelector(".float"), null, {
       timeout: 8000,
     });
+    // Count chimes the host plays for incoming messages.
+    await h.evaluate(() => {
+      window.chimes = 0;
+      const start = OscillatorNode.prototype.start;
+      OscillatorNode.prototype.start = function (...a) {
+        window.chimes++;
+        return start.apply(this, a);
+      };
+    });
     await g.click("#talk");
     await g.fill("#chatText", "<b>merhaba</b> 🍿");
     await g.press("#chatText", "Enter");
     await h.waitForSelector("#unread:not([hidden])");
     assert.equal(await h.innerText("#unread"), "1");
+    assert.equal(await h.evaluate(() => window.chimes), 2);
+    assert(await h.locator("#talk.ping").count());
     await h.click("#talk");
     assert.equal(
       await h.innerText("#messages li"),
@@ -130,6 +141,9 @@ const { chromium, webkit } = require("playwright"),
     );
     assert.equal(await h.locator("#messages b").count(), 0);
     assert(await h.locator("#unread").isHidden());
+    await h.click("#chime");
+    assert.equal(await h.getAttribute("#chime", "aria-pressed"), "false");
+    assert.equal(await h.evaluate(() => localStorage["tsuki-chime"]), "off");
     if (process.env.SHOTS)
       await h.screenshot({ path: process.env.SHOTS + "chat.png" });
     await h.click("#chatClose");

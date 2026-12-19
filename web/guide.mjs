@@ -73,8 +73,8 @@ export function guide(host) {
         ]
       : [
           "Odaya hoş geldin",
-          "Ev sahibinin seçimini yeni bir sekmede açmak için takibi etkinleştir. Bekleme sekmesi açılınca buraya dön. İstersen elle de açabilirsin.",
-          "Otomatik takip",
+          "Ev sahibi Netflix gibi bir platform seçerse film, şimdi hazırlayacağın boş sekmede kendiliğinden açılır. Sekme açılınca buraya dön. YouTube ve ekran yayını için gerekmez.",
+          "Film sekmesi hazırla",
           "follow",
         ],
     [

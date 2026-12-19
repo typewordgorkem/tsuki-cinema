@@ -19,7 +19,7 @@ Ev sahibi dahil beş kişilik film ve oyun odası. Görüntülü görüşme, eş
 
 Katalogdaki 20 servis için bağlantı kısayolu bulunur. Adres kutusuna yapıştırılan dizi, film veya bölüm bağlantısı sorgu parametreleri temizlenerek herkese aynen açılır. Hesap, profil ve ödeme sayfaları paylaşılmaz; bunların yerine servisin ana sayfası açılır. Paramount+, Hulu ve Peacock Türkiye'den açılmadığı için seçildiklerinde uyarı gösterilir. Katalogda görünmek, ilgili servisin tüm oynatıcılarında komut eşitlemesinin doğrulandığı anlamına gelmez. Üyelik, bölge, reklamlar, dil ve içerik erişimi her izleyicinin hesabına bağlıdır.
 
-1. Davetli **Otomatik takip** seçerse yeni bir bekleme sekmesi açılır. Sekmeyi kapatmadan odaya dön. Ev sahibi **Film seç** ile platform seçtiğinde herkes sağlayıcının kendi sitesini kullanır. Otomatik açılış engellenirse **Platformu aç** düğmesine bas.
+1. Davetli **Film sekmesi hazırla** ile boş bir bekleme sekmesi açar ve odaya döner. Düğme **✓ Film sekmesi hazır** olur; tekrar basınca sekme kapanır. YouTube ve ekran yayını için gerekmez. Ev sahibi **Film seç** ile platform seçtiğinde herkes sağlayıcının kendi sitesini kullanır. Otomatik açılış engellenirse **Platformu aç** düğmesine bas.
 2. Netflix için giriş sayfası veya adres kutusuna yapıştırılan başlık bağlantısı açılır. Herkes kendi hesabında aynı bölümü açıp duraklatır. Tanınmayan platformlar için **Diğer platformlar** seçilir ve izleyiciler siteyi kendisi açar.
 3. Kurulumsuz kullanımda **Birlikte say** ortak geri sayımı başlatır. Herkes aynı anda oynatsın.
 4. Otomatik komut eşitlemesi için her bilgisayarda [Tsuki Sync](https://typewordgorkem.github.io/tsuki-cinema/web/tsuki-sync.zip) arşivini çıkar. Chrome’da `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle ile klasörü seç. Kaynaklar [extension](extension) dizinindedir.
@@ -37,6 +37,9 @@ Hesapsız denenebilen servislerde eşitleme gerçek sayfalarda denendi: YouTube,
 - **CachyOS / PipeWire** için proje kökünde `./scripts/game-audio.sh` çalıştır. Kaynakları yenile ve oyun sesi olarak Tsuki_Game_Audio seç. Terminalde Enter kaynağı kaldırır. İsteğe bağlı olarak `pactl list short sinks` ile bulduğun çıkış adını betiğe argüman verebilirsin. Bu çıkıştaki bildirimler ve görüşme dahil tüm sesler paylaşılır. Yankı olmaması için oyunu ve görüşmeyi ayrı çıkışlara yönlendir.
 - **OBS** için OBS Studio'da sanal kamerayı başlat. Cihazları listele, OBS Virtual Camera seç ve görüntüyü paylaş. OBS sahnesinin sesi için ayrıca sanal ses girişi gerekir. macOS'ta sistemin ekran kaydı ve ses izinlerini kontrol et. OBS girişi tarayıcı üzerinden çalışır. RTMP veya WHIP sunucusu kurulmaz.
 - **Yayını durdur** paylaşımı bitirir. Sekmeyi kapatmak veya kırmızı düğme görüşmeyi de bitirir.
+
+
+**Kodek** seçimi otomatikte tarayıcı ekran kartıyla kodlayabildiği AV1, H.264 veya VP9'u kullanır; donanım yoksa tarayıcının varsayılanı kalır. AV1 aynı bit hızında daha net görüntü verir ama donanım kodlayıcı yoksa işlemciyi yorar. Seçilen kodek yalnızca izleyicinin tarayıcısı da destekliyorsa kullanılır, aksi halde varsayılana dönülür. Yayın çubuğu kullanılan kodeği gösterir.
 
 ## Kalabalık oda
 
@@ -93,6 +96,8 @@ node tests/ui.cjs
 WEBKIT=1 node tests/ui.cjs
 node tests/cast.cjs
 node tests/group.cjs
+node tests/latency.cjs  # Yayın gecikmesini ölçer
+MOVIE=/tmp/movie.webm node tests/sync.cjs  # Bağlantılı video eşitlemesini ölçer
 node tests/youtube.cjs  # İnternet gerekir, CI'da çalışmaz
 node tests/motion.cjs
 HEIGHT=720 node tests/motion.cjs

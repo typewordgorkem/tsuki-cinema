@@ -6,9 +6,29 @@ export function platformControls(send, host, toast) {
     linked = false;
   const paired = new Set();
   let followWindow = null;
+  // The guest prepares a tab in advance; the host's platform choice then opens
+  // in it, because browsers block tabs that open without a click.
+  function mark() {
+    const on = !!followWindow;
+    $("follow").textContent = on
+      ? "✓ Film sekmesi hazır"
+      : "Film sekmesi hazırla";
+    $("follow").title = on
+      ? "Kapatmak için tıkla"
+      : "Ev sahibi Netflix gibi bir platform seçince film bu sekmede kendiliğinden açılır";
+    $("follow").setAttribute("aria-pressed", String(on));
+  }
+  mark();
+  setInterval(() => {
+    if (followWindow?.closed) {
+      followWindow = null;
+      mark();
+    }
+  }, 1000);
   function follow() {
     const open = followWindow && !followWindow.closed;
     if (open) {
+      followWindow.close();
       followWindow = null;
     } else {
       followWindow = window.open("about:blank", "_blank");
@@ -26,8 +46,7 @@ export function platformControls(send, host, toast) {
       if (key && !$("serviceLink").hidden)
         followWindow.location.replace($("serviceLink").href);
     }
-    $("follow").textContent = followWindow ? "Takibi kapat" : "Otomatik takip";
-    $("follow").setAttribute("aria-pressed", String(!!followWindow));
+    mark();
   }
   $("follow").onclick = follow;
   $("howSync").onclick = () => $("setup").showModal();
@@ -104,8 +123,7 @@ export function platformControls(send, host, toast) {
           followWindow.location.replace(item.raw);
         } catch {
           followWindow = null;
-          $("follow").textContent = "Otomatik takip";
-          $("follow").setAttribute("aria-pressed", "false");
+          mark();
           toast("Film sekmesini açmak için Platformu aç düğmesine bas.");
         }
       }

@@ -31,6 +31,16 @@ const { chromium } = require("playwright"),
     await g.goto(await h.inputValue("#address"));
     await h.click("#share .close");
     await h.waitForSelector("body.online");
+    assert.equal(await g.innerText("#follow"), "Film sekmesi hazırla");
+    const first = g.waitForEvent("popup");
+    await g.click("#follow");
+    const spare = await first;
+    assert.equal(await g.innerText("#follow"), "✓ Film sekmesi hazır");
+    // Pressing again closes the prepared tab.
+    const closed = spare.waitForEvent("close");
+    await g.click("#follow");
+    await closed;
+    assert.equal(await g.innerText("#follow"), "Film sekmesi hazırla");
     const wait = g.waitForEvent("popup");
     await g.click("#follow");
     const follower = await wait;
