@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#101016" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <title>Tsuki Cinema</title>
+    <title>Tsuki</title>
     <link rel="icon" href="web/moon.svg" />
     <link rel="stylesheet" href="web/style.css" />
     <script defer src="vendor/peerjs.min.js"></script>
@@ -15,7 +15,6 @@
     <header>
       <div class="brand">
         <img src="web/moon.svg" width="40" height="40" alt="" />Tsuki
-        <span>Cinema</span>
       </div>
       <div id="status" role="status">Bağlanıyor…</div>
       <button id="follow" class="accent" hidden>Film sekmesi hazırla</button
@@ -51,7 +50,7 @@
           <button id="howSync">Otomatik eşitleme kurulumu ↗</button>
         </div>
         <div id="welcome">
-          <small>月 &nbsp; / &nbsp; TSUKI CINEMA</small>
+          <small>月 &nbsp; / &nbsp; TSUKI</small>
           <h1>Bu gece ne<br /><em>izliyoruz?</em></h1>
           <button id="choose" class="accent" data-icon="play">Film seç</button>
         </div>
@@ -327,13 +326,6 @@
       <header>
         <h2>Sohbet</h2>
         <button
-          id="chime"
-          type="button"
-          aria-pressed="true"
-          title="Yeni mesajda kısa bir ses çal"
-        >
-          Ses açık</button
-        ><button
           id="chatClose"
           aria-label="Sohbeti kapat"
           data-icon="x"

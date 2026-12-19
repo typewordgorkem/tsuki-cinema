@@ -141,9 +141,6 @@ const { chromium, webkit } = require("playwright"),
     );
     assert.equal(await h.locator("#messages b").count(), 0);
     assert(await h.locator("#unread").isHidden());
-    await h.click("#chime");
-    assert.equal(await h.getAttribute("#chime", "aria-pressed"), "false");
-    assert.equal(await h.evaluate(() => localStorage["tsuki-chime"]), "off");
     if (process.env.SHOTS)
       await h.screenshot({ path: process.env.SHOTS + "chat.png" });
     await h.click("#chatClose");

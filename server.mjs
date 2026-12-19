@@ -50,5 +50,5 @@ app.use(
 server.listen(
   Number(process.env.PORT || 8374),
   process.env.HOST || "127.0.0.1",
-  () => console.log("Tsuki Cinema listening on", server.address().port),
+  () => console.log("Tsuki listening on", server.address().port),
 );

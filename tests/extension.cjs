@@ -79,7 +79,7 @@ const { chromium } = require("playwright"),
       await p.room.waitForSelector("#platformPanel");
       await p.worker.evaluate(async () => {
         const all = await chrome.tabs.query({});
-        await bind(all.find((t) => t.title === "Tsuki Cinema"));
+        await bind(all.find((t) => t.title === "Tsuki"));
         await bind(all.find((t) => t.url?.endsWith("/sample")));
       });
     }

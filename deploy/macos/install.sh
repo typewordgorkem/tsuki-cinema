@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs Tsuki Cinema on a Mac running Docker Desktop: the app runs in a
+# Installs Tsuki on a Mac running Docker Desktop: the app runs in a
 # container and the TURN relay runs as a launchd agent next to it. Both start
 # again after a reboot once the user is logged in. Run it again to update.
 #   PUBLIC_IP=203.0.113.7 LAN_IP=192.168.1.146 deploy/macos/install.sh

@@ -24,19 +24,7 @@ export function chat(send, toast) {
   const panel = $("chat"),
     last = new Map();
   let unread = 0,
-    rung = 0,
-    quiet = localStorage.getItem("tsuki-chime") === "off";
-  function bell() {
-    $("chime").setAttribute("aria-pressed", String(!quiet));
-    $("chime").textContent = quiet ? "Ses kapalı" : "Ses açık";
-  }
-  bell();
-  $("chime").onclick = () => {
-    quiet = !quiet;
-    localStorage.setItem("tsuki-chime", quiet ? "off" : "on");
-    bell();
-    if (!quiet) chime();
-  };
+    rung = 0;
   const shown = () => panel.matches(":popover-open");
   function badge() {
     $("unread").hidden = !unread;
@@ -82,7 +70,7 @@ export function chat(send, toast) {
       if (!text || now - (last.get(from) || 0) < 250) return;
       last.set(from, now);
       add(name, text, false);
-      if (!quiet && (!shown() || document.hidden) && now - rung > 1500) {
+      if ((!shown() || document.hidden) && now - rung > 1500) {
         rung = now;
         chime();
       }

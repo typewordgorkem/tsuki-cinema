@@ -44,10 +44,6 @@ header {
 .brand img {
   margin-right: 6px;
 }
-.brand span {
-  font-weight: 350;
-  color: var(--peach);
-}
 button,
 input {
   font: inherit;
@@ -1115,19 +1111,6 @@ footer > span:nth-child(2) {
   width: 140px;
   z-index: 4;
   accent-color: var(--peach);
-}
-#chime {
-  margin: 0 8px 0 auto;
-  font-size: 12px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: #ffffff14;
-  color: #fff;
-  border: 0;
-}
-#chime[aria-pressed="false"] {
-  color: #ffffff99;
-  text-decoration: line-through;
 }
 #talk.ping {
   animation: ping 0.9s ease-out;

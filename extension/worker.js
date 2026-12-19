@@ -13,7 +13,7 @@ async function bind(tab) {
       if (
         document.querySelector("#platformPanel") &&
         document.querySelector("#guide") &&
-        document.title === "Tsuki Cinema"
+        document.title === "Tsuki"
       )
         return "room";
       const deep = (root) =>
@@ -33,7 +33,7 @@ async function bind(tab) {
       "!",
       role === "empty"
         ? "Önce filmi oynatıp duraklat."
-        : "Önce Tsuki Cinema sekmesini bağla.",
+        : "Önce Tsuki sekmesini bağla.",
     );
     return;
   }

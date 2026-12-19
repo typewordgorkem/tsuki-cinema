@@ -1,4 +1,4 @@
-// A small TURN relay for running Tsuki Cinema on a Mac. It accepts the
+// A small TURN relay for running Tsuki on a Mac. It accepts the
 // short-lived credentials that server.mjs hands out (TURN REST scheme) and
 // only relays to public addresses, so it cannot be used to reach the LAN.
 package main
