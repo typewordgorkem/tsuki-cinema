@@ -103,7 +103,7 @@ export function createPlayer({
             pc.iceGatheringState === "complete" && r();
           setTimeout(r, 1500);
         });
-        const r = await fetch(studio + "/whep", {
+        const r = await fetch(desc.path + "/whep", {
           method: "POST",
           headers: { "content-type": "application/sdp" },
           body: pc.localDescription.sdp,
@@ -547,7 +547,7 @@ export function createPlayer({
       start({ kind: "screen", key: token() }, true, stream);
     },
     studio() {
-      start({ kind: "studio", key: token() }, true);
+      start({ kind: "studio", key: token(), path: studio }, true);
     },
     get stream() {
       return sharing;
@@ -583,7 +583,10 @@ export function createPlayer({
               : platform(raw);
           if (desc) start({ ...desc, key }, false);
         } else if (kind === "studio") {
-          if (studio) start({ kind, key }, false);
+          // The host's own stream path; only a relay path is ever fetched.
+          const { path } = m.item;
+          if (studio && /^\/media\/live\/[0-9a-f]{32}$/.test(path))
+            start({ kind, key, path }, false);
         } else if (kind === "screen" || kind === "file")
           start({ kind, key, from }, false);
         else

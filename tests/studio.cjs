@@ -44,6 +44,11 @@ const { chromium } = require("playwright"),
     await h.click("#cast");
     const whip = await h.inputValue("#whip");
     assert.match(whip, /\/media\/live\/[0-9a-f]{32}\/whip$/);
+    // The path is kept per browser, so OBS keeps working in the next room.
+    assert.equal(
+      await h.evaluate(() => localStorage.getItem("tsuki-obs")),
+      whip.split("/").at(-2),
+    );
     await h.click("#studioStart");
     await g.waitForSelector("#stats:has-text('OBS yayını bekleniyor')");
     if (process.env.ENCODER) {

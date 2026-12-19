@@ -2,7 +2,7 @@ import { guide } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media, seats } from "./room.mjs";
-import { token, valid, profile, sign } from "./core.mjs";
+import { token, valid, profile } from "./core.mjs";
 import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
@@ -286,9 +286,12 @@ onLang(() => {
 });
 const emote = reactions(send);
 const talk = chat(send, toast);
-// Everyone in the room derives the same unguessable stream path.
-const studio =
-  live && "/media/live/" + (await sign(secret, "obs")).slice(0, 32);
+// The host keeps one unguessable stream path, so OBS is set up only once;
+// guests learn it when the host starts the stream.
+let obs = host && localStorage.getItem("tsuki-obs");
+if (host && !/^[0-9a-f]{32}$/.test(obs))
+  localStorage.setItem("tsuki-obs", (obs = token().slice(0, 32)));
+const studio = live && (host ? "/media/live/" + obs : true);
 player = createPlayer({
   send,
   host,
@@ -298,7 +301,7 @@ player = createPlayer({
   clock: () => Date.now() + offset,
   studio,
 });
-broadcast({ player, toast, link: () => mesh, studio });
+broadcast({ player, toast, link: () => mesh, studio: host && studio });
 const hint = setTimeout(() => {
   if (!peers.size && !ended && !host) toast(t("toast.slow"));
 }, 14000);
