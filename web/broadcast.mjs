@@ -20,7 +20,7 @@ async function hardware(width, height, framerate) {
   }
   return "";
 }
-export function broadcast({ player, toast, link }) {
+export function broadcast({ player, toast, link, studio }) {
   const picker = $("broadcast"),
     audio = $("sound"),
     obs = $("cameraSource");
@@ -148,6 +148,20 @@ export function broadcast({ player, toast, link }) {
           : "Kaynak açılamadı. Seçimi veya tarayıcı izinlerini kontrol et.";
     }
   }
+  $("studioBox").hidden = !studio;
+  if (studio) $("whip").value = location.origin + studio + "/whip";
+  $("whipCopy").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($("whip").value);
+      toast("OBS adresi kopyalandı");
+    } catch {
+      $("whip").select();
+    }
+  };
+  $("studioStart").onclick = () => {
+    picker.close();
+    player.studio();
+  };
   $("display").onclick = () => start(false);
   $("obsStart").onclick = () => start(true);
 }

@@ -35,7 +35,8 @@ Hesapsız denenebilen servislerde eşitleme gerçek sayfalarda denendi: YouTube,
 - Yayın göstergesi göndericinin WebRTC ölçümünü gösterir. Kalite seçenekleri hedeftir. Kodlayıcı, ekran yenileme hızı, oyun yükü, alıcı ve ağ aktarım hızını etkiler. Donanım kodlaması garanti edilmez. Kamera isteği 480×360, 15 FPS düzeyindedir.
 - Tarayıcı sistem sesini sunmuyorsa **Ses ve OBS kaynaklarını listele** ile alternatif giriş seç. Bu düğme cihaz adlarını almak için kamera ve mikrofon izinlerini ister ve geçici izleri hemen kapatır. Seçtiğin ses girişinin gerçekten oyun sesini taşıdığını kontrol et.
 - **CachyOS / PipeWire** için proje kökünde `./scripts/game-audio.sh` çalıştır. Kaynakları yenile ve oyun sesi olarak Tsuki_Game_Audio seç. Terminalde Enter kaynağı kaldırır. İsteğe bağlı olarak `pactl list short sinks` ile bulduğun çıkış adını betiğe argüman verebilirsin. Bu çıkıştaki bildirimler ve görüşme dahil tüm sesler paylaşılır. Yankı olmaması için oyunu ve görüşmeyi ayrı çıkışlara yönlendir.
-- **OBS** için OBS Studio'da sanal kamerayı başlat. Cihazları listele, OBS Virtual Camera seç ve görüntüyü paylaş. OBS sahnesinin sesi için ayrıca sanal ses girişi gerekir. macOS'ta sistemin ekran kaydı ve ses izinlerini kontrol et. OBS girişi tarayıcı üzerinden çalışır. RTMP veya WHIP sunucusu kurulmaz.
+- **OBS** için OBS Studio'da sanal kamerayı başlat. Cihazları listele, OBS Virtual Camera seç ve görüntüyü paylaş. OBS sahnesinin sesi için ayrıca sanal ses girişi gerekir. macOS'ta sistemin ekran kaydı ve ses izinlerini kontrol et. Bu yol görüntüyü tarayıcıda yeniden sıkıştırır.
+- **OBS ile ekran kartından yayın** yalnızca kendi sunucunda (MediaMTX ile, aşağıdaki Mac kurulumu) görünür. OBS görüntüyü NVENC gibi donanım kodlayıcıyla bir kez sıkıştırır ve WHIP ile sunucuya gönderir; izleyiciler WHEP ile aynı akışı yeniden kodlamadan alır. İşlemciye neredeyse yük binmez. OBS'te Ayarlar → Yayın: Hizmet **WHIP**, Sunucu yayın penceresindeki adres, Bearer Token boş; Çıkış → Video kodlayıcı **NVIDIA NVENC H.264**. Sonra **OBS yayınını odada aç** ve OBS'te Yayını Başlat. Adres odaya özeldir ve davet anahtarından türetilir.
 - **Yayını durdur** paylaşımı bitirir. Sekmeyi kapatmak veya kırmızı düğme görüşmeyi de bitirir.
 
 
@@ -73,13 +74,13 @@ Bu modda arayüz ve /signal bağlantı servisi aynı sunucuda çalışır. Davet
 
 ### Mac'te kalıcı sunucu
 
-[deploy/macos/install.sh](deploy/macos/install.sh) Docker Desktop kurulu bir Mac'te uygulamayı konteynerde, TURN aktarıcısını launchd ajanı olarak çalıştırır. İkisi de oturum açıldığında kendiliğinden başlar. Güncellemek için repoyu çekip betiği tekrar çalıştır.
+[deploy/macos/install.sh](deploy/macos/install.sh) Docker Desktop kurulu bir Mac'te uygulamayı konteynerde; TURN aktarıcısını ve OBS yayınları için MediaMTX'i launchd ajanı olarak çalıştırır. Hepsi oturum açıldığında kendiliğinden başlar. Güncellemek için repoyu çekip betiği tekrar çalıştır.
 
 ```bash
 PUBLIC_IP=<modemin genel IP'si> LAN_IP=<Mac'in ev ağı IP'si> deploy/macos/install.sh
 ```
 
-Modemde iki ayar gerekir. HTTPS adresi için Mac'teki 8374 portunu bir alan adına yayınla; Keenetic'te bu KeenDNS web uygulaması yayınıdır. TURN için UDP ve TCP 3478 ile UDP 49160–49200 aralığını Mac'e yönlendir. Aktarıcı yalnızca genel IP adreslerine aktarım yapar, ev ağına erişim vermez. Ortak anahtar `~/.config/tsuki/turn-secret` dosyasında durur.
+Modemde iki ayar gerekir. HTTPS adresi için Mac'teki 8374 portunu bir alan adına yayınla; Keenetic'te bu KeenDNS web uygulaması yayınıdır. TURN için UDP ve TCP 3478 ile UDP 49160–49200 aralığını, OBS yayınları için UDP 8189'u Mac'e yönlendir. Aktarıcı yalnızca genel IP adreslerine aktarım yapar, ev ağına erişim vermez. Ortak anahtar `~/.config/tsuki/turn-secret` dosyasında durur.
 
 ## Bağlantı ve gizlilik
 
@@ -102,6 +103,7 @@ node tests/latency.cjs  # Yayın gecikmesini ölçer
 MOVIE=/tmp/movie.webm node tests/sync.cjs  # Bağlantılı video eşitlemesini ölçer
 node tests/youtube.cjs  # İnternet gerekir, CI'da çalışmaz
 node tests/quality.cjs  # YouTube kalite eşitlemesi, internet gerekir
+node tests/studio.cjs  # OBS aktarımı; sunucu MEDIA_URL ile, MediaMTX deploy/macos/mediamtx.yml ile çalışmalı
 node tests/motion.cjs
 HEIGHT=720 node tests/motion.cjs
 ```

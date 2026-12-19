@@ -212,6 +212,19 @@
         ><select id="cameraSource"></select
         ><button id="obsStart">OBS görüntüsünü paylaş</button>
       </div>
+      <div id="studioBox" hidden>
+        <hr />
+        <h3>OBS ile ekran kartından yayın</h3>
+        <p>
+          Görüntüyü ekran kartının kodlayıcısı sıkıştırır; işlemci ve oyun
+          neredeyse hiç etkilenmez. OBS’te Ayarlar → Yayın: Hizmet
+          <b>WHIP</b>, Sunucu aşağıdaki adres, Bearer Token boş. Çıkış → Video
+          kodlayıcı: <b>NVIDIA NVENC H.264</b>. Sonra Yayını Başlat’a bas.
+        </p>
+        <input id="whip" readonly aria-label="OBS sunucu adresi" />
+        <button id="whipCopy">Adresi kopyala</button>
+        <button id="studioStart" class="accent">OBS yayınını odada aç</button>
+      </div>
     </dialog>
     <dialog id="setup">
       <button class="close" aria-label="Kapat" data-icon="x"></button>

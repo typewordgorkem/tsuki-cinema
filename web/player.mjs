@@ -1,6 +1,7 @@
 import { chooser } from "./catalog.mjs";
 import { platform, platformControls } from "./platform.mjs";
 import { source, token, correct } from "./core.mjs";
+import { relay } from "./mode.mjs";
 const $ = (id) => document.getElementById(id);
 let api;
 function youtube() {
@@ -25,7 +26,15 @@ const QUALITY = {
   tiny: "144p",
   auto: "otomatik",
 };
-export function createPlayer({ send, toast, host, link, streamOf, clock }) {
+export function createPlayer({
+  send,
+  toast,
+  host,
+  link,
+  streamOf,
+  clock,
+  studio,
+}) {
   const video = $("film"),
     box = $("youtube"),
     unlock = $("unlock"),
@@ -50,11 +59,94 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
     stalled = false,
     quality = "auto",
     heard = "auto",
-    tuned = false;
+    tuned = false,
+    feed;
   // Peers whose video is loading; everyone waits for them.
   const waiting = new Set();
   const tabs = platformControls(send, host, toast);
   const shared = () => item?.kind === "file" || item?.kind === "screen";
+  // Plays the OBS stream from the server's relay over WHEP, retrying until
+  // OBS is publishing.
+  function watchStudio(desc) {
+    let pc,
+      session,
+      retry,
+      gone = false;
+    const tick = () => {
+      if (!gone) retry = setTimeout(connect, 2000);
+    };
+    async function connect() {
+      pc?.close();
+      pc = new RTCPeerConnection({ iceServers: relay?.iceServers || [] });
+      const stream = new MediaStream();
+      for (const kind of ["video", "audio"])
+        pc.addTransceiver(kind, { direction: "recvonly" });
+      pc.ontrack = (e) => {
+        // Keep the playout buffer short; this is a live game.
+        if ("jitterBufferTarget" in e.receiver)
+          e.receiver.jitterBufferTarget = 0;
+        stream.addTrack(e.track);
+      };
+      pc.onconnectionstatechange = () => {
+        if (["failed", "closed"].includes(pc.connectionState) && !gone) {
+          $("stats").textContent = "OBS yayını bekleniyor…";
+          tick();
+        }
+      };
+      try {
+        await pc.setLocalDescription();
+        // Send every candidate in the offer; the relay has no trickle here.
+        await new Promise((r) => {
+          if (pc.iceGatheringState === "complete") return r();
+          pc.onicegatheringstatechange = () =>
+            pc.iceGatheringState === "complete" && r();
+          setTimeout(r, 1500);
+        });
+        const r = await fetch(studio + "/whep", {
+          method: "POST",
+          headers: { "content-type": "application/sdp" },
+          body: pc.localDescription.sdp,
+        });
+        if (!r.ok) throw new Error(r.status);
+        session = r.headers.get("location");
+        await pc.setRemoteDescription({ type: "answer", sdp: await r.text() });
+        if (gone || desc !== item) return;
+        video.srcObject = stream;
+        play();
+        report(pc);
+      } catch {
+        if (!gone) $("stats").textContent = "OBS yayını bekleniyor…";
+        tick();
+      }
+    }
+    async function report(conn) {
+      if (gone || conn !== pc) return;
+      let line = "OBS yayını";
+      try {
+        const stats = await conn.getStats();
+        for (const r of stats.values())
+          if (r.type === "inbound-rtp" && r.kind === "video" && r.frameHeight)
+            line +=
+              " · " +
+              r.frameHeight +
+              "p · " +
+              Math.round(r.framesPerSecond || 0) +
+              " FPS · " +
+              (stats.get(r.codecId)?.mimeType.split("/")[1] || "");
+      } catch {}
+      $("stats").textContent = line;
+      setTimeout(() => report(conn), 2500);
+    }
+    connect();
+    return {
+      close() {
+        gone = true;
+        clearTimeout(retry);
+        pc?.close();
+        if (session) fetch(session, { method: "DELETE" }).catch(() => {});
+      },
+    };
+  }
   const snapshot = () => ({
     time: yt ? yt.getCurrentTime() : video.currentTime,
     playing: yt ? yt.getPlayerState() === 1 : !video.paused,
@@ -86,6 +178,8 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
     clearTimeout(blocked);
     clearTimeout(holding);
     clearTimeout(stalling);
+    feed?.close();
+    feed = null;
     pace(1);
     waiting.clear();
     want = held = stalled = tuned = false;
@@ -126,6 +220,7 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       level.hidden =
       $("streamBar").hidden =
         true;
+    $("stop").hidden = false;
     $("welcome").hidden = false;
   }
   // A remote command is echoed by the player once it takes effect, which may
@@ -304,6 +399,19 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
       tabs.show(item);
       return;
     }
+    if (item.kind === "studio") {
+      video.hidden = false;
+      video.controls = false;
+      // The streamer already hears the game; a second copy would echo.
+      video.muted = owns;
+      level.hidden = owns;
+      video.volume = level.value / 100;
+      $("streamBar").hidden = false;
+      $("stop").hidden = !owns;
+      $("stats").textContent = "OBS yayını bekleniyor…";
+      feed = watchStudio(desc);
+      return;
+    }
     if (!shared() && host)
       timer = setInterval(() => {
         if (ready && snapshot().playing) publish(true);
@@ -440,6 +548,9 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
     screen(stream) {
       start({ kind: "screen", key: token() }, true, stream);
     },
+    studio() {
+      start({ kind: "studio", key: token() }, true);
+    },
     get stream() {
       return sharing;
     },
@@ -471,6 +582,8 @@ export function createPlayer({ send, toast, host, link, streamOf, clock }) {
           const desc =
             raw === "" ? { kind, label: "Diğer platform", raw } : platform(raw);
           if (desc) start({ ...desc, key }, false);
+        } else if (kind === "studio") {
+          if (studio) start({ kind, key }, false);
         } else if (kind === "screen" || kind === "file")
           start({ kind, key, from }, false);
         else

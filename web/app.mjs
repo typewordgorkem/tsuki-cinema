@@ -2,11 +2,11 @@ import { guide } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media, seats } from "./room.mjs";
-import { token, valid, profile } from "./core.mjs";
+import { token, valid, profile, sign } from "./core.mjs";
 import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
-import { local } from "./mode.mjs";
+import { local, live } from "./mode.mjs";
 const $ = (id) => document.getElementById(id);
 const icons = {
   cast: "M2 16V4h20v12h-5M12 21V10m-4 4 4-4 4 4M2 16h5",
@@ -271,6 +271,9 @@ self();
 const tour = guide(host);
 const emote = reactions(send);
 const talk = chat(send, toast);
+// Everyone in the room derives the same unguessable stream path.
+const studio =
+  live && "/media/live/" + (await sign(secret, "obs")).slice(0, 32);
 player = createPlayer({
   send,
   host,
@@ -278,8 +281,9 @@ player = createPlayer({
   link: () => mesh,
   streamOf: (id) => peers.get(id)?.share,
   clock: () => Date.now() + offset,
+  studio,
 });
-broadcast({ player, toast, link: () => mesh });
+broadcast({ player, toast, link: () => mesh, studio });
 const hint = setTimeout(() => {
   if (!peers.size && !ended && !host)
     toast("Bağlantı gecikirse iki tarafta da mikrofon iznini kontrol edin.");

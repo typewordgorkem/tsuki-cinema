@@ -29,7 +29,7 @@ jobs:
               --static-auth-secret="$TURN_SECRET" >"$RUNNER_TEMP/turn.log" 2>&1 &
             relay_pid=$!
           fi
-          node server.mjs &
+          MEDIA_URL=http://127.0.0.1:8889 node server.mjs &
           server_pid=$!
           trap 'kill "$server_pid" ${relay_pid:-} || true' EXIT
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8374/
@@ -47,4 +47,9 @@ jobs:
             MOVIE=/tmp/movie.webm node tests/play.cjs
             MOVIE=/tmp/movie.webm node tests/sync.cjs
             MOVIE=/tmp/movie.webm node tests/extension.cjs
+            curl -fsSL -o /tmp/mtx.tgz https://github.com/bluenviron/mediamtx/releases/download/v1.22.1/mediamtx_v1.22.1_linux_amd64.tar.gz
+            echo "654fefeaefacec7af6b439ab918cddef24189111a50a6df23ee29aa0c0c31d13  /tmp/mtx.tgz" | sha256sum -c -
+            tar -xzf /tmp/mtx.tgz -C /tmp mediamtx
+            /tmp/mediamtx deploy/macos/mediamtx.yml &
+            node tests/studio.cjs
           fi
