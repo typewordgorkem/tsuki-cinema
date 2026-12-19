@@ -1,3 +1,4 @@
+import { t } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 let ear;
 // A soft two-note chime, quiet enough to sit under a film.
@@ -58,7 +59,7 @@ export function chat(send, toast) {
     const text = $("chatText").value.trim();
     if (!text) return;
     $("chatText").value = "";
-    add("Sen", text, true);
+    add(t("you"), text, true);
     send({ chat: text });
   };
   return {

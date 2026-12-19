@@ -10,8 +10,8 @@ const { chromium } = require("playwright"),
     ],
   });
   try {
-    const h = await b.newPage(),
-      g = await b.newPage();
+    const h = await b.newPage({ locale: "tr-TR" }),
+      g = await b.newPage({ locale: "tr-TR" });
     for (const p of [h, g])
       await p.addInitScript(() =>
         localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),

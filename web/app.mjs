@@ -7,6 +7,7 @@ import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
 import { local, live } from "./mode.mjs";
+import { t, onLang, label, apply } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 const icons = {
   cast: "M2 16V4h20v12h-5M12 21V10m-4 4 4-4 4 4M2 16h5",
@@ -40,7 +41,12 @@ document
   .forEach((el) => icon(el, el.dataset.icon));
 const host = !location.hash,
   secret = host ? token() : location.hash.slice(1);
-const status = (s) => ($("status").textContent = s);
+let said = ["status.connecting"];
+const status = (key, vars) => {
+  said = [key, vars];
+  $("status").textContent = t(key, vars);
+};
+status(...said);
 let hide;
 function toast(s) {
   $("notice").textContent = s;
@@ -48,7 +54,9 @@ function toast(s) {
   clearTimeout(hide);
   hide = setTimeout(() => ($("notice").hidden = true), 4500);
 }
-$("mode").textContent = local ? "Kendi sunucun" : "Doğrudan bağlantı";
+const mode = () =>
+  ($("mode").textContent = t(local ? "mode.local" : "mode.direct"));
+mode();
 $("address").value = location.href.split("#")[0] + "#" + secret;
 $("invite").hidden = !host;
 $("invite").onclick = () => $("share").showModal();
@@ -56,7 +64,7 @@ $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("address").value);
     $("share").close();
-    toast("Davet bağlantısı kopyalandı");
+    toast(t("toast.copied"));
   } catch {
     $("address").select();
     document.execCommand("copy");
@@ -111,14 +119,22 @@ function tune() {
   const maxBitrate = Math.round(Math.max(max / (peers.size || 1), max * 0.4));
   for (const p of peers.values()) p.rtc.setLimits({ ...limits, maxBitrate });
 }
+// Button names follow the language and whether the device is on.
+function names() {
+  for (const [i, key] of ["cam", "mic"].entries()) {
+    const text = t(key + (devices[i] ? ".off" : ".on"));
+    $(key).title = text;
+    $(key).setAttribute("aria-label", text);
+  }
+}
+names();
 function draw(i, track) {
   const key = i ? "mic" : "cam",
     el = $(key),
     active = !!track;
   devices[i] = track;
   el.setAttribute("aria-pressed", String(active));
-  el.title = (i ? "Mikrofonu " : "Kamerayı ") + (active ? "kapat" : "aç");
-  el.setAttribute("aria-label", el.title);
+  names();
   icon(el, active ? key : i ? "mute" : "off");
   if (!i) {
     $("self").srcObject = track ? new MediaStream([track]) : null;
@@ -157,10 +173,7 @@ for (const [i, key] of ["cam", "mic"].entries())
       tour.done(key);
     } catch (err) {
       tour.blocked(key, err);
-      toast(
-        (i ? "Mikrofon" : "Kamera") +
-          " açılamadı. Tarayıcı izinlerini kontrol et.",
-      );
+      toast(t(i ? "mic.fail" : "cam.fail"));
     } finally {
       $(key).disabled = false;
     }
@@ -171,19 +184,14 @@ function refresh() {
   document.body.classList.toggle("full", n >= seats);
   $("waiting").hidden = n > 0;
   document.body.dataset.people = String(n + 1);
-  status(
-    n
-      ? n + 1 + " kişi odada"
-      : host
-        ? "Davet bekleniyor"
-        : "Ev sahibi bekleniyor…",
-  );
+  if (n) status("status.people", { n: n + 1 });
+  else status(host ? "status.invite" : "status.host");
 }
 function drop(id) {
   const p = peers.get(id);
   if (!p) return;
   peers.delete(id);
-  if (p.profile && !ended) toast(p.profile.name + " ayrıldı");
+  if (p.profile && !ended) toast(t("peer.left", { name: p.profile.name }));
   p.rtc.close();
   p.tile.remove();
   player?.left(id);
@@ -195,6 +203,7 @@ function join(id, initiator, iceServers) {
   drop(id);
   const tile = $("peerTile").content.firstElementChild.cloneNode(true),
     video = tile.querySelector("video");
+  apply(tile);
   icon(tile.querySelector(".mic"), "mute");
   tile.dataset.peer = id;
   $("people").append(tile);
@@ -204,8 +213,8 @@ function join(id, initiator, iceServers) {
   volume.oninput = () => (video.volume = volume.value / 100);
   kick.hidden = !host;
   kick.onclick = () => {
-    const name = p.profile?.name || "Katılımcı";
-    if (confirm(name + " odadan çıkarılsın mı?")) room.remove(id);
+    const name = p.profile?.name || t("peer.name");
+    if (confirm(t("peer.kickAsk", { name }))) room.remove(id);
   };
   p.rtc = media(
     initiator,
@@ -219,7 +228,7 @@ function join(id, initiator, iceServers) {
       video.srcObject = stream;
       video.play().catch(() => {});
     },
-    () => toast("Medya bağlantısı kurulamadı. Farklı bir ağ deneyin."),
+    () => toast(t("toast.media")),
     iceServers,
   );
   peers.set(id, p);
@@ -242,7 +251,7 @@ function leave() {
   room?.close();
   devices.forEach((t) => t?.stop());
   player?.close();
-  status("Ayrıldın");
+  status("status.left");
 }
 window.addEventListener("pagehide", leave);
 window.addEventListener("pageshow", (e) => {
@@ -256,7 +265,7 @@ $("end").oncancel = (e) => e.preventDefault();
 $("restart").onclick = () =>
   location.replace(location.pathname + "?new=" + Date.now());
 if (!valid(secret)) {
-  status("Geçersiz bağlantı");
+  status("status.invalid");
   throw Error("Invalid invitation");
 }
 const you = profiles(host, (me) => {
@@ -265,10 +274,16 @@ const you = profiles(host, (me) => {
 });
 function self() {
   paint($("ownAvatar"), you.me);
-  $("ownName").textContent = you.me.name + " · sen";
+  $("ownName").textContent = t("own", { name: you.me.name });
 }
 self();
 const tour = guide(host);
+onLang(() => {
+  mode();
+  names();
+  self();
+  status(...said);
+});
 const emote = reactions(send);
 const talk = chat(send, toast);
 // Everyone in the room derives the same unguessable stream path.
@@ -285,12 +300,11 @@ player = createPlayer({
 });
 broadcast({ player, toast, link: () => mesh, studio });
 const hint = setTimeout(() => {
-  if (!peers.size && !ended && !host)
-    toast("Bağlantı gecikirse iki tarafta da mikrofon iznini kontrol edin.");
+  if (!peers.size && !ended && !host) toast(t("toast.slow"));
 }, 14000);
 room = await connect(secret, host, {
   ready() {
-    if (!peers.size) status(host ? "Davet bekleniyor" : "Odaya katılıyor…");
+    if (!peers.size) status(host ? "status.invite" : "status.joining");
   },
   join(id, initiator, iceServers) {
     clearTimeout(hint);
@@ -302,10 +316,10 @@ room = await connect(secret, host, {
     const p = peers.get(from);
     if (!p) return;
     if (m.sdp || m.ice)
-      p.rtc.handle(m).catch(() => toast("Medya bağlantısı kesildi"));
+      p.rtc.handle(m).catch(() => toast(t("toast.mediaLost")));
     if (Array.isArray(m.av)) {
       if (m.av[1] && p.video.paused)
-        p.video.play().catch(() => toast("Sesi açmak için ekrana dokun"));
+        p.video.play().catch(() => toast(t("toast.tap")));
       p.video.classList.toggle("show", !!m.av[0]);
       p.tile.querySelector(".mic").hidden = !!m.av[1];
     }
@@ -322,40 +336,40 @@ room = await connect(secret, host, {
     }
     if (typeof m.build === "string" && m.build !== build && !warned) {
       warned = true;
-      toast(
-        "Odadakiler farklı sürüm kullanıyor. Sorun olursa herkes sayfayı yenilesin.",
-      );
+      toast(t("toast.build"));
     }
     if (m.profile) {
       const first = !p.profile;
       p.profile = profile(m.profile);
       paint(p.tile.querySelector(".avatar"), p.profile);
-      p.tile.querySelector(".name").textContent = p.profile.name;
-      p.tile.querySelector(".volume").ariaLabel =
-        p.profile.name + " ses seviyesi";
-      if (first) toast(p.profile.name + " katıldı");
+      const title = p.tile.querySelector(".name");
+      title.removeAttribute("data-i18n");
+      title.textContent = p.profile.name;
+      const volume = p.tile.querySelector(".volume");
+      volume.removeAttribute("data-i18n-attr");
+      volume.setAttribute(
+        "aria-label",
+        t("peer.volumeOf", { name: p.profile.name }),
+      );
+      if (first) toast(t("peer.joined", { name: p.profile.name }));
     }
-    const name = p.profile?.name || "Katılımcı";
+    const name = p.profile?.name || t("peer.name");
     emote.receive(m, name, from);
     talk.receive(m, name, from);
     player?.receive(m, from, name);
   },
   offline: clear,
   busy() {
-    status("Oda dolu");
+    status("status.full");
   },
   removed() {
     leave();
-    status("Ev sahibi seni odadan çıkardı");
-    $("end").querySelector("h2").textContent = "Ev sahibi seni odadan çıkardı";
+    status("status.removed");
+    label($("end").querySelector("h2"), "status.removed");
     $("end").showModal();
   },
   error(type) {
-    status(
-      type === "unavailable-id"
-        ? "Yeni oda açmak için yenile"
-        : "Bağlantı kurulamadı",
-    );
+    status(type === "unavailable-id" ? "status.renew" : "status.failed");
   },
 });
 document.addEventListener("click", () => {

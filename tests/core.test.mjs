@@ -121,9 +121,15 @@ test("profiles from other participants are sanitized", () => {
 test("the extension download matches the extension sources", async () => {
   const { execFileSync } = await import("node:child_process");
   const { readdirSync, readFileSync } = await import("node:fs");
+  const list = (dir) =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? list(dir + "/" + e.name) : [dir + "/" + e.name],
+    );
   const unzip = (...args) =>
     execFileSync("unzip", [...args], { encoding: "utf8" });
-  const files = readdirSync("extension").sort();
+  const files = list("extension")
+    .map((f) => f.slice("extension/".length))
+    .sort();
   assert.deepEqual(
     unzip("-Z1", "web/tsuki-sync.zip").trim().split("\n").sort(),
     files,

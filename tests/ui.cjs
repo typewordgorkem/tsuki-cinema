@@ -15,8 +15,8 @@ const { chromium, webkit } = require("playwright"),
   );
   try {
     const options = process.env.WEBKIT
-        ? { permissions: ["camera", "microphone"] }
-        : {},
+        ? { permissions: ["camera", "microphone"], locale: "tr-TR" }
+        : { locale: "tr-TR" },
       h = await (await browser.newContext(options)).newPage(),
       g = await (await browser.newContext(options)).newPage();
     await h.addInitScript(() =>
@@ -145,6 +145,17 @@ const { chromium, webkit } = require("playwright"),
       await h.screenshot({ path: process.env.SHOTS + "chat.png" });
     await h.click("#chatClose");
     await g.click("#chatClose");
+    // The language switch relabels static text and is remembered.
+    assert.equal(await h.innerText("#lang"), "EN");
+    assert.equal(await h.innerText("#change"), "Film seç");
+    await h.click("#lang");
+    assert.equal(await h.innerText("#change"), "Choose a film");
+    assert.equal(await h.innerText("#lang"), "TR");
+    assert.equal(await h.evaluate(() => localStorage["tsuki-lang"]), "en");
+    assert.equal(await h.evaluate(() => document.documentElement.lang), "en");
+    await h.click("#lang");
+    assert.equal(await h.innerText("#change"), "Film seç");
+    assert.equal(await h.evaluate(() => localStorage["tsuki-lang"]), "tr");
     // The theme switch flips the palette and is remembered.
     const light = () =>
       h.evaluate(() => document.documentElement.classList.contains("light"));

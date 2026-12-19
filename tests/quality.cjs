@@ -10,6 +10,7 @@ const VIDEO =
     const open = async () => {
       const ctx = await chromium.launchPersistentContext("", {
         channel: "chromium",
+        locale: "tr-TR",
         headless: true,
         args: [
           "--allow-loopback-in-peer-connection",

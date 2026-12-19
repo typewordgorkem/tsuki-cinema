@@ -1,5 +1,6 @@
+import { t } from "./i18n.mjs";
 // Checked from Türkiye in December 2026.
-const REGION = "Bu servis Türkiye'de sunulmuyor. Herkesin erişimi olmalı.";
+const REGION = () => t("region.note");
 export const catalog = [
   ["Netflix", "www.netflix.com", "/login", "#ff6975"],
   ["Prime Video", "www.primevideo.com", "/", "#70caff"],
@@ -14,13 +15,7 @@ export const catalog = [
   ["Crunchyroll", "www.crunchyroll.com", "/", "#ff9f73"],
   ["YouTube", "www.youtube.com", "/", "#ff8987"],
   ["Paramount+", "www.paramountplus.com", "/", "#88aaff", REGION],
-  [
-    "Hulu",
-    "www.hulu.com",
-    "/",
-    "#7bebb2",
-    "Hulu bağlantısı Disney+ sayfasına yönleniyor. " + REGION,
-  ],
+  ["Hulu", "www.hulu.com", "/", "#7bebb2", () => t("region.hulu") + REGION()],
   ["Peacock", "www.peacocktv.com", "/", "#f9d292", REGION],
   ["Twitch", "www.twitch.tv", "/", "#c090ff"],
   ["Vimeo", "vimeo.com", "/", "#86cfff"],
@@ -52,7 +47,12 @@ export function platform(raw) {
   } else if (label === "YouTube" && u.pathname !== "/") return;
   // Title pages carry over; account pages and query strings never do.
   else if (u.pathname !== "/" && !personal.test(u.pathname)) path = u.pathname;
-  return { kind: "platform", label, note, raw: "https://" + domain + path };
+  return {
+    kind: "platform",
+    label,
+    note: note?.(),
+    raw: "https://" + domain + path,
+  };
 }
 const $ = (id) => document.getElementById(id);
 export function chooser(host, choose) {

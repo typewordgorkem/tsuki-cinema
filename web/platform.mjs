@@ -1,4 +1,5 @@
 export { platform } from "./catalog.mjs";
+import { t, onLang } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 export function platformControls(send, host, toast) {
   let key,
@@ -10,12 +11,8 @@ export function platformControls(send, host, toast) {
   // in it, because browsers block tabs that open without a click.
   function mark() {
     const on = !!followWindow;
-    $("follow").textContent = on
-      ? "✓ Film sekmesi hazır"
-      : "Film sekmesi hazırla";
-    $("follow").title = on
-      ? "Kapatmak için tıkla"
-      : "Ev sahibi Netflix gibi bir platform seçince film bu sekmede kendiliğinden açılır";
+    $("follow").textContent = t(on ? "follow.ready" : "follow.set");
+    $("follow").title = t(on ? "follow.tipOn" : "follow.tipOff");
     $("follow").setAttribute("aria-pressed", String(on));
   }
   mark();
@@ -33,16 +30,15 @@ export function platformControls(send, host, toast) {
     } else {
       followWindow = window.open("about:blank", "_blank");
       if (!followWindow) {
-        toast("Sekme açılamadı. Platformu aç düğmesini kullan.");
+        toast(t("platform.noTab"));
         return;
       }
       followWindow.opener = null;
       const doc = followWindow.document;
-      doc.title = "Tsuki · Film sekmesi";
+      doc.title = t("platform.tabTitle");
       doc.body.style.cssText =
         "background:#12121e;color:#ffd0bf;font:18px system-ui;padding:10vw";
-      doc.body.textContent =
-        "Film sekmesi hazır. Tsuki odasına dön. Ev sahibi platform seçince bu sekmede açılacak.";
+      doc.body.textContent = t("platform.tabBody");
       if (key && !$("serviceLink").hidden)
         followWindow.location.replace($("serviceLink").href);
     }
@@ -51,17 +47,16 @@ export function platformControls(send, host, toast) {
   $("follow").onclick = follow;
   $("howSync").onclick = () => $("setup").showModal();
   function label() {
+    const others = paired.size
+      ? t("platform.more", { n: paired.size })
+      : t("platform.moreWait");
     $("syncStatus").textContent =
-      (linked ? "Sen bağlandın" : "Senin sekmen bekleniyor") +
-      " · " +
-      (paired.size
-        ? paired.size + " izleyici daha bağlandı"
-        : "Diğer izleyiciler bekleniyor");
+      t(linked ? "platform.you" : "platform.youWait") + " · " + others;
     $("pair").textContent = linked
       ? paired.size
-        ? paired.size + 1 + " oynatıcı bağlı"
-        : "Sen bağlandın · Diğer izleyiciler bekleniyor"
-      : "Eklentisiz izlemek için geri sayımı başlat.";
+        ? t("platform.players", { n: paired.size + 1 })
+        : t("platform.you") + " · " + t("platform.moreWait")
+      : t("platform.noAddon");
   }
   function count() {
     clearInterval(countdown);
@@ -69,7 +64,7 @@ export function platformControls(send, host, toast) {
     $("count").textContent = String(n);
     countdown = setInterval(() => {
       $("count").textContent =
-        --n > 0 ? String(n) : n === 0 ? "Başlat!" : "Birlikte say";
+        --n > 0 ? String(n) : t(n === 0 ? "platform.go" : "platform.count");
       if (n < 0) clearInterval(countdown);
     }, 1000);
   }
@@ -97,7 +92,7 @@ export function platformControls(send, host, toast) {
     )
       return;
     if (m.blocked) {
-      toast("Oynatmayı film sekmesinden başlat.");
+      toast(t("platform.blocked"));
       return;
     }
     if (typeof m.attached === "boolean") {
@@ -107,6 +102,11 @@ export function platformControls(send, host, toast) {
     }
     if (linked && valid(m) && (!m.pulse || host))
       send({ external: key, playing: m.playing, time: m.time });
+  });
+  // Counting down or not, the idle label follows the language.
+  onLang(() => {
+    mark();
+    if (key) label();
   });
   return {
     show(item) {
@@ -124,7 +124,7 @@ export function platformControls(send, host, toast) {
         } catch {
           followWindow = null;
           mark();
-          toast("Film sekmesini açmak için Platformu aç düğmesine bas.");
+          toast(t("platform.noTab2"));
         }
       }
       label();
@@ -139,7 +139,7 @@ export function platformControls(send, host, toast) {
       linked = false;
       clearInterval(countdown);
       $("platformPanel").hidden = true;
-      $("count").textContent = "Birlikte say";
+      $("count").textContent = t("platform.count");
     },
     offline() {
       paired.clear();

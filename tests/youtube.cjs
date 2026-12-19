@@ -16,7 +16,7 @@ const VIDEO =
     const pages = [];
     // Default autoplay rules: guests only interact with the profile dialog.
     for (let i = 0; i < 3; i++) {
-      const p = await (await b.newContext()).newPage();
+      const p = await (await b.newContext({ locale: "tr-TR" })).newPage();
       p.setDefaultTimeout(45000);
       p.on("pageerror", (e) => console.log("pageerror", e.message));
       pages.push(p);

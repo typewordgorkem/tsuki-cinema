@@ -1,4 +1,5 @@
 import { faces, profile } from "./core.mjs";
+import { t, label } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 const key = "tsuki-profile";
 export function paint(el, who) {
@@ -36,13 +37,13 @@ function shrink(file) {
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(Error("Fotoğraf açılamadı"));
+      reject(Error(t("profile.photoFail")));
     };
     img.src = url;
   });
 }
 export function profiles(host, changed) {
-  const fallback = host ? "Ev sahibi" : "Misafir";
+  const fallback = t(host ? "guide.host" : "guide.guest");
   let saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(key));
@@ -95,7 +96,7 @@ export function profiles(host, changed) {
     me = profile({ name: $("nick").value, avatar: draft }, fallback);
     store();
     ready = true;
-    $("saveProfile").textContent = "Kaydet";
+    label($("saveProfile"), "profile.save");
     dialog.close();
     changed(me);
   };
@@ -104,11 +105,11 @@ export function profiles(host, changed) {
     store();
     if (ready) return;
     ready = true;
-    $("saveProfile").textContent = "Kaydet";
+    label($("saveProfile"), "profile.save");
     changed(me);
   });
   $("ownEdit").onclick = $("editProfile").onclick = show;
-  if (saved) $("saveProfile").textContent = "Kaydet";
+  if (saved) label($("saveProfile"), "profile.save");
   else show();
   return {
     get me() {

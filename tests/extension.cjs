@@ -16,6 +16,7 @@ const { chromium } = require("playwright"),
     async function setup() {
       const ctx = await chromium.launchPersistentContext("", {
         channel: "chromium",
+        locale: "tr-TR",
         headless: true,
         args: [
           "--autoplay-policy=no-user-gesture-required",

@@ -18,47 +18,84 @@
         <img src="web/moon.svg" width="40" height="40" alt="" />Tsuki
       </div>
       <div id="status" role="status">Bağlanıyor…</div>
-      <button id="theme" aria-label="Açık temaya geç">☀</button
+      <button id="lang">EN</button
+      ><button id="theme" aria-label="Açık temaya geç">☀</button
       ><button id="follow" class="accent" hidden>Film sekmesi hazırla</button
-      ><button id="invite" class="accent" data-icon="link">Davet et</button>
+      ><button id="invite" class="accent" data-icon="link" data-i18n="invite">Davet et</button>
     </header>
-    <section id="guide" aria-label="Başlangıç rehberi">
+    <section
+      id="guide"
+      aria-label="Başlangıç rehberi"
+      data-i18n-attr="aria-label:guide.aria"
+    >
       <div aria-live="polite">
         <small id="progress"></small><strong id="instruction"></strong>
         <p id="explain"></p>
       </div>
       <div class="actions">
-        <button id="back" aria-label="Önceki adım">‹</button
+        <button
+          id="back"
+          aria-label="Önceki adım"
+          data-i18n-attr="aria-label:guide.prev"
+        >
+          ‹</button
         ><button id="guideAction"></button><button id="forward"></button
-        ><button id="skip" aria-label="Rehberi kapat">×</button>
+        ><button
+          id="skip"
+          aria-label="Rehberi kapat"
+          data-i18n-attr="aria-label:guide.skip"
+        >
+          ×
+        </button>
       </div>
     </section>
     <main>
       <section id="stage">
         <div id="platformPanel" hidden>
-          <small>SEKME EŞİTLEME</small>
+          <small data-i18n="platform.small">SEKME EŞİTLEME</small>
           <h2 id="serviceName"></h2>
           <p id="serviceNote" class="note" hidden></p>
-          <p>
-            Herkes aynı bölümü kendi hesabında açsın. Film bu sekmede
-            yayınlanmaz. Kamera ve ses burada açık kalır.
+          <p data-i18n="platform.about">
+            Herkes aynı bölümü kendi hesabıyla açsın. Film bu sayfada
+            oynatılmaz; kamera ve mikrofon burada çalışmaya devam eder.
           </p>
           <div>
-            <a id="serviceLink" target="_blank" rel="noopener noreferrer"
+            <a
+              id="serviceLink"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="platform.open"
               >Platformu aç ↗</a
-            ><button id="count" class="accent">Birlikte say</button>
+            ><button id="count" class="accent" data-i18n="platform.count">
+              Birlikte say
+            </button>
           </div>
           <p id="pair"></p>
-          <button id="howSync">Otomatik eşitleme kurulumu ↗</button>
+          <button id="howSync" data-i18n="platform.setup">
+            Otomatik eşitleme kurulumu ↗
+          </button>
         </div>
         <div id="welcome">
           <small>月 &nbsp; / &nbsp; TSUKI</small>
-          <h1>Bu gece ne<br /><em>izliyoruz?</em></h1>
-          <button id="choose" class="accent" data-icon="play">Film seç</button>
+          <h1>
+            <span data-i18n="welcome.a">Bu gece ne</span><br /><em
+              data-i18n="welcome.b"
+              >izliyoruz?</em
+            >
+          </h1>
+          <button
+            id="choose"
+            class="accent"
+            data-icon="play"
+            data-i18n="film.choose"
+          >
+            Film seç
+          </button>
         </div>
         <video id="film" controls playsinline hidden></video>
         <div id="streamBar" hidden>
-          <span id="stats"></span><button id="stop">Yayını durdur</button>
+          <span id="stats"></span
+          ><button id="stop" data-i18n="stream.stop">Yayını durdur</button>
         </div>
         <input
           id="shareVolume"
@@ -67,11 +104,18 @@
           max="100"
           value="100"
           aria-label="Yayın ses seviyesi"
+          data-i18n-attr="aria-label:stream.volume"
           hidden
         />
         <div id="youtube" hidden></div>
         <div id="floats" aria-live="polite"></div>
-        <button id="unlock" class="accent" hidden data-icon="play">
+        <button
+          id="unlock"
+          class="accent"
+          hidden
+          data-icon="play"
+          data-i18n="unlock"
+        >
           İzlemeye başla
         </button>
       </section>
@@ -86,18 +130,21 @@
             data-icon="edit"
             title="Profili düzenle"
             aria-label="Profili düzenle"
+            data-i18n-attr="title:profile.edit;aria-label:profile.edit"
           ></button>
         </div>
         <div class="tile" id="waiting">
           <div class="avatar">☾</div>
-          <label><i></i><span>Bekleniyor</span></label>
+          <label><i></i><span data-i18n="waiting">Bekleniyor</span></label>
         </div>
       </aside>
       <template id="peerTile">
         <div class="tile peer" tabindex="0">
           <div class="avatar">☾</div>
           <video autoplay playsinline></video
-          ><label><i></i><span class="name">Katılımcı</span></label
+          ><label
+            ><i></i
+            ><span class="name" data-i18n="peer.name">Katılımcı</span></label
           ><span class="mic" data-icon="mute"></span>
           <div class="peerTools">
             <input
@@ -107,12 +154,17 @@
               max="100"
               value="100"
               aria-label="Katılımcı ses seviyesi"
-            /><button class="kick" type="button" hidden>Çıkar</button>
+              data-i18n-attr="aria-label:peer.volume"
+            /><button class="kick" type="button" hidden data-i18n="peer.kick">
+              Çıkar
+            </button>
           </div>
         </div>
       </template>
       <nav>
-        <button id="change" data-icon="film">Film seç</button>
+        <button id="change" data-icon="film" data-i18n="film.choose">
+          Film seç
+        </button>
         <div class="tools">
           <button
             id="mic"
@@ -131,12 +183,14 @@
             popovertarget="reactions"
             title="Tepki gönder"
             aria-label="Tepki gönder"
+            data-i18n-attr="title:react;aria-label:react"
             data-icon="smile"
           ></button
           ><button
             id="talk"
             title="Sohbet"
             aria-label="Sohbet"
+            data-i18n-attr="title:chat;aria-label:chat"
             data-icon="chat"
           >
             <b id="unread" hidden></b></button
@@ -144,6 +198,7 @@
             id="exit"
             title="Odadan ayrıl"
             aria-label="Odadan ayrıl"
+            data-i18n-attr="title:exit;aria-label:exit"
             data-icon="exit"
           ></button>
         </div>
@@ -153,6 +208,8 @@
             data-icon="cast"
             title="Yayın aç"
             aria-label="Yayın aç"
+            data-i18n="cast.open"
+            data-i18n-attr="title:cast.open;aria-label:cast.open"
           >
             Yayın aç</button
           ><button
@@ -160,6 +217,7 @@
             data-icon="wide"
             title="Tam ekran"
             aria-label="Tam ekran"
+            data-i18n-attr="title:wide;aria-label:wide"
           ></button>
         </div>
       </nav>
@@ -167,109 +225,156 @@
     <footer>
       <span id="mode"></span
       ><span
-        ><button id="editProfile">Profil</button
-        ><button id="helpGuide">Rehberi aç</button></span
-      ><span>Kamera ve mikrofon başlangıçta kapalı</span>
+        ><button id="editProfile" data-i18n="profileBtn">Profil</button
+        ><button id="helpGuide" data-i18n="helpGuide">Rehberi aç</button></span
+      ><span data-i18n="footer.off">Kamera ve mikrofon başta kapalı</span>
     </footer>
     <dialog id="broadcast">
-      <button class="close" aria-label="Kapat" data-icon="x"></button>
-      <h2>Yayın aç</h2>
-      <label for="quality">Görüntü kalitesi</label>
+      <button
+        class="close"
+        aria-label="Kapat"
+        data-i18n-attr="aria-label:close"
+        data-icon="x"
+      ></button>
+      <h2 data-i18n="cast.title">Yayın aç</h2>
+      <label for="quality" data-i18n="cast.quality">Görüntü kalitesi</label>
       <select id="quality">
         <option selected value="1080-60">1080p · 60 FPS</option>
         <option value="720-60">720p · 60 FPS</option>
-        <option value="720-30">720p · 30 FPS · Ekonomik</option>
+        <option value="720-30" data-i18n="cast.eco">
+          720p · 30 FPS · Hafif
+        </option>
       </select>
-      <label for="codec">Kodek</label>
+      <label for="codec" data-i18n="cast.codec">Kodek</label>
       <select id="codec">
-        <option selected value="">Otomatik · donanım varsa onu kullanır</option>
-        <option value="AV1">AV1 · en iyi görüntü, en çok işlemci</option>
+        <option selected value="" data-i18n="cast.codecAuto">
+          Otomatik · varsa donanım kodlayıcı
+        </option>
+        <option value="AV1" data-i18n="cast.codecAV1">
+          AV1 · en net görüntü, işlemciyi en çok yorar
+        </option>
         <option value="VP9">VP9</option>
-        <option value="H264">H.264 · en hafif</option>
+        <option value="H264" data-i18n="cast.codecH264">
+          H.264 · en hafif
+        </option>
         <option value="VP8">VP8</option>
       </select>
-      <label for="sound">Oyun sesi</label>
+      <label for="sound" data-i18n="cast.sound">Oyun sesi</label>
       <select id="sound">
-        <option value="auto">Paylaşım penceresinden</option>
-        <option value="none">Kapalı</option>
+        <option value="auto" data-i18n="cast.soundAuto">
+          Paylaşılan pencereden
+        </option>
+        <option value="none" data-i18n="cast.soundNone">Kapalı</option>
       </select>
-      <button id="devices">Ses ve OBS kaynaklarını listele</button>
-      <p id="help">
-        Sistem sesi için paylaşım ekranında sesi de seç. Mikrofonunu alt
-        çubuktan ayrıca açabilirsin. Yankıyı önlemek için mümkünse yalnızca oyun
-        sesini paylaş.
+      <button id="devices" data-i18n="cast.devices">
+        Ses ve OBS kaynaklarını listele
+      </button>
+      <p id="help" data-i18n="cast.help">
+        Sistem sesini de paylaşmak için paylaşım penceresinde ses seçeneğini
+        işaretle. Mikrofonu alt çubuktan ayrıca açabilirsin. Yankı olmaması için
+        mümkünse yalnızca oyun sesini paylaş.
       </p>
-      <p>
-        Netflix ve diğer korumalı videolarda siyah ekran oluşabilir. Bunun için
-        Film seç → Sekme eşitleme kullan.
+      <p data-i18n="cast.drm">
+        Netflix gibi korumalı videolar ekran paylaşımında siyah görünebilir.
+        Onlar için Film seç → sekme eşitlemeyi kullan.
       </p>
-      <button id="display" class="accent" data-icon="cast">
+      <button
+        id="display"
+        class="accent"
+        data-icon="cast"
+        data-i18n="cast.display"
+      >
         Ekran veya pencere seç
       </button>
       <div id="obs" hidden>
         <hr />
         <label for="cameraSource">OBS Virtual Camera</label
         ><select id="cameraSource"></select
-        ><button id="obsStart">OBS görüntüsünü paylaş</button>
+        ><button id="obsStart" data-i18n="cast.obsShare">
+          OBS görüntüsünü paylaş
+        </button>
       </div>
       <div id="studioBox" hidden>
         <hr />
-        <h3>OBS ile ekran kartından yayın</h3>
-        <p>
+        <h3 data-i18n="cast.obsTitle">OBS ile ekran kartından yayın</h3>
+        <p data-i18n="cast.obsHow">
           Görüntüyü ekran kartının kodlayıcısı sıkıştırır; işlemci ve oyun
-          neredeyse hiç etkilenmez. OBS’te Ayarlar → Yayın: Hizmet
-          <b>WHIP</b>, Sunucu aşağıdaki adres, Bearer Token boş. Çıkış → Video
-          kodlayıcı: <b>NVIDIA NVENC H.264</b>. Sonra Yayını Başlat’a bas.
+          neredeyse hiç etkilenmez. OBS’te Ayarlar → Yayın bölümünde Hizmet
+          olarak WHIP’i seç, Sunucu alanına aşağıdaki adresi yapıştır, Bearer
+          Token’ı boş bırak. Çıkış → Video kodlayıcı olarak NVIDIA NVENC H.264’ü
+          seç. Sonra OBS’te Yayını Başlat’a bas.
         </p>
-        <input id="whip" readonly aria-label="OBS sunucu adresi" />
-        <button id="whipCopy">Adresi kopyala</button>
-        <button id="studioStart" class="accent">OBS yayınını odada aç</button>
+        <input
+          id="whip"
+          readonly
+          aria-label="OBS sunucu adresi"
+          data-i18n-attr="aria-label:cast.obsAddress"
+        />
+        <button id="whipCopy" data-i18n="cast.obsCopy">Adresi kopyala</button>
+        <button id="studioStart" class="accent" data-i18n="cast.obsOpen">
+          OBS yayınını odada aç
+        </button>
       </div>
     </dialog>
     <dialog id="setup">
-      <button class="close" aria-label="Kapat" data-icon="x"></button>
+      <button
+        class="close"
+        aria-label="Kapat"
+        data-i18n-attr="aria-label:close"
+        data-icon="x"
+      ></button>
       <h2>Tsuki Sync</h2>
-      <p>
-        Her bilgisayarda güncel Chrome kullanın. Eklenti yalnızca seçtiğin iki
-        sekmenin oynatma komutlarını eşitler.
+      <p data-i18n="setup.intro">
+        Herkes güncel Chrome kullansın. Eklenti yalnızca bağladığın iki sekmenin
+        oynatma komutlarını eşitler.
       </p>
       <ol>
         <li>
-          <a download href="web/tsuki-sync.zip">Eklentiyi indir</a> ve ZIP
-          dosyasını klasöre çıkar.
+          <a download href="web/tsuki-sync.zip" data-i18n="setup.download"
+            >Eklentiyi indir</a
+          >
+          <span data-i18n="setup.unzip">ve ZIP dosyasını klasöre çıkar.</span>
         </li>
         <li>
-          Adres çubuğuna <code>chrome://extensions</code> yaz. Geliştirici
-          modunu açıp Paketlenmemiş öğe yükle ile manifest.json bulunan klasörü
-          seç.
+          <span data-i18n="setup.s2a">Adres çubuğuna</span>
+          <code>chrome://extensions</code>
+          <span data-i18n="setup.s2b"
+            >yaz. Geliştirici modunu aç, Paketlenmemiş öğe yükle’ye bas ve
+            manifest.json’un bulunduğu klasörü seç.</span
+          >
         </li>
-        <li>
-          Yapboz simgesinden Tsuki Sync’i sabitle. Bu odada simgesine bas. ODA
-          işareti görünmeli.
+        <li data-i18n="setup.s3">
+          Yapboz simgesinden Tsuki Sync’i sabitle. Oda sekmesindeyken simgeye
+          bas; üzerinde ODA yazmalı.
         </li>
-        <li>
-          Platform sekmesinde herkes aynı bölümü açıp duraklatın. O sekmede de
-          eklentiye basın. ▶ işareti bağlantıyı gösterir.
+        <li data-i18n="setup.s4">
+          Herkes platform sekmesinde aynı bölümü açıp duraklatsın ve o sekmede
+          de eklenti simgesine bassın. ▶ işareti bağlandığını gösterir.
         </li>
-        <li>
-          Oynatıcılar bağlandığında biriniz oynatmayı başlatsın. Sayfayı
-          yenilersen sekmeyi yeniden bağla.
+        <li data-i18n="setup.s5">
+          Oynatıcılar bağlanınca biriniz oynatmayı başlatsın. Sayfayı yenilersen
+          sekmeyi yeniden bağla.
         </li>
       </ol>
       <p id="syncStatus" role="status"></p>
-      <p>
-        Ünlem görürsen önce oda sekmesini bağla, ardından filmi açıp tekrar
-        dene. Oynatıcı eşitlenemiyorsa iki tarafta eklentiyi ayırıp geri sayımı
-        kullanın.
+      <p data-i18n="setup.help">
+        Simgede ünlem (!) görürsen önce oda sekmesini bağla, sonra film
+        sekmesini yeniden bağlamayı dene. Eşitleme yine olmuyorsa herkes
+        eklentiyi sekmelerden ayırıp Birlikte say’ı kullansın.
       </p>
     </dialog>
     <dialog id="picker">
-      <button class="close" aria-label="Kapat" data-icon="x"></button>
-      <h2>Film seç</h2>
+      <button
+        class="close"
+        aria-label="Kapat"
+        data-i18n-attr="aria-label:close"
+        data-icon="x"
+      ></button>
+      <h2 data-i18n="picker.title">Film seç</h2>
       <div id="catalog"></div>
       <form id="urlForm">
-        <label for="url"
-          >YouTube, Netflix, platform veya video bağlantısı</label
+        <label for="url" data-i18n="picker.label"
+          >YouTube, Netflix, platform ya da video bağlantısı</label
         >
         <input
           type="url"
@@ -277,29 +382,47 @@
           required
           placeholder="https://…"
           autocomplete="off"
-        /><button class="accent" data-icon="play">Birlikte izle</button>
+        /><button class="accent" data-icon="play" data-i18n="picker.watch">
+          Birlikte izle
+        </button>
       </form>
-      <p>
-        Netflix ve benzeri servisler kendi sekmesinde açılır. Her izleyicinin
-        erişimi gerekir.
+      <p data-i18n="picker.note">
+        Netflix gibi servisler kendi sekmesinde açılır; herkesin kendi hesabıyla
+        erişimi olmalı.
       </p>
-      <button id="anySite">Diğer platformlar · Sekme eşitleme</button>
+      <button id="anySite" data-i18n="picker.any">
+        Diğer platformlar · Sekme eşitleme
+      </button>
       <p id="warning" role="alert"></p>
       <div id="localFile">
         <hr />
-        <button id="fileButton" data-icon="film">Cihazdan video paylaş</button
+        <button id="fileButton" data-icon="film" data-i18n="picker.file">
+          Cihazdaki videoyu paylaş</button
         ><input id="file" type="file" accept="video/*" hidden />
-        <p>Video doğrudan diğer izleyiciye aktarılır. Sunucuya yüklenmez.</p>
+        <p data-i18n="picker.fileNote">
+          Video doğrudan diğer izleyicilere aktarılır, sunucuya yüklenmez.
+        </p>
       </div>
     </dialog>
     <dialog id="share">
-      <button class="close" aria-label="Kapat" data-icon="x"></button>
-      <h2>Davet bağlantısı</h2>
-      <p>
+      <button
+        class="close"
+        aria-label="Kapat"
+        data-i18n-attr="aria-label:close"
+        data-icon="x"
+      ></button>
+      <h2 data-i18n="share.title">Davet bağlantısı</h2>
+      <p data-i18n="share.note">
         Bu sekmeyi açık tut. Bağlantıyı yalnızca birlikte izleyeceğin kişilerle
         paylaş.
       </p>
-      <input readonly id="address" aria-label="Davet bağlantısı" /><button
+      <input
+        readonly
+        id="address"
+        aria-label="Davet bağlantısı"
+        data-i18n-attr="aria-label:share.title"
+      /><button
+        data-i18n="share.copy"
         class="accent"
         id="copy"
         data-icon="link"
@@ -308,46 +431,77 @@
       </button>
     </dialog>
     <dialog id="profile">
-      <button class="close" aria-label="Kapat" data-icon="x"></button>
-      <h2>Profilin</h2>
-      <p>Odadaki herkes takma adını ve avatarını görür.</p>
+      <button
+        class="close"
+        aria-label="Kapat"
+        data-i18n-attr="aria-label:close"
+        data-icon="x"
+      ></button>
+      <h2 data-i18n="profile.title">Profilin</h2>
+      <p data-i18n="profile.note">
+        Odadaki herkes takma adını ve avatarını görür.
+      </p>
       <form id="profileForm">
         <div class="who">
           <div class="avatar" id="preview"></div>
           <div>
-            <label for="nick">Takma ad</label
+            <label for="nick" data-i18n="profile.nick">Takma ad</label
             ><input
               id="nick"
               autofocus
               maxlength="24"
               autocomplete="nickname"
               placeholder="Adın"
+              data-i18n-attr="placeholder:profile.nickHint"
             />
           </div>
         </div>
-        <div id="faces" role="radiogroup" aria-label="Avatar"></div>
-        <button type="button" id="photo">Fotoğraf seç</button
+        <div
+          id="faces"
+          role="radiogroup"
+          aria-label="Avatar"
+          data-i18n-attr="aria-label:profile.avatar"
+        ></div>
+        <button type="button" id="photo" data-i18n="profile.photo">
+          Fotoğraf seç</button
         ><input id="photoFile" type="file" accept="image/*" hidden />
         <p id="profileNote" role="alert"></p>
-        <button class="accent" id="saveProfile">Odaya gir</button>
+        <button class="accent" id="saveProfile" data-i18n="profile.enter">
+          Odaya gir
+        </button>
       </form>
     </dialog>
     <dialog id="end">
-      <h2>Odadan ayrıldın</h2>
-      <button class="accent" id="restart">Yeni oda aç</button>
+      <h2 data-i18n="end.left">Odadan ayrıldın</h2>
+      <button class="accent" id="restart" data-i18n="end.new">
+        Yeni oda aç
+      </button>
     </dialog>
-    <div id="reactions" popover aria-label="Tepkiler"></div>
-    <section id="chat" popover="manual" aria-label="Sohbet">
+    <div
+      id="reactions"
+      popover
+      aria-label="Tepkiler"
+      data-i18n-attr="aria-label:reactions"
+    ></div>
+    <section
+      id="chat"
+      popover="manual"
+      aria-label="Sohbet"
+      data-i18n-attr="aria-label:chat"
+    >
       <header>
-        <h2>Sohbet</h2>
+        <h2 data-i18n="chat.title">Sohbet</h2>
         <button
           id="chatClose"
           aria-label="Sohbeti kapat"
+          data-i18n-attr="aria-label:chat.close"
           data-icon="x"
         ></button>
       </header>
       <ol id="messages" aria-live="polite"></ol>
-      <p id="chatEmpty">Mesajlar yalnızca odadakilere gider ve kaydedilmez.</p>
+      <p id="chatEmpty" data-i18n="chat.empty">
+        Mesajlar yalnızca odadakilere gider ve kaydedilmez.
+      </p>
       <form id="chatForm">
         <input
           id="chatText"
@@ -355,7 +509,13 @@
           autocomplete="off"
           placeholder="Mesaj yaz"
           aria-label="Mesaj"
-        /><button class="accent" aria-label="Gönder" data-icon="send"></button>
+          data-i18n-attr="placeholder:chat.hint;aria-label:chat.message"
+        /><button
+          class="accent"
+          aria-label="Gönder"
+          data-i18n-attr="aria-label:chat.send"
+          data-icon="send"
+        ></button>
       </form>
     </section>
     <div id="notice" role="status" hidden></div>

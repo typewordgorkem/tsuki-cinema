@@ -10,8 +10,8 @@
     const b = document.getElementById("theme");
     if (!b) return;
     b.textContent = light ? "☾" : "☀";
-    b.ariaLabel = light ? "Koyu temaya geç" : "Açık temaya geç";
-    b.title = b.ariaLabel;
+    // web/i18n.mjs words the aria label and title.
+    dispatchEvent(new Event("tsuki-theme"));
   };
   set(
     saved

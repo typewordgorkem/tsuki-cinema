@@ -14,7 +14,7 @@ const height = Number(process.env.HEIGHT || 1080);
     ],
   });
   try {
-    const ctx = await b.newContext();
+    const ctx = await b.newContext({ locale: "tr-TR" });
     await ctx.addInitScript(() =>
       localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
     );

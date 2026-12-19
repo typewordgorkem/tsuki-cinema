@@ -32,8 +32,8 @@ async function bind(tab) {
       id,
       "!",
       role === "empty"
-        ? "Önce filmi oynatıp duraklat."
-        : "Önce Tsuki sekmesini bağla.",
+        ? chrome.i18n.getMessage("playFirst")
+        : chrome.i18n.getMessage("connectRoomFirst"),
     );
     return;
   }
@@ -55,8 +55,8 @@ async function bind(tab) {
     });
   await badge(
     id,
-    role === "room" ? "ODA" : "▶",
-    "Eşitlemeyi kapatmak için tekrar tıkla",
+    role === "room" ? chrome.i18n.getMessage("badgeRoom") : "▶",
+    chrome.i18n.getMessage("disconnectHint"),
   );
   if (role === "film") await notify(room, { attached: true });
 }
@@ -78,12 +78,14 @@ async function detach(id) {
   for (const tabId of id === room ? [room, film] : [film]) {
     if (!tabId) continue;
     await notify(tabId, { detach: true });
-    await badge(tabId, "", "Tsuki’ye bağla").catch(() => {});
+    await badge(tabId, "", chrome.i18n.getMessage("actionTitle")).catch(
+      () => {},
+    );
   }
   if (id === film) await notify(room, { attached: false });
 }
 chrome.action.onClicked.addListener((tab) =>
-  bind(tab).catch(() => badge(tab.id, "!", "Bu sekmede erişim yok")),
+  bind(tab).catch(() => badge(tab.id, "!", chrome.i18n.getMessage("noAccess"))),
 );
 chrome.tabs.onRemoved.addListener((id) => detach(id));
 chrome.runtime.onMessage.addListener((m, sender) => {

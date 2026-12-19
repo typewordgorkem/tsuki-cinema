@@ -1,59 +1,24 @@
+import { t, onLang } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 export function permission(name, err) {
-  const device = { mic: "Mikrofon", cam: "Kamera", display: "Ekran paylaşımı" }[
-    name
-  ];
-  if (!window.isSecureContext)
-    return "Bu özellik için oda HTTPS üzerinden açılmalı. Yerel test için localhost kullan.";
-  if (err?.name === "NotFoundError")
-    return device + " bulunamadı. Aygıtı bağla ve tekrar dene.";
-  if (err?.name === "NotReadableError")
-    return (
-      device +
-      " meşgul olabilir. Aygıtı kullanan diğer uygulamayı kapatıp tekrar dene."
-    );
+  const device = t("perm.device." + name);
+  if (!window.isSecureContext) return t("perm.https");
+  if (err?.name === "NotFoundError") return t("perm.missing", { device });
+  if (err?.name === "NotReadableError") return t("perm.busy", { device });
   const ua = navigator.userAgent;
   const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|CriOS/.test(ua);
   const mac = /Macintosh/.test(ua);
   const system = mac
-    ? " Mac’te Sistem Ayarları → Gizlilik ve Güvenlik → " +
-      (name === "display" ? "Ekran ve Sistem Sesi Kaydı" : device) +
-      " bölümünden tarayıcıya izin ver."
+    ? t("perm.mac", {
+        where: name === "display" ? t("perm.macScreen") : device,
+      })
     : "";
   if (name === "display")
-    return (
-      "Ekran veya pencere seç düğmesine tekrar bas. Açılan seçicide oyunu seç ve Paylaş’a bas. Ses seçeneği yoksa oyun sesi girişini ayrıca seç." +
-      system +
-      (/Linux/.test(ua)
-        ? " KDE’de ekranı ikinci seçim penceresinde de onayla."
-        : "")
-    );
-  if (/iPhone|iPad/.test(ua))
-    return (
-      "Safari’de sayfa menüsünü aç → Web Sitesi Ayarları → " +
-      device +
-      " → İzin Ver. Ardından yeniden dene."
-    );
-  if (/Firefox/.test(ua))
-    return (
-      "Adres çubuğunun solundaki izin simgesini aç. " +
-      device +
-      " engelini × ile kaldır. Yeniden dene ve İzin ver’i seç." +
-      system
-    );
-  if (safari)
-    return (
-      "Safari → Ayarlar → Web Siteleri → " +
-      device +
-      " bölümünde bu siteyi bulup İzin Ver’i seç." +
-      system
-    );
-  return (
-    "Adresin solundaki site ayarları simgesine tıkla → Site ayarları → " +
-    device +
-    " → İzin ver. Sekmeye dön ve yeniden dene." +
-    system
-  );
+    return t("perm.display") + system + (/Linux/.test(ua) ? t("perm.kde") : "");
+  if (/iPhone|iPad/.test(ua)) return t("perm.ios", { device });
+  if (/Firefox/.test(ua)) return t("perm.firefox", { device }) + system;
+  if (safari) return t("perm.safari", { device }) + system;
+  return t("perm.chrome", { device }) + system;
 }
 export function guide(host) {
   let step = 0,
@@ -62,67 +27,62 @@ export function guide(host) {
     issue,
     platform = false;
   const panel = $("guide");
-  const role = host ? "Ev sahibi" : "Davetli";
   const steps = () => [
     host
-      ? [
-          "Odan hazır",
-          "Özel bağlantıyı kopyala ve en fazla dört kişiye gönder. Bu sekmeyi açık tut.",
-          "Davet et",
-          "invite",
-        ]
+      ? [t("guide.s1.host"), t("guide.s1.hostBody"), t("invite"), "invite"]
       : [
-          "Odaya hoş geldin",
-          "Ev sahibi Netflix gibi bir platform seçerse film, şimdi hazırlayacağın boş sekmede kendiliğinden açılır. Sekme açılınca buraya dön. YouTube ve ekran yayını için gerekmez.",
-          "Film sekmesi hazırla",
+          t("guide.s1.guest"),
+          t("guide.s1.guestBody"),
+          t("follow.set"),
           "follow",
         ],
-    [
-      "Sesini paylaş",
-      "Mikrofon düğmesine bas. Tarayıcı sorunca bu site için İzin ver’i seç. Kulaklık yankıyı azaltır.",
-      "Mikrofonu aç",
-      "mic",
-    ],
-    [
-      "Kameranı ayarla",
-      "Kamera düğmesine basıp İzin ver’i seç. Kendi görüntün aynalı görünür. Ses ve kamera isteğe bağlıdır.",
-      "Kamerayı aç",
-      "cam",
-    ],
+    [t("guide.s2"), t("guide.s2Body"), t("guide.s2Cta"), "mic"],
+    [t("guide.s3"), t("guide.s3Body"), t("guide.s3Cta"), "cam"],
     platform
       ? [
-          "Aynı bölümü açın",
-          "Herkes platformda kendi hesabıyla oturum açsın. Aynı bölümü başa alıp duraklatın. Eklenti yoksa birlikte sayın.",
-          "Birlikte say",
+          t("guide.s4.platform"),
+          t("guide.s4.platformBody"),
+          t("platform.count"),
           "count",
         ]
       : host
         ? [
-            "Ne izlemek istersin?",
-            "Film seç ile servis seç veya video adresini yapıştır. Oyun için Yayın aç düğmesini kullan.",
-            "Film seç",
+            t("guide.s4.host"),
+            t("guide.s4.hostBody"),
+            t("film.choose"),
             "choose",
           ]
         : [
-            "Film seçimini bekle",
-            "Ev sahibi seçtiğinde platform kartı burada görünecek. Takip kapalıysa Platformu aç bağlantısına bas.",
-            "Anladım",
+            t("guide.s4.guest"),
+            t("guide.s4.guestBody"),
+            t("guide.gotIt"),
             null,
           ],
   ];
+  // A permission problem is kept as data and worded again on every render.
+  const problem = () =>
+    issue.granted
+      ? [t("guide.granted"), t("guide.grantedBody"), t("guide.retry"), issue.id]
+      : [
+          t("guide.check"),
+          permission(issue.id, issue.error),
+          t("guide.retry"),
+          issue.id,
+        ];
   function render() {
     focus?.classList.remove("guided");
     panel.hidden = hidden && !issue;
     if (panel.hidden) return;
-    const [title, body, cta, id] = issue || steps()[step];
+    const role = t(host ? "guide.host" : "guide.guest");
+    const [title, body, cta, id] = issue ? problem() : steps()[step];
     $("progress").textContent =
-      role + " · " + (issue ? "İzin yardımı" : step + 1 + "/4");
+      role + " · " + (issue ? t("guide.permHelp") : step + 1 + "/4");
     $("instruction").textContent = title;
     $("explain").textContent = body;
     focus = id ? $(id) : null;
     focus?.classList.add("guided");
     const active = focus?.getAttribute("aria-pressed") === "true";
-    $("guideAction").textContent = active ? "Devam" : cta;
+    $("guideAction").textContent = active ? t("guide.next") : cta;
     $("guideAction").onclick = () => {
       if (!id || active) {
         advance();
@@ -135,7 +95,11 @@ export function guide(host) {
         render();
       }
     };
-    $("forward").textContent = issue ? "Kapat" : step === 3 ? "Bitir" : "Atla";
+    $("forward").textContent = issue
+      ? t("guide.close")
+      : step === 3
+        ? t("guide.finish")
+        : t("guide.skipStep");
     $("back").hidden = !!issue || !step;
   }
   function advance() {
@@ -166,7 +130,7 @@ export function guide(host) {
     panel.scrollIntoView({ block: "nearest" });
   };
   function done(id) {
-    if (issue?.[3] === id) issue = null;
+    if (issue?.id === id) issue = null;
     if (steps()[step][3] === id) advance();
     else render();
   }
@@ -188,7 +152,7 @@ export function guide(host) {
     attributeFilter: ["hidden"],
   });
   function blocked(id, error) {
-    issue = ["İzni kontrol et", permission(id, error), "Yeniden dene", id];
+    issue = { id, error };
     render();
     panel.scrollIntoView({ block: "nearest" });
     const name = id === "mic" ? "microphone" : "camera";
@@ -196,13 +160,8 @@ export function guide(host) {
       ?.query({ name })
       .then((s) => {
         s.onchange = () => {
-          if (s.state === "granted" && issue?.[3] === id) {
-            issue = [
-              "İzin verildi",
-              "Cihazı başlatmak için yeniden dene.",
-              "Yeniden dene",
-              id,
-            ];
+          if (s.state === "granted" && issue?.id === id) {
+            issue = { id, granted: true };
             render();
           }
         };
@@ -210,5 +169,6 @@ export function guide(host) {
       .catch(() => {});
   }
   render();
+  onLang(render);
   return { done, blocked };
 }

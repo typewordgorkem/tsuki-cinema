@@ -16,7 +16,7 @@ const { chromium } = require("playwright"),
   try {
     const pages = [];
     for (let i = 0; i < 2; i++) {
-      const ctx = await b.newContext();
+      const ctx = await b.newContext({ locale: "tr-TR" });
       await ctx.addInitScript(() =>
         localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
       );
@@ -68,7 +68,7 @@ const { chromium } = require("playwright"),
       ff.stderr.pipe(process.stderr);
     } else {
       // Otherwise a third browser publishes H.264 over WHIP as OBS would.
-      obs = await (await b.newContext()).newPage();
+      obs = await (await b.newContext({ locale: "tr-TR" })).newPage();
       await obs.goto(process.env.BASE || "http://127.0.0.1:8374/");
       await obs.evaluate(async (whip) => {
         const canvas = Object.assign(document.createElement("canvas"), {

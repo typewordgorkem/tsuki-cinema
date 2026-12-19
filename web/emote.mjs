@@ -1,4 +1,5 @@
 import { emotes } from "./core.mjs";
+import { t, onLang } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 const gap = 150;
 export function reactions(send) {
@@ -25,12 +26,18 @@ export function reactions(send) {
   emotes.forEach((emote, i) => {
     const b = document.createElement("button");
     b.textContent = emote;
-    b.setAttribute("aria-label", "Tepki " + emote);
+    b.dataset.emote = emote;
+    b.setAttribute("aria-label", t("react.label", { e: emote }));
     b.onclick = () => {
-      if (show(i, "Sen")) send({ emote: i });
+      if (show(i, t("you"))) send({ emote: i });
     };
     $("reactions").append(b);
   });
+  onLang(() =>
+    $("reactions").childNodes.forEach((b) =>
+      b.setAttribute("aria-label", t("react.label", { e: b.dataset.emote })),
+    ),
+  );
   $("reactions").addEventListener("toggle", (e) => {
     if (e.newState !== "open") return;
     const r = $("react").getBoundingClientRect(),

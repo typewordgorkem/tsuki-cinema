@@ -2,6 +2,7 @@ import { chooser } from "./catalog.mjs";
 import { platform, platformControls } from "./platform.mjs";
 import { source, token, correct } from "./core.mjs";
 import { relay } from "./mode.mjs";
+import { t } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 let api;
 function youtube() {
@@ -24,7 +25,7 @@ const QUALITY = {
   medium: "360p",
   small: "240p",
   tiny: "144p",
-  auto: "otomatik",
+  auto: null,
 };
 export function createPlayer({
   send,
@@ -89,7 +90,7 @@ export function createPlayer({
       };
       pc.onconnectionstatechange = () => {
         if (["failed", "closed"].includes(pc.connectionState) && !gone) {
-          $("stats").textContent = "OBS yayını bekleniyor…";
+          $("stats").textContent = t("stream.obsWait");
           tick();
         }
       };
@@ -115,13 +116,13 @@ export function createPlayer({
         play();
         report(pc);
       } catch {
-        if (!gone) $("stats").textContent = "OBS yayını bekleniyor…";
+        if (!gone) $("stats").textContent = t("stream.obsWait");
         tick();
       }
     }
     async function report(conn) {
       if (gone || conn !== pc) return;
-      let line = "OBS yayını";
+      let line = t("stream.obs");
       try {
         const stats = await conn.getStats();
         for (const r of stats.values())
@@ -311,15 +312,7 @@ export function createPlayer({
     if (!Object.hasOwn(QUALITY, q) || q === heard) return;
     heard = q;
     if (tuned) ask(q);
-    toast(
-      tuned
-        ? "Ev sahibi kaliteyi " +
-            QUALITY[q] +
-            " yaptı. İnternetin yavaşsa ⚙ menüsünden kendin için düşürebilirsin."
-        : "Ev sahibi kaliteyi " +
-            QUALITY[q] +
-            " seçti. ⚙ menüsünden sen de seçebilirsin.",
-    );
+    toast(t(tuned ? "q.changed" : "q.chose", { q: QUALITY[q] ?? t("q.auto") }));
   }
   // Plays slightly faster or slower until the gap is gone, then returns to 1x.
   function pace(rate, gap = 0) {
@@ -408,7 +401,7 @@ export function createPlayer({
       video.volume = level.value / 100;
       $("streamBar").hidden = false;
       $("stop").hidden = !owns;
-      $("stats").textContent = "OBS yayını bekleniyor…";
+      $("stats").textContent = t("stream.obsWait");
       feed = watchStudio(desc);
       return;
     }
@@ -454,18 +447,20 @@ export function createPlayer({
               },
               onError: (e) =>
                 toast(
-                  [101, 150].includes(e.data)
-                    ? "Bu video başka sitelerde oynatılmaya izin vermiyor"
-                    : e.data === 100
-                      ? "Video bulunamadı veya gizli"
-                      : e.data === 2
-                        ? "YouTube bağlantısını kontrol et"
-                        : "YouTube oynatıcısı durdu. Sayfayı yenileyip tekrar dene",
+                  t(
+                    [101, 150].includes(e.data)
+                      ? "yt.blocked"
+                      : e.data === 100
+                        ? "yt.missing"
+                        : e.data === 2
+                          ? "yt.link"
+                          : "yt.stopped",
+                  ),
                 ),
             },
           });
         })
-        .catch(() => toast("YouTube yüklenemedi"));
+        .catch(() => toast(t("yt.load")));
       return;
     }
     video.hidden = false;
@@ -482,10 +477,9 @@ export function createPlayer({
     }
     if (file) {
       $("streamBar").hidden = false;
-      $("stats").textContent = "Dosya paylaşımı";
+      $("stats").textContent = t("stream.file");
     }
-    video.onerror = () =>
-      toast("Video açılamadı. Biçimi ve adresi kontrol et.");
+    video.onerror = () => toast(t("video.fail"));
     video.onloadedmetadata = () => {
       if (desc !== item) return;
       if (file) {
@@ -511,7 +505,7 @@ export function createPlayer({
   };
   function selectPlatform(desc) {
     if (!host) {
-      $("warning").textContent = "Platformu ev sahibi seçer.";
+      $("warning").textContent = t("picker.hostOnly");
       return;
     }
     start({ ...desc, key: token() }, true);
@@ -521,7 +515,11 @@ export function createPlayer({
   chooser(host, selectPlatform);
   $("anySite").hidden = !host;
   $("anySite").onclick = () =>
-    selectPlatform({ kind: "platform", label: "Diğer platform", raw: "" });
+    selectPlatform({
+      kind: "platform",
+      label: t("platform.other"),
+      raw: "",
+    });
   $("urlForm").onsubmit = (e) => {
     e.preventDefault();
     try {
@@ -580,7 +578,9 @@ export function createPlayer({
         if (kind === "platform") {
           if (host) return;
           const desc =
-            raw === "" ? { kind, label: "Diğer platform", raw } : platform(raw);
+            raw === ""
+              ? { kind, label: t("platform.other"), raw }
+              : platform(raw);
           if (desc) start({ ...desc, key }, false);
         } else if (kind === "studio") {
           if (studio) start({ kind, key }, false);
@@ -595,7 +595,7 @@ export function createPlayer({
       if (m.stop === item.key) reset();
       else if (m.stall === item.key && !shared()) {
         if (m.on && !waiting.has(from))
-          toast((name || "Biri") + " için video yükleniyor, bekleniyor…");
+          toast(t("video.loading", { name: name || t("peer.someone") }));
         if (m.on) waiting.add(from);
         else waiting.delete(from);
         hold();

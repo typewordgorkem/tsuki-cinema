@@ -9,7 +9,7 @@ const { chromium } = require("playwright");
     ],
   });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ locale: "tr-TR" });
     page.on("console", (m) => console.log(m.text().slice(0, 120)));
     await page.goto("http://127.0.0.1:8374/web/core.mjs");
     if (!(await page.evaluate(() => !!window.Peer)))

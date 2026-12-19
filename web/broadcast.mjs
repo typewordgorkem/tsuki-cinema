@@ -1,4 +1,5 @@
 import { permission } from "./guide.mjs";
+import { t, label } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 // Prefer a codec the graphics chip encodes; software encoding of a fast game
 // costs CPU that the game needs. Without one the browser default is kept.
@@ -46,10 +47,9 @@ export function broadcast({ player, toast, link, studio }) {
           obs.add(new Option(d.label, d.deviceId, false, /OBS/i.test(d.label)));
       }
       $("obs").hidden = !obs.length;
-      $("help").textContent =
-        "OBS için sanal kamera ve varsa oyun sesini taşıyan sanal ses girişini seç. Mikrofonunu iki kez ekleme.";
+      label($("help"), "cast.helpDevices");
     } catch {
-      $("help").textContent = "Cihaz izinlerini kontrol et.";
+      label($("help"), "cast.helpPerm");
     }
   };
   async function start(useOBS) {
@@ -109,8 +109,7 @@ export function broadcast({ player, toast, link, studio }) {
           .catch(() => {});
       if ("contentHint" in video) video.contentHint = "motion";
       const hasSound = stream.getAudioTracks().length > 0;
-      if (!hasSound && selected !== "none")
-        toast("Oyun sesi alınamadı. Yayın için bir ses girişi seçebilirsin.");
+      if (!hasSound && selected !== "none") toast(t("cast.noSound"));
       const codec = $("codec").value || (await hardware(width, height, fps));
       link()?.setLimits({
         codec,
@@ -131,21 +130,23 @@ export function broadcast({ player, toast, link, studio }) {
             Math.round(report.framesPerSecond ?? 0) +
             " FPS" +
             (report.codec ? " · " + report.codec : "")
-          : "Yayın hazır";
+          : t("stream.ready");
         $("stats").textContent =
           quality +
-          (report?.frameHeight < height ? " · Hedef " + height + "p" : "") +
+          (report?.frameHeight < height
+            ? " · " + t("stream.target") + " " + height + "p"
+            : "") +
           " · " +
-          (hasSound ? "Ses açık" : "Sessiz");
+          t(hasSound ? "stream.sound" : "stream.mute");
         if (player.stream === stream) setTimeout(stats, 2500);
       }
       stats();
     } catch (err) {
       stream?.getTracks().forEach((t) => t.stop());
-      $("help").textContent =
-        err.name === "NotAllowedError"
-          ? permission("display", err)
-          : "Kaynak açılamadı. Seçimi veya tarayıcı izinlerini kontrol et.";
+      if (err.name === "NotAllowedError") {
+        $("help").removeAttribute("data-i18n");
+        $("help").textContent = permission("display", err);
+      } else label($("help"), "cast.helpFail");
     }
   }
   $("studioBox").hidden = !studio;
@@ -153,7 +154,7 @@ export function broadcast({ player, toast, link, studio }) {
   $("whipCopy").onclick = async () => {
     try {
       await navigator.clipboard.writeText($("whip").value);
-      toast("OBS adresi kopyalandı");
+      toast(t("cast.obsCopied"));
     } catch {
       $("whip").select();
     }

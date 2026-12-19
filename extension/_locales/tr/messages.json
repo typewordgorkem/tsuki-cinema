@@ -1,0 +1,10 @@
+{
+ "extName":{"message":"Tsuki Sync"},
+ "extDescription":{"message":"Tsuki odasıyla film sekmesinin oynatma komutlarını eşitler."},
+ "actionTitle":{"message":"Bu sekmeyi Tsuki’ye bağla veya ayır"},
+ "playFirst":{"message":"Önce filmi oynatıp duraklat."},
+ "connectRoomFirst":{"message":"Önce Tsuki oda sekmesini bağla."},
+ "badgeRoom":{"message":"ODA"},
+ "disconnectHint":{"message":"Eşitlemeyi kapatmak için tekrar tıkla"},
+ "noAccess":{"message":"Bu sekmeye erişilemiyor"}
+}

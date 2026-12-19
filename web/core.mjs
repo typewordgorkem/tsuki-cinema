@@ -1,3 +1,4 @@
+import { t } from "./i18n.mjs";
 export const token = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) =>
     b.toString(16).padStart(2, "0"),
@@ -20,7 +21,7 @@ export async function sign(secret, message) {
 export function source(raw) {
   const url = new URL(raw);
   if (url.protocol !== "https:" || url.username || url.password)
-    throw Error("HTTPS bağlantısı gerekli");
+    throw Error(t("picker.badUrl"));
   const domain = url.hostname.replace(/^(www|m)\./, "");
   if (["youtube.com", "youtu.be", "youtube-nocookie.com"].includes(domain)) {
     const id =
@@ -28,11 +29,11 @@ export function source(raw) {
         ? url.pathname.slice(1)
         : url.searchParams.get("v") ||
           url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
-    if (!/^[\w-]{11}$/.test(id)) throw Error("YouTube bağlantısını kontrol et");
+    if (!/^[\w-]{11}$/.test(id)) throw Error(t("picker.badYoutube"));
     return { kind: "youtube", id };
   }
   if (!/\.(mp4|webm|m4v)$/i.test(url.pathname))
-    throw Error("YouTube ya da doğrudan MP4, WebM bağlantısı kullan");
+    throw Error(t("picker.badVideo"));
   return { kind: "video", id: url.href };
 }
 // Large gaps are closed with a seek. Small gaps while playing are closed by
@@ -58,7 +59,7 @@ export const faces = [
 ];
 const photo = /^data:image\/jpeg;base64,[a-z0-9+/]+={0,2}$/i;
 // Profiles arrive from other participants, so only plain text and small JPEGs pass.
-export function profile(raw, fallback = "Misafir") {
+export function profile(raw, fallback = t("guide.guest")) {
   const name =
     typeof raw?.name === "string"
       ? [...raw.name.replace(/[\p{Cc}\p{Cf}]/gu, "").trim()]

@@ -1128,10 +1128,16 @@ footer > span:nth-child(2) {
     animation: none;
   }
 }
-#theme {
+#theme,
+#lang {
   width: 46px;
   padding: 0;
   font-size: 19px;
+}
+#lang {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 /* Light theme: the same layout on a daylight palette. */
 :root.light {
