@@ -18,7 +18,7 @@
         <span>Cinema</span>
       </div>
       <div id="status" role="status">Bağlanıyor…</div>
-      <button id="follow" class="accent" hidden>Otomatik takip</button
+      <button id="follow" class="accent" hidden>Film sekmesi hazırla</button
       ><button id="invite" class="accent" data-icon="link">Davet et</button>
     </header>
     <section id="guide" aria-label="Başlangıç rehberi">
@@ -179,6 +179,14 @@
         <option value="720-60">720p · 60 FPS</option>
         <option value="720-30">720p · 30 FPS · Ekonomik</option>
       </select>
+      <label for="codec">Kodek</label>
+      <select id="codec">
+        <option selected value="">Otomatik · donanım varsa onu kullanır</option>
+        <option value="AV1">AV1 · en iyi görüntü, en çok işlemci</option>
+        <option value="VP9">VP9</option>
+        <option value="H264">H.264 · en hafif</option>
+        <option value="VP8">VP8</option>
+      </select>
       <label for="sound">Oyun sesi</label>
       <select id="sound">
         <option value="auto">Paylaşım penceresinden</option>
@@ -319,6 +327,13 @@
       <header>
         <h2>Sohbet</h2>
         <button
+          id="chime"
+          type="button"
+          aria-pressed="true"
+          title="Yeni mesajda kısa bir ses çal"
+        >
+          Ses açık</button
+        ><button
           id="chatClose"
           aria-label="Sohbeti kapat"
           data-icon="x"

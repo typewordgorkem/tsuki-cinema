@@ -1,5 +1,25 @@
 import { permission } from "./guide.mjs";
 const $ = (id) => document.getElementById(id);
+// Prefer a codec the graphics chip encodes; software encoding of a fast game
+// costs CPU that the game needs. Without one the browser default is kept.
+async function hardware(width, height, framerate) {
+  for (const name of ["AV1", "H264", "VP9"]) {
+    const info = await navigator.mediaCapabilities
+      ?.encodingInfo({
+        type: "webrtc",
+        video: {
+          contentType: "video/" + name,
+          width,
+          height,
+          framerate,
+          bitrate: 8000000,
+        },
+      })
+      .catch(() => null);
+    if (info?.supported && info.powerEfficient) return name;
+  }
+  return "";
+}
 export function broadcast({ player, toast, link }) {
   const picker = $("broadcast"),
     audio = $("sound"),
@@ -91,7 +111,9 @@ export function broadcast({ player, toast, link }) {
       const hasSound = stream.getAudioTracks().length > 0;
       if (!hasSound && selected !== "none")
         toast("Oyun sesi alınamadı. Yayın için bir ses girişi seçebilirsin.");
+      const codec = $("codec").value || (await hardware(width, height, fps));
       link()?.setLimits({
+        codec,
         maxFramerate: fps,
         maxBitrate: height === 1080 ? 16000000 : fps === 60 ? 5500000 : 2900000,
       });
@@ -107,7 +129,8 @@ export function broadcast({ player, toast, link }) {
           ? report.frameHeight +
             "p · " +
             Math.round(report.framesPerSecond ?? 0) +
-            " FPS"
+            " FPS" +
+            (report.codec ? " · " + report.codec : "")
           : "Yayın hazır";
         $("stats").textContent =
           quality +

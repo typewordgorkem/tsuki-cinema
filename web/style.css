@@ -1116,3 +1116,32 @@ footer > span:nth-child(2) {
   z-index: 4;
   accent-color: var(--peach);
 }
+#chime {
+  margin: 0 8px 0 auto;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #ffffff14;
+  color: #fff;
+  border: 0;
+}
+#chime[aria-pressed="false"] {
+  color: #ffffff99;
+  text-decoration: line-through;
+}
+#talk.ping {
+  animation: ping 0.9s ease-out;
+}
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 #ffc1bf88;
+  }
+  100% {
+    box-shadow: 0 0 0 12px #ffc1bf00;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #talk.ping {
+    animation: none;
+  }
+}

@@ -39,10 +39,12 @@ jobs:
           node tests/ui.cjs
           node tests/platform.cjs
           node tests/guide.cjs
+          node tests/latency.cjs
           WEBKIT=1 node tests/ui.cjs
           if [ "$RUNNER_OS" = "Linux" ]; then
             sudo apt-get install -y ffmpeg
             ffmpeg -loglevel error -f lavfi -i testsrc2=size=240x144:rate=12 -f lavfi -i sine=frequency=300 -t 9 -c:v libvpx -c:a libopus /tmp/movie.webm
             MOVIE=/tmp/movie.webm node tests/play.cjs
+            MOVIE=/tmp/movie.webm node tests/sync.cjs
             MOVIE=/tmp/movie.webm node tests/extension.cjs
           fi

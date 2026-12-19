@@ -228,7 +228,18 @@ export function media(host, send, remote, fail, iceServers) {
     if (!sender?.track) return;
     const config = sender.getParameters();
     if (!config.encodings?.length) return;
-    Object.assign(config.encodings[0], limits);
+    const { codec, ...rest } = limits;
+    Object.assign(config.encodings[0], rest);
+    // Pick among the codecs both sides agreed on, without renegotiating.
+    const match = codec
+      ? config.codecs?.find(
+          (c) =>
+            c.mimeType.toLowerCase() === "video/" + codec.toLowerCase() &&
+            !/profile-id=[12]|packetization-mode=0/.test(c.sdpFmtpLine || ""),
+        )
+      : null;
+    if (match) config.encodings[0].codec = match;
+    else delete config.encodings[0].codec;
     config.degradationPreference = "maintain-resolution";
     await sender.setParameters(config).catch(() => {});
   }
@@ -271,7 +282,10 @@ export function media(host, send, remote, fail, iceServers) {
       const report = await sender.getStats();
       for (const entry of report.values())
         if (entry.type === "outbound-rtp" && entry.kind === "video")
-          return entry;
+          return {
+            ...entry,
+            codec: report.get(entry.codecId)?.mimeType.split("/")[1],
+          };
     },
     async handle(m) {
       if (m.ice) {
