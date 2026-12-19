@@ -74,7 +74,7 @@ Bu modda arayüz ve /signal bağlantı servisi aynı sunucuda çalışır. Davet
 
 ### Mac'te kalıcı sunucu
 
-[deploy/macos/install.sh](deploy/macos/install.sh) Docker Desktop kurulu bir Mac'te uygulamayı konteynerde; TURN aktarıcısını ve OBS yayınları için MediaMTX'i launchd ajanı olarak çalıştırır. Hepsi oturum açıldığında kendiliğinden başlar. Güncellemek için repoyu çekip betiği tekrar çalıştır.
+[deploy/macos/install.sh](deploy/macos/install.sh) Docker Desktop kurulu bir Mac'te uygulamayı ve OBS yayınları için MediaMTX'i konteynerde, TURN aktarıcısını launchd ajanı olarak çalıştırır. Hepsi oturum açıldığında kendiliğinden başlar. Güncellemek için repoyu çekip betiği tekrar çalıştır.
 
 ```bash
 PUBLIC_IP=<modemin genel IP'si> LAN_IP=<Mac'in ev ağı IP'si> deploy/macos/install.sh

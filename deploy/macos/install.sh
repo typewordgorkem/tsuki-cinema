@@ -1,8 +1,8 @@
 #!/bin/sh
 # Installs Tsuki on a Mac running Docker Desktop: the app runs in a
-# container; the TURN relay and the MediaMTX relay for OBS streams run as
-# launchd agents next to it. All start again after a reboot once the user is
-# logged in. Run it again to update.
+# container next to a MediaMTX container that relays OBS streams, and the TURN
+# relay runs as a launchd agent. All start again after a reboot once the user
+# is logged in. Run it again to update.
 #   PUBLIC_IP=203.0.113.7 LAN_IP=192.168.1.146 deploy/macos/install.sh
 set -eu
 export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
@@ -16,35 +16,32 @@ if [ ! -s "$conf/turn-secret" ]; then
   (umask 077 && openssl rand -hex 32 >"$conf/turn-secret")
 fi
 
+# MediaMTX runs in Docker: started by launchd, macOS kept it from answering
+# WebRTC clients on the local network, such as OBS on the next computer.
+sed -e "s/^webrtcAdditionalHosts: \[\]\$/webrtcAdditionalHosts: [$PUBLIC_IP, $LAN_IP]/" \
+  -e "s/^webrtcAddress: .*/webrtcAddress: :8889/" \
+  -e "s/^webrtcIPsFromInterfaces: true/webrtcIPsFromInterfaces: false/" \
+  "$repo/deploy/macos/mediamtx.yml" >"$conf/mediamtx.yml"
+docker network create tsuki >/dev/null 2>&1 || true
+docker rm -f tsuki-media >/dev/null 2>&1 || true
+docker run -d --name tsuki-media --restart unless-stopped --network tsuki \
+  -p 8189:8189/udp -v "$conf/mediamtx.yml:/mediamtx.yml:ro" \
+  bluenviron/mediamtx:1.22.1@sha256:6f34ff2cb70de9822abf090b51e9a99cebf90f763b764e2364931df9cc27219a \
+  >/dev/null
+
 docker build -q -t tsuki-cinema "$repo" >/dev/null
 docker rm -f tsuki >/dev/null 2>&1 || true
-docker run -d --name tsuki --restart unless-stopped \
+docker run -d --name tsuki --restart unless-stopped --network tsuki \
   -p "$LAN_IP:8374:8374" \
   -e TURN_URL="turn:$PUBLIC_IP:3478,turn:$PUBLIC_IP:3478?transport=tcp" \
   -e TURN_SECRET="$(cat "$conf/turn-secret")" \
-  -e MEDIA_URL=http://host.docker.internal:8889 \
+  -e MEDIA_URL=http://tsuki-media:8889 \
   tsuki-cinema >/dev/null
 
 docker run --rm -v "$repo/deploy/macos/turn:/src" -w /src \
   -e GOOS=darwin -e GOARCH=arm64 -e CGO_ENABLED=0 golang:1.25 \
   go build -trimpath -o tsuki-turn .
 mv "$repo/deploy/macos/turn/tsuki-turn" "$conf/tsuki-turn"
-
-# MediaMTX is pinned and checked against its release digest.
-mtx=v1.22.1
-mtx_sum=eb73011e3fc8ad2e709bf962e7101417cfcf700d465125d55686bbe6a50e85ce
-if [ "$(cat "$conf/mediamtx.version" 2>/dev/null)" != "$mtx" ]; then
-  tmp=$(mktemp -d)
-  curl -fsSL -o "$tmp/mtx.tar.gz" \
-    "https://github.com/bluenviron/mediamtx/releases/download/$mtx/mediamtx_${mtx}_darwin_arm64.tar.gz"
-  echo "$mtx_sum  $tmp/mtx.tar.gz" | shasum -a 256 -c - >/dev/null
-  tar -xzf "$tmp/mtx.tar.gz" -C "$tmp" mediamtx
-  mv "$tmp/mediamtx" "$conf/mediamtx"
-  rm -rf "$tmp"
-  echo "$mtx" >"$conf/mediamtx.version"
-fi
-sed "s/^webrtcAdditionalHosts: \[\]\$/webrtcAdditionalHosts: [$PUBLIC_IP, $LAN_IP]/" \
-  "$repo/deploy/macos/mediamtx.yml" >"$conf/mediamtx.yml"
 
 # Writes a launchd agent that keeps a program running and (re)loads it.
 agent() {
@@ -85,9 +82,13 @@ running() {
 }
 agent com.tsuki.turn "$conf/tsuki-turn" -public-ip "$PUBLIC_IP" \
   -secret-file "$conf/turn-secret"
-agent com.tsuki.media "$conf/mediamtx" "$conf/mediamtx.yml"
+# An earlier version ran MediaMTX as a launchd agent.
+launchctl bootout "gui/$(id -u)/com.tsuki.media" 2>/dev/null || true
+rm -f "$HOME/Library/LaunchAgents/com.tsuki.media.plist" "$conf/mediamtx" \
+  "$conf/mediamtx.version" "$conf/com.tsuki.media.log"
 sleep 2
 curl -fsS -o /dev/null "http://$LAN_IP:8374/" && echo "App on http://$LAN_IP:8374"
 running com.tsuki.turn &&
   echo "TURN relay on $PUBLIC_IP:3478 (relay ports 49160-49200)"
-running com.tsuki.media && echo "OBS relay on UDP $PUBLIC_IP:8189"
+docker ps --filter name=tsuki-media --filter status=running -q | grep -q . &&
+  echo "OBS relay on UDP $PUBLIC_IP:8189"
