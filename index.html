@@ -20,6 +20,13 @@
       <div id="status" role="status">Bağlanıyor…</div>
       <button id="lang">EN</button
       ><button id="theme" aria-label="Açık temaya geç">☀</button
+      ><button
+        id="info"
+        title="Yardım"
+        aria-label="Yardım"
+        data-i18n-attr="title:info;aria-label:info"
+      >
+        ?</button
       ><button id="follow" class="accent" hidden>Film sekmesi hazırla</button
       ><button id="invite" class="accent" data-icon="link" data-i18n="invite">Davet et</button>
     </header>
@@ -92,7 +99,7 @@
             Film seç
           </button>
         </div>
-        <video id="film" controls playsinline hidden></video>
+        <video id="film" controls controlslist="nofullscreen" playsinline hidden></video>
         <div id="streamBar" hidden>
           <span id="stats"></span
           ><button id="stop" data-i18n="stream.stop">Yayını durdur</button>
@@ -108,6 +115,22 @@
           hidden
         />
         <div id="youtube" hidden></div>
+        <!-- Covers YouTube's end screen, whose links open youtube.com in a new tab. -->
+        <div id="ended" hidden>
+          <p data-i18n="yt.ended">Video bitti</p>
+          <div>
+            <button id="again" data-icon="play" data-i18n="yt.again">
+              Baştan oynat
+            </button>
+            <button id="next" class="accent" data-icon="film" data-i18n="yt.next">
+              Başka video seç
+            </button>
+          </div>
+        </div>
+        <div id="caption" hidden></div>
+        <button id="subs" data-icon="cc" data-i18n="subs.add" hidden>
+          Altyazı ekle</button
+        ><input id="subsFile" type="file" accept=".srt,.vtt" hidden />
         <div id="floats" aria-live="polite"></div>
         <button
           id="unlock"
@@ -235,7 +258,7 @@
       <span id="mode"></span
       ><span
         ><button id="editProfile" data-i18n="profileBtn">Profil</button
-        ><button id="helpGuide" data-i18n="helpGuide">Rehberi aç</button></span
+        ><button id="helpGuide" data-i18n="helpGuide">Yardım</button></span
       ><span data-i18n="footer.off">Kamera ve mikrofon başta kapalı</span>
     </footer>
     <dialog id="broadcast">
@@ -396,8 +419,9 @@
         </button>
       </form>
       <p data-i18n="picker.note">
-        Netflix gibi servisler kendi sekmesinde açılır; herkesin kendi hesabıyla
-        erişimi olmalı.
+        YouTube, Vimeo ve Twitch burada oynar. Netflix gibi servisler gömülmeye
+        izin vermediği için kendi sekmesinde açılır; herkes kendi hesabıyla
+        girer.
       </p>
       <button id="anySite" data-i18n="picker.any">
         Diğer platformlar · Sekme eşitleme
@@ -412,6 +436,32 @@
           Video doğrudan diğer izleyicilere aktarılır, sunucuya yüklenmez.
         </p>
       </div>
+    </dialog>
+    <dialog id="helpBox">
+      <button
+        class="close"
+        aria-label="Kapat"
+        data-i18n-attr="aria-label:close"
+        data-icon="x"
+      ></button>
+      <h2 data-i18n="help.title">Tsuki nasıl kullanılır?</h2>
+      <dl>
+        <dt data-i18n="invite">Davet et</dt>
+        <dd data-i18n="help.invite"></dd>
+        <dt data-i18n="help.avTitle">Mikrofon ve kamera</dt>
+        <dd data-i18n="help.av"></dd>
+        <dt data-i18n="film.choose">Film seç</dt>
+        <dd data-i18n="help.film"></dd>
+        <dt data-i18n="help.castTitle">Yayın aç</dt>
+        <dd data-i18n="help.cast"></dd>
+        <dt data-i18n="float">Yüzen pencere</dt>
+        <dd data-i18n="help.float"></dd>
+        <dt data-i18n="help.keysTitle">Klavye</dt>
+        <dd data-i18n="help.keys"></dd>
+      </dl>
+      <button id="restartGuide" data-i18n="help.restart">
+        Rehberi yeniden göster
+      </button>
     </dialog>
     <dialog id="share">
       <button

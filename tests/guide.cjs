@@ -22,16 +22,24 @@ const { chromium } = require("playwright"),
       });
       p.setDefaultTimeout(15000);
     }
-    await h.goto(process.env.BASE || "http://127.0.0.1:8374/");
+    const base = process.env.BASE || "http://127.0.0.1:8374/";
+    await h.goto(base);
     await h.waitForSelector("#guideAction");
     assert.match(await h.innerText("#progress"), /Ev sahibi/);
+    assert.equal(await h.innerText("#instruction"), "Odan hazır");
     await h.click("#guideAction");
     const link = await h.inputValue("#address");
     await h.click("#share .close");
     await g.goto(link);
     await g.waitForSelector("body.online");
+    // Once someone joined, the host is asked about the microphone next.
+    await h.waitForFunction(
+      () =>
+        document.getElementById("instruction").textContent === "Sesini paylaş",
+    );
+    // A guest starts with the microphone, not with platform setup.
     assert.match(await g.innerText("#progress"), /Davetli/);
-    await g.click("#forward");
+    assert.equal(await g.innerText("#instruction"), "Sesini paylaş");
     await g.evaluate(() => {
       navigator.mediaDevices.getUserMedia = async () => {
         throw new DOMException("Denied", "NotAllowedError");
@@ -49,12 +57,41 @@ const { chromium } = require("playwright"),
       () =>
         document.getElementById("mic").getAttribute("aria-pressed") === "true",
     );
+    // The microphone is on, so the camera comes next; skipping it sticks.
+    await g.waitForFunction(
+      () =>
+        document.getElementById("instruction").textContent ===
+        "Kameranı ayarla",
+    );
+    await g.click("#forward");
+    await g.waitForFunction(
+      () =>
+        document.getElementById("instruction").textContent === "Filmi bekle",
+    );
     await g.click("#skip");
     assert(await g.isHidden("#guide"));
-    await g.click("#helpGuide");
+    // Help is one click away and can bring the guide back.
+    await g.click("#info");
+    assert(await g.isVisible("#helpBox"));
+    await g.click("#restartGuide");
     assert(await g.isVisible("#guide"));
+    // A browser that already allows both devices is never asked again.
+    const c = await b.newContext({
+      locale: "tr-TR",
+      permissions: ["microphone", "camera"],
+    });
+    await c.addInitScript(() =>
+      localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
+    );
+    const k = await c.newPage();
+    await k.goto(link);
+    await k.waitForSelector("body.online");
+    await k.waitForFunction(
+      () =>
+        document.getElementById("instruction").textContent === "Filmi bekle",
+    );
     console.log(
-      "Host and guest onboarding, denied microphone and retry passed",
+      "Live guide, permissions, denied microphone, help and retry passed",
     );
   } finally {
     await b.close();

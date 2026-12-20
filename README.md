@@ -13,7 +13,7 @@ Ev sahibi dahil beş kişilik film ve oyun odası. Görüntülü görüşme, eş
    Netflix veya Apple TV gibi ayrı sekmede açılan bir platforma geçince kameralar ve mikrofon/kamera düğmeleri her zaman üstte duran küçük bir pencerede kalır. Chrome, Edge ve Helium bunu kamera ya da mikrofon açıkken sekme değişince kendiliğinden yapar; alttaki **Yüzen pencere** düğmesiyle elle de açılır. Firefox yalnızca düğmeyle açar, Safari tek bir kamerayı yüzdürür.
    Alt çubuktaki gülen yüz düğmesi tepki menüsünü açar. Gönderilen tepki, gönderenin adıyla birlikte herkesin ekranında yükselip kaybolur. Hareket azaltma ayarı açıksa tepki yerinde belirip söner.
    Konuşma balonu düğmesi sohbeti açar. Mesajlar yalnızca o an odada olanlara gider, sunucuda veya tarayıcıda saklanmaz. Sohbet kapalıyken gelen mesajlar sayaçla ve kısa bir bildirimle gösterilir.
-4. **Film seç** ile gömülmesine izin verilen YouTube videosu veya doğrudan HTTPS MP4, WebM ya da M4V adresi gir. Her cihaz kendi oynatıcısını çalıştırır. Herkes durdurup ileri sarabilir. Birinin videosu yüklenirken takılırsa herkes onu bekler, sonra birlikte devam edilir. Tsuki Sync kuruluysa ev sahibinin YouTube’da seçtiği kalite davetlilere de uygulanır. Bağlantısı yavaş olan davetli ⚙ menüsünden yalnızca kendisi için düşürebilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
+4. **Film seç** ile gömülmesine izin verilen YouTube, Vimeo ya da Twitch (kanal veya video) bağlantısı ya da doğrudan HTTPS MP4, WebM veya M4V adresi gir. Her cihaz kendi oynatıcısını çalıştırır. Video bitince YouTube önerileri kapatılır; yerine **Baştan oynat** ve **Başka video seç** çıkar. Netflix, Prime Video, Disney+ gibi servisler gömülmeye izin vermez, onlar kendi sekmesinde açılır. Videoyu başlatan kişi **Altyazı ekle** ile SRT veya VTT dosyası ekleyebilir; altyazı herkeste aynı anda görünür. Klavye: boşluk veya K oynat/duraklat, ←/→ 5 sn, J/L 10 sn, M sessiz, F tam ekran. Herkes durdurup ileri sarabilir. Birinin videosu yüklenirken takılırsa herkes onu bekler, sonra birlikte devam edilir. Tsuki Sync kuruluysa ev sahibinin YouTube’da seçtiği kalite davetlilere de uygulanır. Bağlantısı yavaş olan davetli ⚙ menüsünden yalnızca kendisi için düşürebilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
 5. Yerel dosya paylaşımında dosyayı seçen kişi oynatmayı yönetir. Bu seçenek video.captureStream destekleyen tarayıcılarda görünür. Netflix ve diğer korumalı servislerde aşağıdaki sekme modunu kullan.
 
 ## Sekme eşitleme
@@ -34,6 +34,7 @@ Hesapsız denenebilen servislerde eşitleme gerçek sayfalarda denendi: YouTube,
 
 - **Yayın aç** menüsünde varsayılan 1080p60 hedefi için video bit hızı üst sınırı 16 Mbit/s olarak ayarlanır. 720p60 ve 720p30 yalnızca sen seçersen kullanılır. Ekran, pencere veya sekme seçeneklerini işletim sistemi ve tarayıcı sunar. Paylaşım ekranındaki ses seçeneğini de işaretle. Mikrofon için alt çubuktaki düğmeyi kullan.
 - Yayın göstergesi göndericinin WebRTC ölçümünü gösterir. Kalite seçenekleri hedeftir. Kodlayıcı, ekran yenileme hızı, oyun yükü, alıcı ve ağ aktarım hızını etkiler. Donanım kodlaması garanti edilmez. Kamera isteği 480×360, 15 FPS düzeyindedir.
+- Linux'ta Chrome tüm ekranın sesini yalnızca `--enable-features=PulseaudioLoopbackForScreenShare` ile başlatılınca verir (Arch'ta `~/.config/chrome-flags.conf` dosyasına eklenebilir). Sonra paylaşım penceresinde Tüm ekran → **Sistem sesini paylaş**'ı aç. Tek sekme paylaşımında ses bu ayar olmadan da gelir.
 - Tarayıcı sistem sesini sunmuyorsa **Ses ve OBS kaynaklarını listele** ile alternatif giriş seç. Bu düğme cihaz adlarını almak için kamera ve mikrofon izinlerini ister ve geçici izleri hemen kapatır. Seçtiğin ses girişinin gerçekten oyun sesini taşıdığını kontrol et.
 - **CachyOS / PipeWire** için proje kökünde `./scripts/game-audio.sh` çalıştır. Kaynakları yenile ve oyun sesi olarak Tsuki_Game_Audio seç. Terminalde Enter kaynağı kaldırır. İsteğe bağlı olarak `pactl list short sinks` ile bulduğun çıkış adını betiğe argüman verebilirsin. Bu çıkıştaki bildirimler ve görüşme dahil tüm sesler paylaşılır. Yankı olmaması için oyunu ve görüşmeyi ayrı çıkışlara yönlendir.
 - **OBS** için OBS Studio'da sanal kamerayı başlat. Cihazları listele, OBS Virtual Camera seç ve görüntüyü paylaş. OBS sahnesinin sesi için ayrıca sanal ses girişi gerekir. macOS'ta sistemin ekran kaydı ve ses izinlerini kontrol et. Bu yol görüntüyü tarayıcıda yeniden sıkıştırır.
@@ -105,6 +106,7 @@ node tests/latency.cjs  # Yayın gecikmesini ölçer
 MOVIE=/tmp/movie.webm node tests/sync.cjs  # Bağlantılı video eşitlemesini ölçer
 node tests/youtube.cjs  # İnternet gerekir, CI'da çalışmaz
 node tests/quality.cjs  # YouTube kalite eşitlemesi, internet gerekir
+node tests/embeds.cjs  # Vimeo ve Twitch, internet ve Google Chrome gerekir
 node tests/studio.cjs  # OBS aktarımı; sunucu MEDIA_URL ile, MediaMTX deploy/macos/mediamtx.yml ile çalışmalı
 node tests/motion.cjs
 HEIGHT=720 node tests/motion.cjs

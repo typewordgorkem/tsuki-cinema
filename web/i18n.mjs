@@ -54,11 +54,6 @@ const D = {
     "Özel bağlantıyı kopyala, en fazla dört kişiye gönder ve bu sekmeyi açık tut.",
     "Copy the private link, send it to up to four people and keep this tab open.",
   ],
-  "guide.s1.guest": ["Odaya hoş geldin", "Welcome to the room"],
-  "guide.s1.guestBody": [
-    "Ev sahibi Netflix gibi bir platform seçerse film, şimdi hazırlayacağın boş sekmede kendiliğinden açılır. Sekme açılınca buraya dön. YouTube ve yayınlar için bu adım gerekmez.",
-    "If the host picks a service like Netflix, the film opens by itself in the blank tab you prepare now. Come back here once it opens. You don't need this for YouTube or streams.",
-  ],
   "guide.s2": ["Sesini paylaş", "Share your voice"],
   "guide.s2Body": [
     "Mikrofon düğmesine bas ve tarayıcı sorunca İzin ver’i seç. Kulaklık yankıyı önler.",
@@ -83,8 +78,8 @@ const D = {
   ],
   "guide.s4.guest": ["Filmi bekle", "Wait for the film"],
   "guide.s4.guestBody": [
-    "Ev sahibi bir platform seçince burada kart görünür. Film sekmesi açılmazsa Platformu aç’a bas.",
-    "A card appears here when the host picks a service. If the film tab doesn't open, press Open platform.",
+    "Ev sahibi bir film seçince burada başlar; senin bir şey yapman gerekmez.",
+    "It starts here when the host picks a film; there's nothing you need to do.",
   ],
   "guide.gotIt": ["Anladım", "Got it"],
 
@@ -163,6 +158,15 @@ const D = {
   "cam.on": ["Kamerayı aç", "Turn on camera"],
   "cam.off": ["Kamerayı kapat", "Turn off camera"],
   float: ["Yüzen pencere", "Floating window"],
+  "yt.ended": ["Video bitti", "The video has ended"],
+  "subs.add": ["Altyazı ekle", "Add subtitles"],
+  "subs.added": ["Altyazı herkese eklendi", "Subtitles added for everyone"],
+  "subs.bad": [
+    "Altyazı okunamadı. 600 KB'tan küçük bir SRT veya VTT dosyası seç.",
+    "Couldn’t read the subtitles. Choose an SRT or VTT file under 600 KB.",
+  ],
+  "yt.again": ["Baştan oynat", "Play again"],
+  "yt.next": ["Başka video seç", "Choose another video"],
   "float.none": [
     "Yüzen pencere için önce bir kamera açılmalı",
     "Turn on a camera first to float it",
@@ -182,7 +186,42 @@ const D = {
   "cast.open": ["Yayın aç", "Start streaming"],
   wide: ["Tam ekran", "Fullscreen"],
   profileBtn: ["Profil", "Profile"],
-  helpGuide: ["Rehberi aç", "Open the guide"],
+  helpGuide: ["Yardım", "Help"],
+  info: ["Yardım", "Help"],
+  "help.title": ["Tsuki nasıl kullanılır?", "How Tsuki works"],
+  "help.invite": [
+    "Özel bağlantıyı en fazla dört kişiye gönder. Bu sekmeyi açık tut; yenilersen yeni davet gerekir.",
+    "Send the private link to up to four people. Keep this tab open; after a reload you need a new invite.",
+  ],
+  "help.avTitle": ["Mikrofon ve kamera", "Microphone and camera"],
+  "help.av": [
+    "Alttaki düğmelerle aç ve kapat. Tarayıcı izni bir kez sorar. Kulaklık yankıyı önler.",
+    "Turn them on and off with the buttons below. The browser asks for permission once. Headphones prevent echo.",
+  ],
+  "help.film": [
+    "YouTube, Vimeo, Twitch ya da MP4/WebM bağlantısı burada oynar ve herkeste aynı anda ilerler. Netflix gibi servisler gömülmeye izin vermez; kendi sekmesinde açılır, Tsuki Sync eklentisi oynatmayı eşitler.",
+    "YouTube, Vimeo, Twitch and MP4/WebM links play here and stay in step for everyone. Services like Netflix don’t allow embedding; they open in their own tab and the Tsuki Sync extension keeps playback in step.",
+  ],
+  "help.castTitle": ["Yayın aç", "Start streaming"],
+  "help.cast": [
+    "Bir sekme, pencere ya da tüm ekranı paylaş. Sekme paylaşımı sesini her zaman taşır. Oyunlar için OBS en az yükle en iyi görüntüyü verir.",
+    "Share a tab, a window or the whole screen. A shared tab always carries its sound. For games, OBS gives the best picture at the lowest load.",
+  ],
+  "help.float": [
+    "Başka sekmeye geçince kameralar ve mikrofon düğmesi küçük, hep üstte duran bir pencerede kalır.",
+    "When you switch to another tab, the cameras and the mic button stay in a small window on top.",
+  ],
+  "help.keysTitle": ["Klavye", "Keyboard"],
+  "help.keys": [
+    "Boşluk veya K oynat/duraklat · ←/→ 5 sn · J/L 10 sn · M sessiz · F tam ekran",
+    "Space or K play/pause · ←/→ 5 s · J/L 10 s · M mute · F full screen",
+  ],
+  "help.restart": ["Rehberi yeniden göster", "Show the guide again"],
+  "guide.tab": ["Film sekmesini hazırla", "Prepare the film tab"],
+  "guide.tabBody": [
+    "Ev sahibi bir platform seçti. Boş bir sekme hazırla; film orada kendiliğinden açılır. Sonra buraya dön.",
+    "The host picked a service. Prepare a blank tab and the film opens there by itself. Then come back here.",
+  ],
   "footer.off": ["Kamera ve mikrofon başta kapalı", "Camera and mic start off"],
 
   "toast.copied": ["Davet bağlantısı kopyalandı", "Invite link copied"],
@@ -243,6 +282,10 @@ const D = {
     "Oyun sesi alınamadı. Listeden bir ses girişi seçebilirsin.",
     "Couldn't get the game sound. You can pick an audio input from the list.",
   ],
+  "cast.linuxSound": [
+    "Linux'ta tüm ekranın sesi için Chrome'u --enable-features=PulseaudioLoopbackForScreenShare ile başlat ve paylaşırken “Sistem sesini paylaş”ı aç. Tek sekme paylaşımında ses zaten gelir.",
+    "On Linux, start Chrome with --enable-features=PulseaudioLoopbackForScreenShare and turn on “Share system audio” to send a whole screen's sound. Sharing a single tab already includes its sound.",
+  ],
   "cast.drm": [
     "Netflix gibi korumalı videolar ekran paylaşımında siyah görünebilir. Onlar için Film seç → sekme eşitlemeyi kullan.",
     "Protected video such as Netflix can show up black when shared. For those, use Choose a film → tab sync.",
@@ -300,8 +343,8 @@ const D = {
   ],
   "picker.watch": ["Birlikte izle", "Watch together"],
   "picker.note": [
-    "Netflix gibi servisler kendi sekmesinde açılır; herkesin kendi hesabıyla erişimi olmalı.",
-    "Services like Netflix open in their own tab. Everyone needs access with their own account.",
+    "YouTube, Vimeo ve Twitch burada oynar. Netflix gibi servisler gömülmeye izin vermediği için kendi sekmesinde açılır; herkes kendi hesabıyla girer.",
+    "YouTube, Vimeo and Twitch play here. Services like Netflix don’t allow embedding, so they open in their own tab and everyone signs in with their own account.",
   ],
   "picker.any": [
     "Diğer platformlar · Sekme eşitleme",
@@ -325,9 +368,15 @@ const D = {
     "Check the YouTube link",
   ],
   "picker.badVideo": [
-    "YouTube veya doğrudan MP4/WebM bağlantısı gir",
-    "Enter a YouTube link or a direct MP4/WebM link",
+    "YouTube, Vimeo, Twitch veya doğrudan MP4/WebM bağlantısı gir",
+    "Enter a YouTube, Vimeo or Twitch link, or a direct MP4/WebM link",
   ],
+  "picker.badVimeo": ["Vimeo bağlantısını kontrol et", "Check the Vimeo link"],
+  "picker.badTwitch": [
+    "Twitch kanal veya video bağlantısı gir",
+    "Enter a Twitch channel or video link",
+  ],
+  "embed.load": ["Oynatıcı yüklenemedi", "Couldn’t load the player"],
 
   "share.title": ["Davet bağlantısı", "Invite link"],
   "share.note": [

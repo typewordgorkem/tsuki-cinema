@@ -6,6 +6,7 @@ import {
   sign,
   source,
   correct,
+  cues,
   profile,
   faces,
 } from "../web/core.mjs";
@@ -24,13 +25,41 @@ test("movie sources", () => {
   ])
     assert.equal(source("https://" + link).id, "abcdefghijk");
   assert.equal(source("https://example.org/movie.mp4?a=1").kind, "video");
+  assert.equal(source("https://vimeo.com/76979871").id, "76979871");
+  assert.equal(
+    source("https://vimeo.com/76979871/abc123ef").id,
+    "76979871/abc123ef",
+  );
+  assert.equal(
+    source("https://player.vimeo.com/video/76979871?h=abc123ef").id,
+    "76979871/abc123ef",
+  );
+  assert.equal(
+    source("https://www.twitch.tv/videos/2200000000").id,
+    "v2200000000",
+  );
+  assert.equal(source("https://m.twitch.tv/SomeChannel").id, "somechannel");
   for (const link of [
     "javascript:alert(1)",
     "https://youtube.com.evil/watch?v=abcdefghijk",
     "https://netflix.com",
     "http://test.org/a.mp4",
+    "https://www.twitch.tv/subscriptions",
+    "https://www.twitch.tv/",
+    "https://vimeo.com/channels/staffpicks",
   ])
     assert.throws(() => source(link));
+});
+test("subtitles from SRT and WebVTT", () => {
+  const srt =
+    "1\r\n00:00:01,500 --> 00:00:03,000\r\n<i>Merhaba</i>\r\n\r\n2\r\n01:02:03,000 --> 01:02:04,250\r\nİki\r\nsatır\r\n";
+  assert.deepEqual(cues(srt), [
+    { s: 1.5, e: 3, text: "Merhaba" },
+    { s: 3723, e: 3724.25, text: "İki\nsatır" },
+  ]);
+  const vtt =
+    "WEBVTT\n\nintro\n00:05.000 --> 00:06.000 align:start\n{\\an8}Hi\n\nbroken --> line\nx\n";
+  assert.deepEqual(cues(vtt), [{ s: 5, e: 6, text: "Hi" }]);
 });
 test("do not constantly resync tiny delays", () => {
   assert.equal(correct(2, 2.5, true), 0.5);

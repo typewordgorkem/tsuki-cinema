@@ -1,6 +1,7 @@
 import { chooser } from "./catalog.mjs";
 import { platform, platformControls } from "./platform.mjs";
-import { source, token, correct } from "./core.mjs";
+import { source, token, correct, cues } from "./core.mjs";
+import { embed } from "./embeds.mjs";
 import { relay } from "./mode.mjs";
 import { t } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
@@ -39,6 +40,8 @@ export function createPlayer({
   const video = $("film"),
     box = $("youtube"),
     unlock = $("unlock"),
+    ended = $("ended"),
+    caption = $("caption"),
     level = $("shareVolume");
   level.oninput = () => (video.volume = level.value / 100);
   let item,
@@ -169,7 +172,7 @@ export function createPlayer({
       ...s,
       pulse,
       at: clock(),
-      ...(host && yt && { quality }),
+      ...(host && item.kind === "youtube" && { quality }),
     });
   }
   function reset() {
@@ -192,6 +195,10 @@ export function createPlayer({
     owns = false;
     yt?.destroy();
     yt = null;
+    ended.hidden = true;
+    lines = [];
+    subs = said = null;
+    caption.hidden = $("subs").hidden = true;
     box.replaceChildren();
     if (sharing) {
       sharing.getTracks().forEach((t) => t.stop());
@@ -249,6 +256,69 @@ export function createPlayer({
         });
   }
   unlock.onclick = play;
+  // Anyone may restart; the room follows through the usual play message.
+  $("again").onclick = () => {
+    yt?.seekTo(0, true);
+    yt?.playVideo();
+  };
+  $("next").hidden = !host;
+  // Subtitles are drawn here, not by the video element, so guests watching
+  // a shared file see them at the sender's time.
+  let lines = [],
+    subs,
+    said;
+  setInterval(() => {
+    if (!lines.length) return;
+    const now =
+      shared() && !owns
+        ? said && said.time + (said.playing ? (clock() - said.at) / 1000 : 0)
+        : ready && snapshot().time;
+    const cue =
+      typeof now === "number" && lines.find((c) => now >= c.s && now <= c.e);
+    caption.hidden = !cue;
+    if (cue && caption.textContent !== cue.text) caption.textContent = cue.text;
+  }, 200);
+  const SUBS = 600000;
+  $("subs").onclick = () => $("subsFile").click();
+  $("subsFile").onchange = async () => {
+    const file = $("subsFile").files[0];
+    $("subsFile").value = "";
+    if (!file || !item) return;
+    const text = file.size <= SUBS ? await file.text() : "";
+    lines = cues(text);
+    if (!lines.length) return toast(t("subs.bad"));
+    subs = text;
+    send({ subs, key: item.key });
+    toast(t("subs.added"));
+  };
+  // Media keys for whoever controls the film; a guest watching a share cannot.
+  document.addEventListener("keydown", (e) => {
+    if (
+      !item ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.target.closest("input, textarea, select, dialog, [contenteditable]") ||
+      // Space on a focused button presses that button.
+      (e.key === " " && e.target.closest("button"))
+    )
+      return;
+    if (e.key === "f") return $("wide").click();
+    if (!ready || (shared() && !owns) || item.kind === "screen") return;
+    const s = snapshot(),
+      step = { ArrowLeft: -5, ArrowRight: 5, j: -10, l: 10 }[e.key];
+    if (e.key === " " || e.key === "k") {
+      e.preventDefault();
+      if (s.playing) yt ? yt.pauseVideo() : video.pause();
+      else play();
+    } else if (step) {
+      e.preventDefault();
+      const to = Math.max(0, s.time + step);
+      if (yt) yt.seekTo(to, true);
+      else video.currentTime = to;
+    } else if (e.key === "m" && !yt) video.muted = !video.muted;
+  });
+  $("next").onclick = () => $("change").click();
   // Pauses while anyone is still loading and resumes once all are ready.
   function hold() {
     const on = waiting.size > 0;
@@ -413,8 +483,8 @@ export function createPlayer({
       view();
       return;
     }
-    if (item.kind === "youtube") {
-      // YouTube reports no state change for a seek while paused, so watch for it.
+    if (["youtube", "vimeo", "twitch"].includes(item.kind)) {
+      // Embedded players report no state change for a seek while paused.
       let last = 0;
       watch = setInterval(() => {
         if (!yt || !ready) return;
@@ -425,42 +495,50 @@ export function createPlayer({
       box.hidden = false;
       const target = document.createElement("div");
       box.append(target);
-      youtube()
-        .then(() => {
-          if (desc !== item) return;
-          yt = new YT.Player(target, {
-            videoId: item.id,
-            playerVars: { playsinline: 1, origin: location.origin },
-            events: {
-              onReady: () => {
-                loaded();
-                ask();
-                setTimeout(ask, 2000);
-              },
-              onStateChange: (e) => {
-                loading(e.data === 3);
-                if (e.data === 1) {
-                  unlock.hidden = true;
-                  setTimeout(settle);
-                }
-                if ([0, 1, 2].includes(e.data)) publish();
-              },
-              onError: (e) =>
-                toast(
-                  t(
-                    [101, 150].includes(e.data)
-                      ? "yt.blocked"
-                      : e.data === 100
-                        ? "yt.missing"
-                        : e.data === 2
-                          ? "yt.link"
-                          : "yt.stopped",
-                  ),
-                ),
-            },
-          });
+      const events = {
+        onReady: () => {
+          loaded();
+          ask();
+          setTimeout(ask, 2000);
+        },
+        onStateChange: (e) => {
+          loading(e.data === 3);
+          ended.hidden = e.data !== 0;
+          if (e.data === 1) {
+            unlock.hidden = true;
+            setTimeout(settle);
+          }
+          if ([0, 1, 2].includes(e.data)) publish();
+        },
+        onError: (e) =>
+          toast(
+            t(
+              [101, 150].includes(e.data)
+                ? "yt.blocked"
+                : e.data === 100
+                  ? "yt.missing"
+                  : e.data === 2
+                    ? "yt.link"
+                    : "yt.stopped",
+            ),
+          ),
+      };
+      (item.kind === "youtube"
+        ? youtube().then(
+            () =>
+              new YT.Player(target, {
+                videoId: item.id,
+                playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+                events,
+              }),
+          )
+        : embed(item.kind, target, item.id, events)
+      )
+        .then((player) => {
+          if (desc === item) yt = player;
+          else player.destroy();
         })
-        .catch(() => toast(t("yt.load")));
+        .catch(() => toast(t("embed.load")));
       return;
     }
     video.hidden = false;
@@ -492,6 +570,7 @@ export function createPlayer({
     video.onplay = video.onpause = video.onseeked = () => publish();
     video.onwaiting = () => loading(true);
     video.onplaying = () => loading(false);
+    $("subs").hidden = !owns;
     video.src = file ? (object = URL.createObjectURL(file)) : item.id;
   }
   function stop() {
@@ -524,9 +603,16 @@ export function createPlayer({
     e.preventDefault();
     try {
       const raw = $("url").value.trim();
-      const service = platform(raw);
-      if (service) return selectPlatform(service);
-      start({ ...source(raw), raw, key: token() }, true);
+      let desc;
+      // A video page plays here when its site allows embedding.
+      try {
+        desc = source(raw);
+      } catch (err) {
+        const service = platform(raw);
+        if (service) return selectPlatform(service);
+        throw err;
+      }
+      start({ ...desc, raw, key: token() }, true);
       $("picker").close();
     } catch (err) {
       $("warning").textContent = err.message;
@@ -561,6 +647,7 @@ export function createPlayer({
     online() {
       if (owns && item) {
         send({ item });
+        if (subs) send({ subs, key: item.key });
         attach();
         publish();
       }
@@ -595,6 +682,12 @@ export function createPlayer({
           } catch {}
       }
       if (!item) return;
+      if (
+        m.key === item.key &&
+        typeof m.subs === "string" &&
+        m.subs.length <= SUBS
+      )
+        lines = cues(m.subs);
       if (m.stop === item.key) reset();
       else if (m.stall === item.key && !shared()) {
         if (m.on && !waiting.has(from))
@@ -608,7 +701,9 @@ export function createPlayer({
         m.time >= 0 &&
         typeof m.playing === "boolean"
       ) {
-        if (!host && from === "host" && yt) listen(m.quality);
+        if (!host && from === "host" && item?.kind === "youtube")
+          listen(m.quality);
+        said = m;
         apply(m);
       }
     },

@@ -72,6 +72,23 @@ const { chromium } = require("playwright"),
       return v.srcObject && v.videoWidth > 0 && v.currentTime > 0.1;
     });
     console.log("File stream passed");
+    // Subtitles reach the guest and follow the sender's time.
+    await h.setInputFiles("#subsFile", {
+      name: "film.srt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(
+        "1\n00:00:00,000 --> 00:01:00,000\nMerhaba <b>dünya</b>\n",
+      ),
+    });
+    for (const p of [h, g])
+      await p.waitForFunction(
+        () =>
+          document.getElementById("caption").textContent === "Merhaba dünya",
+      );
+    // The k key pauses the sender's film.
+    await h.keyboard.press("k");
+    await h.waitForFunction(() => document.querySelector("#film").paused);
+    console.log("Subtitles and keys passed");
   } finally {
     await b.close();
   }

@@ -106,6 +106,17 @@ const VIDEO =
       for (const [i, p] of pages.entries())
         await p.screenshot({ path: process.env.SHOTS + "yt" + i + ".png" });
 
+    // At the end, YouTube's suggestion grid is covered and replay works.
+    await frames[0].evaluate((v) => (v.currentTime = v.duration - 1));
+    await h.waitForSelector("#ended:not([hidden])");
+    assert.equal(await h.isVisible("#next"), true);
+    await guests[0].waitForSelector("#ended:not([hidden])");
+    assert.equal(await guests[0].isVisible("#next"), false);
+    await h.click("#again");
+    await h.waitForSelector("#ended", { state: "hidden" });
+    await until((s) => !s[0].paused && s[0].t < 30);
+    console.log("End screen covered and replay works");
+
     // The host switches from YouTube to a screen broadcast.
     await h.click("#cast");
     await h.click("#display");

@@ -20,153 +20,163 @@ export function permission(name, err) {
   if (safari) return t("perm.safari", { device }) + system;
   return t("perm.chrome", { device }) + system;
 }
+// Shows only the next thing worth doing, read from the live page: steps that
+// are done, skipped or already allowed by the browser never come back.
 export function guide(host) {
-  let step = 0,
-    hidden = false,
-    focus,
+  const panel = $("guide"),
+    store = (() => {
+      try {
+        return localStorage;
+      } catch {}
+    })(),
+    allowed = { mic: false, cam: false };
+  let skipped = new Set(),
+    off = false,
+    copied = false,
     issue,
-    platform = false;
-  const panel = $("guide");
-  const steps = () => [
-    host
-      ? [t("guide.s1.host"), t("guide.s1.hostBody"), t("invite"), "invite"]
-      : [
-          t("guide.s1.guest"),
-          t("guide.s1.guestBody"),
-          t("follow.set"),
-          "follow",
+    focus;
+  try {
+    skipped = new Set(JSON.parse(store.getItem("tsuki-guide")).skipped);
+    off = JSON.parse(store.getItem("tsuki-guide")).off === true;
+  } catch {}
+  const save = () =>
+    store?.setItem(
+      "tsuki-guide",
+      JSON.stringify({ skipped: [...skipped], off }),
+    );
+  const on = (id) => $(id).getAttribute("aria-pressed") === "true";
+  function next() {
+    const online = document.body.classList.contains("online"),
+      playing = $("welcome").hidden,
+      platform = !$("platformPanel").hidden;
+    return [
+      host &&
+        !online &&
+        !copied && ["invite", "guide.s1.host", "guide.s1.hostBody", "invite"],
+      !host &&
+        platform &&
+        !on("follow") && ["follow", "guide.tab", "guide.tabBody", "follow.set"],
+      platform && [
+        "count",
+        "guide.s4.platform",
+        "guide.s4.platformBody",
+        "platform.count",
+      ],
+      !on("mic") &&
+        !allowed.mic && ["mic", "guide.s2", "guide.s2Body", "guide.s2Cta"],
+      !on("cam") &&
+        !allowed.cam && ["cam", "guide.s3", "guide.s3Body", "guide.s3Cta"],
+      host &&
+        !playing && [
+          "choose",
+          "guide.s4.host",
+          "guide.s4.hostBody",
+          "film.choose",
         ],
-    [t("guide.s2"), t("guide.s2Body"), t("guide.s2Cta"), "mic"],
-    [t("guide.s3"), t("guide.s3Body"), t("guide.s3Cta"), "cam"],
-    platform
-      ? [
-          t("guide.s4.platform"),
-          t("guide.s4.platformBody"),
-          t("platform.count"),
-          "count",
-        ]
-      : host
-        ? [
-            t("guide.s4.host"),
-            t("guide.s4.hostBody"),
-            t("film.choose"),
-            "choose",
-          ]
-        : [
-            t("guide.s4.guest"),
-            t("guide.s4.guestBody"),
-            t("guide.gotIt"),
-            null,
-          ],
-  ];
+      !host &&
+        !playing && ["wait", "guide.s4.guest", "guide.s4.guestBody", null],
+    ].find((s) => s && !skipped.has(s[0]));
+  }
   // A permission problem is kept as data and worded again on every render.
-  const problem = () =>
-    issue.granted
-      ? [t("guide.granted"), t("guide.grantedBody"), t("guide.retry"), issue.id]
-      : [
-          t("guide.check"),
-          permission(issue.id, issue.error),
-          t("guide.retry"),
-          issue.id,
-        ];
+  function problem() {
+    return issue.granted
+      ? [issue.id, "guide.granted", "guide.grantedBody", "guide.retry"]
+      : [issue.id, "guide.check", null, "guide.retry"];
+  }
   function render() {
     focus?.classList.remove("guided");
-    panel.hidden = hidden && !issue;
-    if (panel.hidden) return;
-    const role = t(host ? "guide.host" : "guide.guest");
-    const [title, body, cta, id] = issue ? problem() : steps()[step];
+    const step = issue ? problem() : off ? null : next();
+    panel.hidden = !step;
+    if (!step) return;
+    const [id, title, body, cta] = step;
     $("progress").textContent =
-      role + " · " + (issue ? t("guide.permHelp") : step + 1 + "/4");
-    $("instruction").textContent = title;
-    $("explain").textContent = body;
-    focus = id ? $(id) : null;
+      t(host ? "guide.host" : "guide.guest") +
+      (issue ? " · " + t("guide.permHelp") : "");
+    $("instruction").textContent = t(title);
+    $("explain").textContent = body
+      ? t(body)
+      : permission(issue.id, issue.error);
+    focus = $(id);
     focus?.classList.add("guided");
-    const active = focus?.getAttribute("aria-pressed") === "true";
-    $("guideAction").textContent = active ? t("guide.next") : cta;
+    $("guideAction").hidden = !cta;
+    if (cta) $("guideAction").textContent = t(cta);
     $("guideAction").onclick = () => {
-      if (!id || active) {
-        advance();
-        return;
-      }
-      if (issue) issue = null;
-      focus.click();
-      if (id === "count" || id === "choose") {
-        hidden = true;
-        render();
-      }
-    };
-    $("forward").textContent = issue
-      ? t("guide.close")
-      : step === 3
-        ? t("guide.finish")
-        : t("guide.skipStep");
-    $("back").hidden = !!issue || !step;
-  }
-  function advance() {
-    if (issue) {
       issue = null;
+      // These open something; the step is done once it was pressed.
+      if (id === "count" || id === "choose") skipped.add(id);
+      focus.click();
       render();
-      return;
-    }
-    if (step < 3) step++;
-    else hidden = true;
-    render();
+    };
+    $("forward").textContent = t(
+      issue ? "guide.close" : cta ? "guide.skipStep" : "guide.gotIt",
+    );
+    $("forward").onclick = () => {
+      if (issue) issue = null;
+      else {
+        skipped.add(id);
+        save();
+      }
+      render();
+    };
   }
-  $("back").onclick = () => {
-    step = Math.max(0, step - 1);
-    render();
-  };
-  $("forward").onclick = advance;
+  $("back").hidden = true;
   $("skip").onclick = () => {
     issue = null;
-    hidden = true;
+    off = true;
+    save();
     render();
   };
-  $("helpGuide").onclick = () => {
-    hidden = false;
-    step = 0;
-    issue = null;
+  const help = $("helpBox");
+  $("info").onclick = $("helpGuide").onclick = () => help.showModal();
+  $("restartGuide").onclick = () => {
+    skipped.clear();
+    off = false;
+    save();
+    help.close();
     render();
     panel.scrollIntoView({ block: "nearest" });
   };
+  // Devices the browser already allows are not offered again.
+  for (const [id, name] of [
+    ["mic", "microphone"],
+    ["cam", "camera"],
+  ])
+    navigator.permissions
+      ?.query({ name })
+      .then((s) => {
+        const read = () => {
+          allowed[id] = s.state === "granted";
+          if (allowed[id] && issue?.id === id) issue = { id, granted: true };
+          render();
+        };
+        s.onchange = read;
+        read();
+      })
+      .catch(() => {});
+  const watch = new MutationObserver(() => queueMicrotask(render));
+  watch.observe(document.body, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  for (const id of ["welcome", "platformPanel"])
+    watch.observe($(id), { attributes: true, attributeFilter: ["hidden"] });
+  for (const id of ["mic", "cam", "follow"])
+    watch.observe($(id), {
+      attributes: true,
+      attributeFilter: ["aria-pressed"],
+    });
+  $("copy").addEventListener("click", () => {
+    copied = true;
+    render();
+  });
   function done(id) {
     if (issue?.id === id) issue = null;
-    if (steps()[step][3] === id) advance();
-    else render();
+    render();
   }
-  $("copy").addEventListener("click", () => done("invite"));
-  $("follow").addEventListener("click", () =>
-    queueMicrotask(() => {
-      if ($("follow").getAttribute("aria-pressed") === "true") done("follow");
-    }),
-  );
-  const observer = new MutationObserver(() => {
-    platform = !$("platformPanel").hidden;
-    if (platform) {
-      step = 3;
-      render();
-    } else if (step === 3) render();
-  });
-  observer.observe($("platformPanel"), {
-    attributes: true,
-    attributeFilter: ["hidden"],
-  });
   function blocked(id, error) {
     issue = { id, error };
     render();
     panel.scrollIntoView({ block: "nearest" });
-    const name = id === "mic" ? "microphone" : "camera";
-    navigator.permissions
-      ?.query({ name })
-      .then((s) => {
-        s.onchange = () => {
-          if (s.state === "granted" && issue?.id === id) {
-            issue = { id, granted: true };
-            render();
-          }
-        };
-      })
-      .catch(() => {});
   }
   render();
   onLang(render);

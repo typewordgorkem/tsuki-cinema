@@ -14,7 +14,8 @@
 }
 body {
   margin: 0 auto;
-  max-width: 1540px;
+  /* Large screens grow the stage until it fills the height. */
+  max-width: max(1540px, calc((100svh - 290px) * 2.31 + 10vw));
   padding: 0 5vw;
   background: radial-gradient(ellipse at 34% 20%, #211b2b88, transparent 70%);
   min-height: 100svh;
@@ -344,6 +345,43 @@ hr {
 }
 [hidden] {
   display: none !important;
+}
+#ended {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: #0b0b12f2;
+  font-size: 20px;
+}
+#ended div {
+  display: flex;
+  gap: 12px;
+}
+#caption {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  max-width: 84%;
+  z-index: 2;
+  padding: 0.15em 0.6em;
+  border-radius: 8px;
+  background: #000b;
+  color: #fff;
+  text-align: center;
+  white-space: pre-line;
+  font-size: clamp(16px, 2vw, 34px);
+  pointer-events: none;
+}
+#subs {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
 }
 main:fullscreen {
   background: #090910;
@@ -1129,7 +1167,8 @@ footer > span:nth-child(2) {
   }
 }
 #theme,
-#lang {
+#lang,
+#info {
   width: 46px;
   padding: 0;
   font-size: 19px;
@@ -1138,6 +1177,21 @@ footer > span:nth-child(2) {
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.04em;
+}
+#helpBox {
+  max-width: 560px;
+}
+#helpBox dl {
+  margin: 0 0 18px;
+}
+#helpBox dt {
+  font-weight: 600;
+  margin-top: 12px;
+}
+#helpBox dd {
+  margin: 4px 0 0;
+  color: var(--dim);
+  line-height: 1.45;
 }
 /* Light theme: the same layout on a daylight palette. */
 :root.light {
@@ -1261,6 +1315,10 @@ footer > span:nth-child(2) {
 }
 .light #unlock {
   background: #fff;
+  color: #2a2230;
+}
+.light #ended {
+  background: #f7f2eef2;
   color: #2a2230;
 }
 dialog h3 {

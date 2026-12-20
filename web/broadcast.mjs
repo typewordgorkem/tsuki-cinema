@@ -109,7 +109,17 @@ export function broadcast({ player, toast, link, studio }) {
           .catch(() => {});
       if ("contentHint" in video) video.contentHint = "motion";
       const hasSound = stream.getAudioTracks().length > 0;
-      if (!hasSound && selected !== "none") toast(t("cast.noSound"));
+      // Chrome on Linux offers system sound for a whole screen only when
+      // started with the PulseaudioLoopbackForScreenShare feature.
+      if (!hasSound && selected !== "none")
+        toast(
+          t(
+            /Linux/.test(navigator.userAgent) &&
+              video.getSettings().displaySurface === "monitor"
+              ? "cast.linuxSound"
+              : "cast.noSound",
+          ),
+        );
       const codec = $("codec").value || (await hardware(width, height, fps));
       link()?.setLimits({
         codec,

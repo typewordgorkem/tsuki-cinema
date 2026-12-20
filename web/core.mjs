@@ -18,6 +18,9 @@ export async function sign(secret, message) {
     (b) => b.toString(16).padStart(2, "0"),
   ).join("");
 }
+// Twitch pages that are not channels.
+const reserved =
+  /^(directory|downloads|drops|following|friends|inventory|jobs|login|messages|moderator|prime|search|settings|signup|store|subscriptions|turbo|videos|wallet)$/i;
 export function source(raw) {
   const url = new URL(raw);
   if (url.protocol !== "https:" || url.username || url.password)
@@ -32,9 +35,46 @@ export function source(raw) {
     if (!/^[\w-]{11}$/.test(id)) throw Error(t("picker.badYoutube"));
     return { kind: "youtube", id };
   }
+  if (domain === "vimeo.com" || domain === "player.vimeo.com") {
+    const [, id, hash = url.searchParams.get("h")] =
+      url.pathname.match(/(?:^|\/)(\d{6,})(?:\/([\da-f]{6,}))?\/?$/) || [];
+    if (!id || (hash && !/^[\da-f]+$/.test(hash)))
+      throw Error(t("picker.badVimeo"));
+    return { kind: "vimeo", id: hash ? id + "/" + hash : id };
+  }
+  if (domain === "twitch.tv") {
+    const vod = url.pathname.match(/^\/videos\/(\d+)\/?$/)?.[1];
+    if (vod) return { kind: "twitch", id: "v" + vod };
+    const channel = url.pathname.match(/^\/([a-z0-9_]{3,25})\/?$/i)?.[1];
+    if (!channel || reserved.test(channel)) throw Error(t("picker.badTwitch"));
+    return { kind: "twitch", id: channel.toLowerCase() };
+  }
   if (!/\.(mp4|webm|m4v)$/i.test(url.pathname))
     throw Error(t("picker.badVideo"));
   return { kind: "video", id: url.href };
+}
+// Reads SRT or WebVTT cues. Markup is dropped, so cue text is always plain.
+export function cues(text) {
+  const time = (s) =>
+    s
+      .replace(",", ".")
+      .split(":")
+      .reduce((a, n) => a * 60 + Number(n), 0);
+  const out = [];
+  for (const block of text.replace(/\r/g, "").split(/\n{2,}/)) {
+    const lines = block.split("\n"),
+      i = lines.findIndex((l) => l.includes("-->")),
+      m = lines[i]?.match(/([\d:]+[.,]\d+)\s*-->\s*([\d:]+[.,]\d+)/);
+    if (!m) continue;
+    const [s, e] = [time(m[1]), time(m[2])],
+      words = lines
+        .slice(i + 1)
+        .join("\n")
+        .replace(/<[^>]*>|\{\\[^}]*\}/g, "")
+        .trim();
+    if (e > s && words) out.push({ s, e, text: words });
+  }
+  return out;
 }
 // Large gaps are closed with a seek. Small gaps while playing are closed by
 // playing a little faster or slower for a moment, so nobody sees a jump.

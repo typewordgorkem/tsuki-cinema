@@ -20,6 +20,7 @@ const icons = {
   off: "M2 2l20 20M3 6h3m4 0h5v5l6-4v10l-3-2M3 6v12h12v-3",
   cam: "M2 6h13v12H2ZM15 11l7-4v10l-7-4",
   float: "M3 5h18v14H3zM12 12h6v4h-6z",
+  cc: "M3 5h18v14H3zM11 10H8v4h3m6-4h-3v4h3",
   wide: "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6",
   exit: "M2 15Q12 6 22 15l-3 4-4-3v-2H9v2l-4 3Z",
   x: "M6 6l12 12M6 18L18 6",
