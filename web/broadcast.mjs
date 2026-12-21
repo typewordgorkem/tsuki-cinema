@@ -1,56 +1,120 @@
 import { permission } from "./guide.mjs";
 import { t, label } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
-// Prefer a codec the graphics chip encodes; software encoding of a fast game
-// costs CPU that the game needs. Without one the browser default is kept.
-async function hardware(width, height, framerate) {
-  for (const name of ["AV1", "H264", "VP9"]) {
-    const info = await navigator.mediaCapabilities
-      ?.encodingInfo({
-        type: "webrtc",
-        video: {
-          contentType: "video/" + name,
-          width,
-          height,
-          framerate,
-          bitrate: 8000000,
-        },
-      })
-      .catch(() => null);
-    if (info?.supported && info.powerEfficient) return name;
+// Capabilities vary by driver, browser and resolution, even on the same GPU.
+// Keep the browser default if none of the probes gives a useful answer.
+async function hardware(width, height, framerate, bitrate, formats) {
+  const api = navigator.mediaCapabilities;
+  if (!api?.encodingInfo) return "";
+  const probes = ["AV1", "H264", "VP9", "VP8"]
+    .filter((name) => !formats || formats.has(name))
+    .map(async (name) => {
+      try {
+        const info = await api.encodingInfo({
+          type: "webrtc",
+          video: {
+            contentType: "video/" + name,
+            width,
+            height,
+            framerate,
+            bitrate,
+          },
+        });
+        if (info.supported && info.powerEfficient && info.smooth !== false)
+          return name;
+      } catch {}
+    });
+  let timer;
+  try {
+    const result = await Promise.race([
+      Promise.all(probes),
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve([]), 400);
+      }),
+    ]);
+    return result.find(Boolean) || "";
+  } finally {
+    clearTimeout(timer);
   }
-  return "";
 }
+function formatsAvailable() {
+  try {
+    const codecs = RTCRtpSender.getCapabilities("video")?.codecs;
+    if (codecs?.length)
+      return new Set(codecs.map((c) => c.mimeType.split("/")[1].toUpperCase()));
+  } catch {}
+}
+const release = (stream) =>
+  stream?.getTracks().forEach((track) => track.stop());
 export function broadcast({ player, toast, link, studio }) {
   const picker = $("broadcast"),
     audio = $("sound"),
     obs = $("cameraSource");
-  $("cast").onclick = () => player.requestScreen();
-  picker.addEventListener("close", () => player.cancelScreen());
-  $("display").disabled = !navigator.mediaDevices?.getDisplayMedia;
-  $("devices").onclick = async () => {
+  const formats = formatsAvailable();
+  const display = $("display"),
+    devices = $("devices");
+  const supported = !!navigator.mediaDevices?.getDisplayMedia;
+  const actions = [display, devices, $("obsStart"), $("studioStart")];
+  let attempt;
+  function busy(active) {
+    for (const action of actions) action.disabled = active;
+    display.disabled = active || !supported;
+  }
+  busy(false);
+  $("cast").onclick = () => {
+    label($("help"), supported ? "cast.help" : "cast.unsupported");
+    player.requestScreen();
+  };
+  picker.addEventListener("close", () => {
+    release(attempt?.stream);
+    attempt = null;
+    busy(false);
+    player.cancelScreen();
+  });
+  devices.onclick = async () => {
+    const request = (attempt = {});
+    busy(true);
     try {
-      // Ask for device labels only on request. Never publish a preview track.
+      // Don't reopen devices if the browser already exposes their names.
+      let list = await navigator.mediaDevices.enumerateDevices();
       for (const kind of ["audio", "video"]) {
+        if (attempt !== request || !picker.open) return;
+        if (
+          list.some((d) => d.kind === kind + "input" && d.label && d.deviceId)
+        )
+          continue;
         try {
-          const temp = await navigator.mediaDevices.getUserMedia({
-            [kind]: true,
-          });
-          temp.getTracks().forEach((t) => t.stop());
+          release(await navigator.mediaDevices.getUserMedia({ [kind]: true }));
+          list = await navigator.mediaDevices.enumerateDevices();
         } catch {}
       }
+      if (attempt !== request || !picker.open) return;
+      const previous = audio.value,
+        camera = obs.value;
       audio.length = 2;
       obs.length = 0;
-      for (const d of await navigator.mediaDevices.enumerateDevices()) {
+      for (const d of list) {
         if (!d.deviceId || !d.label) continue;
         if (d.kind === "audioinput") audio.add(new Option(d.label, d.deviceId));
         if (d.kind === "videoinput")
           obs.add(new Option(d.label, d.deviceId, false, /OBS/i.test(d.label)));
       }
+      if ([...audio.options].some((option) => option.value === previous))
+        audio.value = previous;
+      if ([...obs.options].some((option) => option.value === camera))
+        obs.value = camera;
       $("obs").hidden = !obs.length;
-      label($("help"), "cast.helpDevices");
+      label(
+        $("help"),
+        obs.length || audio.length > 2 ? "cast.helpDevices" : "cast.helpPerm",
+      );
     } catch {
-      label($("help"), "cast.helpPerm");
+      if (attempt === request) label($("help"), "cast.helpPerm");
+    } finally {
+      if (attempt === request) {
+        attempt = null;
+        busy(false);
+      }
     }
   };
   function captureAudio(deviceId) {
@@ -68,21 +132,35 @@ export function broadcast({ player, toast, link, studio }) {
     input = $("soundInput"),
     error = $("soundError");
   let target;
-  $("linuxAudio").hidden = !/Linux/.test(navigator.userAgent);
+  dialog.addEventListener("close", () => {
+    target = null;
+    $("inputs").disabled = false;
+    input.disabled = false;
+  });
+  $("linuxAudio").hidden =
+    !/Linux/.test(navigator.userAgent) || /Android/.test(navigator.userAgent);
   $("addSound").onclick = () => {
-    target = player.stream;
+    target = { stream: player.stream };
     error.hidden = input.hidden = $("attachSound").hidden = true;
     dialog.showModal();
   };
   $("inputs").onclick = async () => {
-    error.hidden = true;
+    const request = target;
+    const stale = () =>
+      !dialog.open || target !== request || request.stream !== player.stream;
+    $("inputs").disabled = true;
+    error.hidden = input.hidden = $("attachSound").hidden = true;
     try {
       let devices = await navigator.mediaDevices.enumerateDevices();
-      if (!devices.some((d) => d.kind === "audioinput" && d.label)) {
+      if (stale()) return;
+      if (
+        !devices.some((d) => d.kind === "audioinput" && d.label && d.deviceId)
+      ) {
         const temp = await navigator.mediaDevices.getUserMedia({ audio: true });
         temp.getTracks().forEach((t) => t.stop());
         devices = await navigator.mediaDevices.enumerateDevices();
       }
+      if (stale()) return;
       input.replaceChildren(new Option(t("cast.soundNone"), ""));
       for (const d of devices)
         if (d.kind === "audioinput" && d.deviceId && d.label)
@@ -98,18 +176,23 @@ export function broadcast({ player, toast, link, studio }) {
       input.hidden = $("attachSound").hidden = false;
       input.onchange();
     } catch {
+      if (stale()) return;
       label(error, "cast.helpPerm");
       error.hidden = false;
+    } finally {
+      if (target === request) $("inputs").disabled = false;
     }
   };
   input.onchange = () => ($("attachSound").disabled = !input.value);
   $("attachSound").onclick = async () => {
-    const stream = target;
-    $("attachSound").disabled = true;
+    const request = target,
+      stream = request.stream;
+    $("inputs").disabled = input.disabled = $("attachSound").disabled = true;
     try {
       const [track] = (await captureAudio(input.value)).getAudioTracks();
       if (
         !dialog.open ||
+        request !== target ||
         stream !== player.stream ||
         stream.getAudioTracks().some((t) => t.readyState === "live")
       )
@@ -120,13 +203,20 @@ export function broadcast({ player, toast, link, studio }) {
       $("addSound").hidden = true;
       dialog.close();
     } catch {
+      if (target !== request || !dialog.open) return;
       label(error, "cast.helpFail");
       error.hidden = false;
     } finally {
-      input.onchange();
+      if (target === request) {
+        $("inputs").disabled = input.disabled = false;
+        input.onchange();
+      }
     }
   };
   async function start(useOBS) {
+    if (attempt) return;
+    const request = (attempt = {});
+    busy(true);
     const [height, fps] = $("quality").value.split("-").map(Number);
     const width = Math.round((height * 16) / 9);
     const size = {
@@ -136,7 +226,21 @@ export function broadcast({ player, toast, link, studio }) {
     };
     const selected = audio.value;
     const include = selected === "auto";
+    const maxBitrate =
+      height === 360
+        ? 320000
+        : height === 1080
+          ? 16000000
+          : fps === 60
+            ? 5500000
+            : 2900000;
+    const preferred = $("codec").value;
+    let source = useOBS ? "cam" : "display";
     let stream;
+    const active = () =>
+      attempt === request &&
+      picker.open &&
+      stream.getVideoTracks()[0]?.readyState === "live";
     try {
       if (useOBS) {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -157,14 +261,14 @@ export function broadcast({ player, toast, link, studio }) {
           surfaceSwitching: "include",
         });
       }
+      if (!active()) return release(stream);
+      request.stream = stream;
       if (!include && selected !== "none") {
+        source = "mic";
         const sound = await captureAudio(selected);
         stream.addTrack(sound.getAudioTracks()[0]);
       }
-      if (!picker.open || stream.getVideoTracks()[0].readyState === "ended") {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
+      if (!active()) return release(stream);
       const video = stream.getVideoTracks()[0];
       if (useOBS)
         await video
@@ -177,29 +281,27 @@ export function broadcast({ player, toast, link, studio }) {
       if ("contentHint" in video) video.contentHint = "motion";
       const hasSound = () =>
         stream.getAudioTracks().some((t) => t.readyState === "live");
-      if (!hasSound() && selected !== "none") toast(t("cast.noSound"));
-      const codec = $("codec").value || (await hardware(width, height, fps));
+      const fallback = preferred && formats && !formats.has(preferred);
+      const codec =
+        preferred && !fallback
+          ? preferred
+          : await hardware(width, height, fps, maxBitrate, formats);
+      if (!active()) return release(stream);
       player.screen(stream);
+      request.stream = null;
       picker.close();
-      link()?.setLimits({
-        codec,
-        maxFramerate: fps,
-        maxBitrate:
-          height === 360
-            ? 320000
-            : height === 1080
-              ? 16000000
-              : fps === 60
-                ? 5500000
-                : 2900000,
-      });
+      if (player.stream !== stream) return release(stream);
+      link()?.setLimits({ codec, maxFramerate: fps, maxBitrate });
+      if (!hasSound() && selected !== "none") toast(t("cast.noSound"));
+      else if (fallback) toast(t("cast.codecFallback"));
       async function stats() {
         if (player.stream !== stream) return;
-        $("addSound").hidden = hasSound() || selected === "none";
+        $("addSound").hidden = hasSound();
         let report;
         try {
           report = await link()?.metrics();
         } catch {}
+        if (player.stream !== stream) return;
         const quality = report?.frameHeight
           ? report.frameHeight +
             "p · " +
@@ -218,11 +320,22 @@ export function broadcast({ player, toast, link, studio }) {
       }
       stats();
     } catch (err) {
-      stream?.getTracks().forEach((t) => t.stop());
-      if (err.name === "NotAllowedError") {
+      release(stream);
+      if (attempt !== request || !picker.open) return;
+      if (err.name === "AbortError") label($("help"), "cast.cancelled");
+      else if (
+        ["NotAllowedError", "NotFoundError", "NotReadableError"].includes(
+          err.name,
+        )
+      ) {
         $("help").removeAttribute("data-i18n");
-        $("help").textContent = permission("display", err);
+        $("help").textContent = permission(source, err);
       } else label($("help"), "cast.helpFail");
+    } finally {
+      if (attempt === request) {
+        attempt = null;
+        busy(false);
+      }
     }
   }
   $("studioBox").hidden = !studio;
