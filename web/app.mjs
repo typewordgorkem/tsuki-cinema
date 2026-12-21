@@ -1,4 +1,5 @@
 import "./layout.mjs";
+import { voiceControl } from "./mixer.mjs";
 import { guide } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
@@ -13,6 +14,7 @@ import { t, onLang, label, apply } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 import { icon } from "./icons.mjs";
 document.documentElement.dataset.tsuki = "room";
+$("mix").hidden = false;
 const host = !location.hash,
   secret = host ? token() : location.hash.slice(1);
 let said = ["status.connecting"];
@@ -184,6 +186,7 @@ function drop(id) {
   if (!p) return;
   peers.delete(id);
   if (p.profile && !ended) toast(t("peer.left", { name: p.profile.name }));
+  p.voice.close();
   p.rtc.close();
   p.tile.remove();
   player?.left(id);
@@ -200,9 +203,8 @@ function join(id, initiator, iceServers) {
   tile.dataset.peer = id;
   $("people").append(tile);
   const p = { tile, video, share: null };
-  const volume = tile.querySelector(".volume"),
-    kick = tile.querySelector(".kick");
-  volume.oninput = () => (video.volume = volume.value / 100);
+  const kick = tile.querySelector(".kick");
+  p.voice = voiceControl(p);
   kick.hidden = !host;
   kick.onclick = () => {
     const name = p.profile?.name || t("peer.name");
@@ -355,12 +357,7 @@ room = await connect(secret, host, {
       const title = p.tile.querySelector(".name");
       title.removeAttribute("data-i18n");
       title.textContent = p.profile.name;
-      const volume = p.tile.querySelector(".volume");
-      volume.removeAttribute("data-i18n-attr");
-      volume.setAttribute(
-        "aria-label",
-        t("peer.volumeOf", { name: p.profile.name }),
-      );
+      p.voice.update();
       if (first) toast(t("peer.joined", { name: p.profile.name }));
     }
     const name = p.profile?.name || t("peer.name");

@@ -1,3 +1,4 @@
+import { movieSource, toggleMovie, attachAudio } from "./mixer.mjs";
 import { chooser } from "./catalog.mjs";
 import { platform, platformControls } from "./platform.mjs";
 import { source, token, valid, correct, cues } from "./core.mjs";
@@ -42,9 +43,7 @@ export function createPlayer({
     box = $("youtube"),
     unlock = $("unlock"),
     ended = $("ended"),
-    caption = $("caption"),
-    level = $("shareVolume");
-  level.oninput = () => (video.volume = level.value / 100);
+    caption = $("caption");
   let item,
     yt,
     ready = false,
@@ -117,6 +116,7 @@ export function createPlayer({
         await pc.setRemoteDescription({ type: "answer", sdp: await r.text() });
         if (gone || desc !== item) return;
         video.srcObject = stream;
+        attachAudio();
         play();
         report(pc);
       } catch {
@@ -226,6 +226,7 @@ export function createPlayer({
     start(next, true, null, true);
   }
   function reset() {
+    movieSource(null);
     tabs.reset();
     $("soundPicker").close();
     $("addSound").hidden = true;
@@ -276,12 +277,7 @@ export function createPlayer({
     object = null;
     video.muted = false;
     video.controls = true;
-    unlock.hidden =
-      video.hidden =
-      box.hidden =
-      level.hidden =
-      $("streamBar").hidden =
-        true;
+    unlock.hidden = video.hidden = box.hidden = $("streamBar").hidden = true;
     $("fileControls").hidden = true;
     $("stop").hidden = false;
     $("welcome").hidden = false;
@@ -392,6 +388,10 @@ export function createPlayer({
     )
       return;
     if (e.key === "c" && lines.length) return $("captions").click();
+    if (e.key === "m") {
+      e.preventDefault();
+      return toggleMovie();
+    }
     if (e.key === "f") return $("wide").click();
     if (item.kind === "file" && !owns) {
       const action = {
@@ -420,7 +420,7 @@ export function createPlayer({
       const to = Math.max(0, s.time + step);
       if (yt) yt.seekTo(to, true);
       else video.currentTime = to;
-    } else if (e.key === "m" && !yt) video.muted = !video.muted;
+    }
   });
   $("next").onclick = () => $("change").click();
   // Pauses while anyone is still loading and resumes once all are ready.
@@ -551,9 +551,8 @@ export function createPlayer({
     video.hidden = false;
     // A live share has no timeline; a local pause would only freeze this view.
     video.controls = false;
-    level.hidden = false;
-    video.volume = level.value / 100;
     video.srcObject = stream;
+    attachAudio();
     play();
   }
   function start(desc, mine, file, advance = false) {
@@ -577,6 +576,10 @@ export function createPlayer({
     item = desc;
     restoreDelay = previousDelay;
     owns = mine;
+    if (temporary) movieSource(owns ? null : "stream");
+    else if (item.kind === "file" && !owns) movieSource("stream");
+    else
+      movieSource(["file", "video"].includes(item.kind) ? "movie" : "provider");
     if (host) send({ item });
     if (Number.isFinite(item.resume))
       pending = { time: item.resume, playing: false };
@@ -590,8 +593,6 @@ export function createPlayer({
       video.controls = false;
       // The streamer already hears the game; a second copy would echo.
       video.muted = owns;
-      level.hidden = owns;
-      video.volume = level.value / 100;
       $("streamBar").hidden = false;
       $("stop").hidden = !owns;
       $("stats").textContent = t("stream.obsWait");
@@ -656,7 +657,12 @@ export function createPlayer({
             () =>
               new YT.Player(target, {
                 videoId: desc.id,
-                playerVars: { playsinline: 1, rel: 0, origin: location.origin },
+                playerVars: {
+                  fs: 0,
+                  playsinline: 1,
+                  rel: 0,
+                  origin: location.origin,
+                },
                 events,
               }),
           )

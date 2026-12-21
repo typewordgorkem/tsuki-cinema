@@ -1,4 +1,5 @@
 const icons = {
+  speaker: "M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14",
   group:
     "M9 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21v-2a7 5 0 0 1 14 0v2M16 5a4 4 0 0 1 0 7m2 3q4 1 4 6",
   cast: "M2 16V4h20v12h-5M12 21V10m-4 4 4-4 4 4M2 16h5",

@@ -90,10 +90,12 @@ const { chromium } = require("playwright"),
           }),
         ),
     );
+    await h.click("#mix");
     await h.locator("#shareVolume").fill("50");
     assert.equal(await h.locator("#film").evaluate((v) => v.volume), 0.5);
     assert.equal(await caster.locator("#shareVolume").isVisible(), false);
 
+    await h.click("#mix");
     await caster.click("#exit");
     const rest = all.filter((p) => p !== caster);
     await Promise.all(
@@ -109,6 +111,7 @@ const { chromium } = require("playwright"),
     assert.equal(await h.locator("#shareVolume").isVisible(), false);
 
     h.once("dialog", (d) => d.accept());
+    await h.locator(".peer").first().hover();
     await h.locator(".peer .kick").first().click();
     const out = rest.slice(1);
     const gone = await Promise.any(

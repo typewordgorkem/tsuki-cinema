@@ -22,3 +22,16 @@ Two local Chromium pages shared a synthetic high-motion screen. After warmup, an
 | With earlier backoff | 479 ms | 357 ms | 0 / 0 |
 
 The sender reduced picture quality to protect speech. The second run reported 180p at 7 FPS after congestion. This synthetic check does not predict a particular internet route. Run `RATE=650kbit CHECK_UI=1 bash tests/network.sh` to repeat it.
+
+## Theme, sound and sharing follow-up
+
+| Reproduction | Impact | Check |
+|---|---|---|
+| Toggle the theme on a phone or on Pages | The room kept the night scene and the preview lacked the day asset | Load and decode both images in the built demo and verify the selected scene at six phone sizes. |
+| Open the room in full screen and turn on cameras | Small screens could hide cameras or clip the toolbar | Check both cameras, chat and controls in two and five-seat sessions, including 320×568 and 568×320. |
+| Lower a guest’s voice, then turn up the shared file | Audio controls were tied to visible camera tiles. The M shortcut skipped remote files | Check both browsers’ levels and mute state for a shared file and a direct video. |
+| Simulate a browser that ignores volume changes | Sliders could move without changing sound | Verify separate Web Audio gain nodes for received tracks, and device volume guidance for direct videos. |
+| Close a guest tab without pressing Leave | Their tile and audio control could remain visible | Close a guest page and verify the room releases its seat. |
+| Cancel capture while checking hardware support or deny the second audio source | Capture could continue without an active share | Check released tracks, reused device permissions and automatic format selection with synthetic capability reports. |
+
+These are browser sessions with generated media. They do not certify a physical phone, a particular graphics card or an internet path.

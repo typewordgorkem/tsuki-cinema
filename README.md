@@ -33,20 +33,22 @@ For direct links, the host can add SRT or WebVTT captions up to 600 KB. For a lo
 
 Start a movie to expand the stage. Open chat or the participants panel to make room alongside it on desktop. Drag the camera strip to a corner, press its move button to cycle corners, or resize it with the slider. Your layout stays on your device. On a narrow screen, open Participants to scroll through cameras below the movie.
 
+Use the speaker button to adjust each person separately from the movie, even in full screen. The settings affect only what you hear. Embedded players and linked tabs have their own volume controls. Some phones use the device volume buttons for local videos. Use Tsuki’s full-screen button to keep the room controls and cameras available.
+
 | Key | Action |
 | --- | --- |
 | Space or K | Play or pause |
 | Left / Right | Seek 5 seconds |
 | J / L | Seek 10 seconds |
 | C | Toggle shared subtitles |
-| M | Mute or unmute the local video element |
+| M | Mute or unmute the movie or stream on your device |
 | F | Toggle the room's full-screen view |
 
 Click the room first if the embedded player has keyboard focus.
 
 ## Link the tabs
 
-For a service that requires its own player, everyone should open the same episode and pause. Guests can use **Prepare film tab** in advance to receive the host's selection. Without the extension, click **Count down together** and press play at zero.
+For a service that requires its own player, everyone should open the same episode and pause. Guests can use **Set up film tab** in advance to receive the host's selection. Without the extension, click **Start countdown** and press play at zero.
 
 For automatic sync, each viewer should do the following in desktop Chrome.
 
@@ -58,9 +60,9 @@ The extension sends playback commands. Each viewer still needs their own access 
 
 ## Share a screen with sound
 
-Select **Start streaming → Pick a screen or window**. Enable audio in the browser picker if offered. Check the stream bar for the sound status. Your microphone is a separate control. Protected content may appear black in screen capture.
+Select **Start streaming → Choose a screen, window or tab**. Enable audio in the browser picker if offered. Check the stream bar for the sound status. Your microphone is a separate control. Protected content may appear black in screen capture.
 
-If the browser sends a silent screen, click **Add audio → List audio inputs** on the stream bar. Select a loopback input and confirm. This works during a broadcast without restarting video or running OBS. The browser may ask for microphone permission to list and open audio inputs.
+If the browser sends a silent screen, click **Add audio → Show audio sources** on the stream bar. Select a loopback input and confirm. This works during a broadcast without restarting video or running OBS. The browser may ask for microphone permission to list and open audio inputs.
 
 ### Linux with PipeWire-Pulse or PulseAudio
 
@@ -78,10 +80,10 @@ Choose **Tsuki_Game_Audio** in the audio input list. Leave the terminal open and
 
 The default target is 1080p60 with a 16 Mbit/s video budget shared across viewers. Each connection starts at a lower rate and backs off when round-trip times rise. Actual resolution, frame rate and codec appear on the stream bar when available. Automatic codec selection looks for hardware-efficient encoding. With several viewers, each outgoing connection uses upload capacity. Try 720p60 or 720p30 if the stream stutters.
 
-If voices or chat messages lag during a share, restart it with **360p · 15 FPS · Voice first**. This caps shared video at 320 kbit/s. Camera and audio use additional bandwidth. Open **? → Connection details** to compare the media and message round trips with the recent audio buffer time. These numbers are separate measurements. None measures the full delay between speaking and hearing a voice.
+If voices or chat messages lag during a share, restart it with **360p · Voice first**. This caps shared video at 320 kbit/s. Camera and audio use additional bandwidth. Open **? → Connection details** to compare the media and message round trips with the recent audio buffer time. These numbers are separate measurements. None measures the full delay between speaking and hearing a voice.
 
-* **OBS Virtual Camera** works with the regular browser broadcast. Start the virtual camera, list the devices in Tsuki and select the camera. Choose a separate audio input for the scene.
-* **OBS over WHIP** requires a self-hosted MediaMTX relay. Select WHIP in OBS, paste the server address from Tsuki and leave the bearer token empty. Choose a hardware H.264 encoder if available. Start streaming in OBS and select **Show the OBS stream in the room**. The address stays the same for this host browser. MediaMTX distributes the encoded stream to viewers over WHEP.
+* **OBS Virtual Camera** works with the regular browser broadcast. Start the virtual camera, click **Show audio sources and cameras** in Tsuki and select the camera. Choose a separate audio input for the scene.
+* **OBS over WHIP** requires a self-hosted MediaMTX relay. Select WHIP in OBS, paste the server address from Tsuki and leave the bearer token empty. Under Output, select an H.264 encoder available on your AMD, Intel or NVIDIA graphics hardware. If none is available, choose x264 to encode on the CPU. Start streaming in OBS and select **Show stream in room**. The address stays the same for this host browser. MediaMTX distributes the encoded stream to viewers over WHEP.
 
 ## Self-hosting
 
@@ -140,10 +142,12 @@ node tests/ui.cjs
 WEBKIT=1 node tests/ui.cjs
 node tests/guide.cjs
 node tests/group.cjs
+node tests/broadcast.cjs
 node tests/cast.cjs
 node tests/platform.cjs
 node tests/pip.cjs
 node tests/latency.cjs
+MOVIE=/tmp/movie.webm node tests/room-controls.cjs
 MOVIE=/tmp/movie.webm node tests/play.cjs
 MOVIE=/tmp/movie.webm node tests/sync.cjs
 MOVIE=/tmp/movie.webm node tests/extension.cjs

@@ -2307,3 +2307,213 @@ main:fullscreen #stage,
 [data-tsuki="demo"] body.expanded > :is(header, footer) {
   display: none;
 }
+
+/* Audio controls stay inside the fullscreen element, independent of camera visibility. */
+#mix {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+#mix[aria-expanded="true"] {
+  background: var(--peach);
+  color: #23150e;
+}
+#mixer {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / -1;
+  right: 6px;
+  bottom: 0;
+  z-index: 12;
+  width: min(330px, calc(100% - 12px));
+  max-height: min(100%, 72dvh);
+  padding: 14px 18px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: inherit;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: 18px;
+  box-shadow: 0 10px 38px #0005;
+}
+.mixHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#mixClose {
+  padding: 0;
+  width: 36px;
+  height: 36px;
+}
+#mixer label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  font-size: 14px;
+  margin-top: 10px;
+}
+#mixer label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#mixer output {
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+#mixer input[type="range"] {
+  position: static;
+  transform: none;
+  grid-column: 1/-1;
+  height: 32px;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  accent-color: #e37e52;
+  margin: 0;
+}
+#mixMute {
+  font-size: 13px;
+  height: 34px;
+  padding: 0 10px;
+}
+#mixer p {
+  margin: 10px 0 0;
+  line-height: 1.45;
+}
+.peerTools {
+  pointer-events: none;
+}
+.tile:is(:hover, :focus-within) .peerTools {
+  pointer-events: auto;
+}
+body.expanded > header,
+body.expanded > footer {
+  display: none;
+}
+body.expanded main,
+main:fullscreen {
+  padding: 8px;
+  background: var(--well);
+  height: 100dvh;
+  align-content: center;
+}
+@media (max-width: 990px) {
+  html[data-tsuki="room"] nav #cast,
+  html[data-tsuki="room"] nav #change {
+    font-size: 0;
+    gap: 0;
+    width: 40px;
+    padding: 0;
+  }
+  html[data-tsuki="room"] nav :is(#change, #cast) svg {
+    display: block;
+  }
+  html[data-tsuki="room"] nav .right {
+    gap: 4px;
+  }
+  #mix {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  html[data-tsuki="room"] nav #change {
+    font-size: 13px;
+    gap: 5px;
+    width: auto;
+    padding: 0 5px;
+  }
+  #mixer {
+    grid-area: auto;
+    position: fixed;
+    bottom: 10px;
+    max-height: 68dvh;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  html[data-tsuki="room"] nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  html[data-tsuki="room"] nav .tools {
+    gap: 4px;
+  }
+  html[data-tsuki="room"]
+    nav
+    :is(#mix, #participants, #wide, #change, #cast, .tools button) {
+    width: clamp(30px, 6.4vw, 42px);
+    height: 36px;
+  }
+  html[data-tsuki="room"]
+    main:has(#welcome[hidden]):not(.noTiles):has(.tile video.show):has(
+      #chat[hidden]
+    ) {
+    grid-template-columns: minmax(0, 1fr) minmax(148px, 24%);
+  }
+  html[data-tsuki="room"]
+    main:has(#welcome[hidden]):not(.noTiles):has(.tile video.show):has(
+      #chat[hidden]
+    )
+    #dock {
+    display: flex;
+    position: static;
+    grid-column: 2;
+    width: auto;
+    min-height: 100%;
+    max-height: none;
+    height: 0;
+  }
+  html[data-tsuki="room"] main:has(.tile video.show) #dock #people {
+    grid-auto-rows: minmax(86px, calc(50% - 4px));
+  }
+  html[data-tsuki="room"] main:fullscreen #stage,
+  html[data-tsuki="room"] body.expanded main #stage {
+    height: calc(100dvh - 70px);
+  }
+}
+#broadcast details {
+  border-top: var(--border);
+  margin-top: 12px;
+}
+#broadcast summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 14px 0;
+}
+#broadcast summary:focus-visible {
+  outline: 2px solid var(--peach);
+}
+#broadcast #display {
+  width: 100%;
+  padding: 6px 10px;
+  min-height: 46px;
+  height: auto;
+}
+#broadcast p {
+  line-height: 1.5;
+}
+.light .peerTools .kick {
+  background: #742639;
+  color: white;
+}
+@media (orientation: portrait) and (max-width: 840px) {
+  :is(main:fullscreen, body.expanded main):not(.noTiles):has(
+      #welcome[hidden]
+    ):has(.tile video.show):has(#chat[hidden])
+    #dock {
+    display: flex;
+  }
+  :is(main:fullscreen, body.expanded main):not(.noTiles):has(
+      #welcome[hidden]
+    ):has(.tile video.show)
+    #stage {
+    height: auto;
+    aspect-ratio: 16/9;
+  }
+  :is(main:fullscreen, body.expanded main) #dock #people {
+    height: clamp(98px, 22dvh, 150px);
+  }
+}

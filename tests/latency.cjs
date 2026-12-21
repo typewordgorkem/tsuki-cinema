@@ -56,7 +56,10 @@ const height = Number(process.env.HEIGHT || 1080);
     await g.waitForSelector("body.online");
     await h.click("#cast");
     await h.selectOption("#quality", height + "-60");
-    if (process.env.CODEC) await h.selectOption("#codec", process.env.CODEC);
+    if (process.env.CODEC) {
+      await h.click("#advancedVideo summary");
+      await h.selectOption("#codec", process.env.CODEC);
+    }
     await h.click("#display");
     await g.waitForFunction(
       () => document.querySelector("#film").videoWidth > 0,

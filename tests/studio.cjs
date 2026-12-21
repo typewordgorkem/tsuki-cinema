@@ -42,6 +42,7 @@ const { chromium } = require("playwright"),
     await h.click("#share .close");
     await g.waitForSelector("body.online");
     await h.click("#cast");
+    await h.click("#studioBox summary");
     const whip = await h.inputValue("#whip");
     assert.match(whip, /\/media\/live\/[0-9a-f]{32}\/whip$/);
     // The path is kept per browser, so OBS keeps working in the next room.

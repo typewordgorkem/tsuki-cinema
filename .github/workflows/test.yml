@@ -43,6 +43,7 @@ jobs:
           node tests/mobile.cjs
           WEBKIT=1 node tests/mobile.cjs
           npm run test:rtc
+          node tests/broadcast.cjs
           node tests/cast.cjs
           node tests/group.cjs
           node tests/ui.cjs
@@ -53,6 +54,7 @@ jobs:
           WEBKIT=1 node tests/ui.cjs
           if [ "$RUNNER_OS" = "Linux" ]; then
             ffmpeg -loglevel error -f lavfi -i testsrc2=size=240x144:rate=12 -f lavfi -i sine=frequency=300 -t 20 -c:v libvpx -c:a libopus /tmp/movie.webm
+            MOVIE=/tmp/movie.webm node tests/room-controls.cjs
             MOVIE=/tmp/movie.webm node tests/play.cjs
             MOVIE=/tmp/movie.webm node tests/sync.cjs
             MOVIE=/tmp/movie.webm node tests/extension.cjs
