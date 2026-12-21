@@ -61,6 +61,17 @@ const { chromium } = require("playwright"),
       pip.toString(),
       { polling: 250 },
     );
+    // Volume in the small window moves the room's own slider.
+    await h.evaluate((f) => {
+      const range = eval(f)().querySelector(".peer .volume");
+      range.value = 35;
+      range.dispatchEvent(new Event("input"));
+    }, pip.toString());
+    assert.equal(await h.inputValue("#people .peer .volume"), "35");
+    assert.equal(
+      await h.evaluate(() => document.querySelector(".peer video").volume),
+      0.35,
+    );
     await h.click("#float");
     await h.waitForFunction(() => !documentPictureInPicture.window, null, {
       polling: 250,

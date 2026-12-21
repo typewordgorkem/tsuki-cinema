@@ -224,6 +224,7 @@ function join(id, initiator, iceServers) {
         return;
       }
       video.srcObject = stream;
+      p.voice.attach();
       video.play().catch(() => {});
     },
     () => toast(t("toast.media")),
@@ -367,7 +368,11 @@ room = await connect(secret, host, {
       const title = p.tile.querySelector(".name");
       title.removeAttribute("data-i18n");
       title.textContent = p.profile.name;
-      p.voice.update();
+      p.voice.named(
+        [...peers.values()].every(
+          (o) => o === p || o.profile?.name !== p.profile.name,
+        ),
+      );
       if (first) toast(t("peer.joined", { name: p.profile.name }));
     }
     const name = p.profile?.name || t("peer.name");

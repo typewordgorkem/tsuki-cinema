@@ -33,13 +33,22 @@ export function floating(toast) {
       let c = clones.get(tile);
       if (c?.html !== tile.innerHTML) {
         const el = d.importNode(tile, true);
-        el.querySelectorAll(".peerTools, #ownEdit").forEach((e) => e.remove());
+        el.querySelectorAll(".kick, #ownEdit").forEach((e) => e.remove());
+        const level = el.querySelector(".volume");
+        if (level)
+          level.oninput = () => {
+            const range = tile.querySelector(".volume");
+            range.value = level.value;
+            range.dispatchEvent(new Event("input"));
+          };
         el.removeAttribute("tabindex");
         if (c) c.el.replaceWith(el);
         else d.getElementById("tiles").append(el);
         c = { el, html: tile.innerHTML };
         clones.set(tile, c);
       }
+      const level = c.el.querySelector(".volume");
+      if (level) level.value = tile.querySelector(".volume").value;
       c.el.className = tile.className;
       c.el.hidden = tile.hidden;
       const from = tile.querySelector("video"),

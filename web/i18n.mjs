@@ -2,14 +2,14 @@
 // Static HTML uses data-i18n / data-i18n-attr; script code calls t().
 const D = {
   "mix.title": ["Ses ayarları", "Audio controls"],
-  "mix.movie": ["Film ve yayın", "Movie and stream"],
+  "mix.movie": ["Video sesi", "Video sound"],
   "mix.local": [
     "Bu ayarlar yalnızca senin duyduğun sesi değiştirir.",
     "Only you hear these changes.",
   ],
   "mix.provider": [
-    "Sesi oynatıcının kendi ayarlarından değiştir.",
-    "Use the player’s own volume control.",
+    "Filmin sesini açık olduğu sekmeden ayarla.",
+    "Adjust the film’s sound in the tab where it plays.",
   ],
   "mix.empty": [
     "Video başlayınca veya biri odaya katılınca sesi buradan ayarlayabilirsin.",
@@ -19,8 +19,8 @@ const D = {
     "Cihazının ses düğmelerini kullan.",
     "Use your device’s volume buttons.",
   ],
-  "mix.mute": ["Film sesini kapat", "Mute movie"],
-  "mix.unmute": ["Film sesini aç", "Unmute movie"],
+  "mix.mute": ["Videonun sesini kapat", "Mute video"],
+  "mix.unmute": ["Videonun sesini aç", "Unmute video"],
   "file.toggle": ["Oynat / Duraklat", "Play / Pause"],
   "file.left": [
     "Dosyayı paylaşan kişi ayrıldı. Devam etmek için dosyayı tekrar aç.",
@@ -272,8 +272,8 @@ const D = {
     "Use the buttons below to control your mic and camera. If you hear an echo, try headphones.",
   ],
   "help.mix": [
-    "Hoparlör simgesinden filmi ve her kişiyi ayrı ayrı ayarla. Bu ayarlar sadece sende geçerli. YouTube gibi oynatıcılarda videonun kendi ses düğmesini kullan.",
-    "Open Audio controls to adjust the movie and each person separately. Only you hear these changes. For players like YouTube, use the video’s own volume control.",
+    "Hoparlör simgesinden videoyu ve her kişiyi ayrı ayrı ayarla. Biri dosya veya ekran paylaşıyorsa sesi iki katına kadar açabilirsin. Bu ayarlar yalnızca sende geçerli.",
+    "Open Audio controls to adjust the video and each person separately. When someone shares a file or screen, you can turn it up to twice as loud. Only you hear these changes.",
   ],
   "help.view": [
     "Kameraları da görmek için Tsuki’nin tam ekran düğmesine bas. Katılımcılar düğmesiyle kamera panelini açabilirsin.",
@@ -294,8 +294,8 @@ const D = {
   ],
   "help.keysTitle": ["Klavye kısayolları", "Keyboard shortcuts"],
   "help.keys": [
-    "Boşluk veya K oynatır ya da duraklatır. ←/→ ile 5, J/L ile 10 saniye sar. M film sesini, C altyazıyı, F tam ekranı açıp kapatır.",
-    "Space or K to play or pause. Skip 5 seconds with ←/→ or 10 seconds with J/L. M toggles movie audio, C subtitles and F full screen.",
+    "Boşluk veya K oynatır ya da duraklatır. ←/→ ile 5, J/L ile 10 saniye sar. M video sesini, C altyazıyı, F tam ekranı açıp kapatır.",
+    "Space or K to play or pause. Skip 5 seconds with ←/→ or 10 seconds with J/L. M toggles video sound, C subtitles and F full screen.",
   ],
   "help.restart": ["Rehberi yeniden göster", "Show the guide again"],
   "guide.tab": ["Film sekmesini hazırla", "Prepare the film tab"],

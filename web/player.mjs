@@ -548,7 +548,8 @@ export function createPlayer({
   }
   function view() {
     const stream = item && streamOf(item.from);
-    if (!stream || !shared() || owns || video.srcObject === stream) return;
+    if (!stream || !shared() || owns) return;
+    if (video.srcObject === stream) return attachAudio();
     video.hidden = false;
     // A live share has no timeline; a local pause would only freeze this view.
     video.controls = false;
@@ -580,7 +581,10 @@ export function createPlayer({
     if (temporary) movieSource(owns ? null : "stream");
     else if (item.kind === "file" && !owns) movieSource("stream");
     else
-      movieSource(["file", "video"].includes(item.kind) ? "movie" : "provider");
+      movieSource(
+        { file: "movie", video: "movie", platform: "provider" }[item.kind] ||
+          "embed",
+      );
     if (host) send({ item });
     if (Number.isFinite(item.resume))
       pending = { time: item.resume, playing: false };
@@ -624,6 +628,7 @@ export function createPlayer({
       const events = {
         onReady: () => {
           if (item !== desc) return;
+          movieSource("embed", yt);
           loaded();
           if (advance) play();
           ask();

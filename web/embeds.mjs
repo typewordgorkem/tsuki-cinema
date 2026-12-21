@@ -1,6 +1,6 @@
 // Vimeo and Twitch players behind the same calls the room uses for YouTube's
 // player: getCurrentTime, getPlayerState (1 playing, 2 paused, 3 loading,
-// 0 ended), playVideo, pauseVideo, seekTo and destroy.
+// 0 ended), playVideo, pauseVideo, seekTo, destroy and the volume calls.
 const scripts = {};
 function script(src) {
   scripts[src] ||= new Promise((resolve, reject) => {
@@ -23,7 +23,9 @@ export async function embed(kind, target, id, on) {
 function vimeo(target, id, on) {
   let state = -1,
     time = 0,
-    at = 0;
+    at = 0,
+    volume = 100,
+    muted = false;
   const p = new Vimeo.Player(target, {
     url: "https://vimeo.com/" + id,
     dnt: true,
@@ -45,6 +47,10 @@ function vimeo(target, id, on) {
   p.on("bufferstart", () => set(3));
   p.on("bufferend", () => state === 3 && set(1));
   p.on("ended", () => set(0));
+  p.on("volumechange", (d) => {
+    volume = d.volume * 100;
+    muted = d.muted ?? muted;
+  });
   p.on("error", () => on.onError({ data: 5 }));
   p.ready().then(on.onReady, () => on.onError({ data: 100 }));
   return {
@@ -56,6 +62,20 @@ function vimeo(target, id, on) {
     seekTo(t) {
       seen({ seconds: t });
       p.setCurrentTime(t).catch(() => {});
+    },
+    getVolume: () => volume,
+    isMuted: () => muted,
+    setVolume(v) {
+      volume = v;
+      p.setVolume(v / 100).catch(() => {});
+    },
+    mute() {
+      muted = true;
+      p.setMuted(true).catch(() => {});
+    },
+    unMute() {
+      muted = false;
+      p.setMuted(false).catch(() => {});
     },
     destroy: () => p.destroy().catch(() => {}),
   };
@@ -87,6 +107,11 @@ function twitch(target, id, on) {
     playVideo: () => p.play(),
     pauseVideo: () => p.pause(),
     seekTo: (t) => vod && p.seek(t),
+    getVolume: () => p.getVolume() * 100,
+    isMuted: () => p.getMuted(),
+    setVolume: (v) => p.setVolume(v / 100),
+    mute: () => p.setMuted(true),
+    unMute: () => p.setMuted(false),
     destroy: () => target.remove(),
   };
 }

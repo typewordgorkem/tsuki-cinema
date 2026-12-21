@@ -103,6 +103,32 @@ async function mix(page, voice, film) {
           contentType: "video/webm",
         }),
       );
+      // A stand-in for YouTube's player that keeps its own volume.
+      await p.route("https://www.youtube.com/iframe_api", (route) =>
+        route.fulfill({
+          contentType: "text/javascript",
+          body: `window.YT = { Player: class {
+            constructor(el, { events }) {
+              window.tube = this;
+              Object.assign(this, { volume: 65, muted: false });
+              setTimeout(() => events.onReady());
+            }
+            getCurrentTime() { return 0; } getPlayerState() { return 2; }
+            getVolume() { return this.volume; } isMuted() { return this.muted; }
+            setVolume(v) { this.volume = v; }
+            mute() { this.muted = true; } unMute() { this.muted = false; }
+            playVideo() {} pauseVideo() {} seekTo() {} destroy() {}
+          } }; onYouTubeIframeAPIReady();`,
+        }),
+      );
+      await p.addInitScript(() => {
+        const connect = AudioNode.prototype.connect;
+        window.gains = [];
+        AudioNode.prototype.connect = function (to, ...args) {
+          if (to instanceof GainNode) gains.push(to);
+          return connect.call(this, to, ...args);
+        };
+      });
       if (fixedVolume) {
         await p.addInitScript(() => {
           // Simulate devices where assigning HTMLMediaElement.volume does nothing.
@@ -170,6 +196,32 @@ async function mix(page, voice, film) {
     console.log(
       "Independent file and voice levels passed in fullscreen in both profiles",
     );
+
+    // A quiet file can go past 100% while a loud friend stays low.
+    if (process.env.MOVIE) {
+      await guest.click("#mix");
+      assert.equal(await guest.getAttribute("#shareVolume", "max"), "200");
+      await guest.fill("#shareVolume", "150");
+      await guest.fill("#mixer .voice", "20");
+      const boosted = () =>
+        guest.waitForFunction(
+          () =>
+            gains.at(-1)?.gain.value === 1.5 &&
+            document.querySelector("#film").muted &&
+            Math.abs(document.querySelector(".peer video").volume - 0.2) < 0.01,
+        );
+      await boosted();
+      await guest.reload();
+      await guest.waitForSelector("body.online");
+      await guest.click("#own");
+      await boosted();
+      await guest.click("#cam");
+      await guest.click("#mic");
+      await host.waitForFunction(
+        () => document.querySelector(".peer .volume").value === "10",
+      );
+      console.log("Boosted film and quiet voice survived a reload");
+    }
 
     const phone = await join("Phone", invite, true);
     await phone.waitForSelector("body.online");
@@ -242,6 +294,27 @@ async function mix(page, voice, film) {
     assert.deepEqual(await levels(host), [0.17, 0.84]);
     assert.deepEqual(await levels(guest), [0, 1]);
     console.log("Direct movie, mute and keyboard controls passed");
+
+    // The same controls drive an embedded player.
+    await host.click("#change");
+    await host.fill("#url", "https://youtu.be/dQw4w9WgXcQ");
+    await host.click("#urlForm button");
+    await guest.waitForFunction(() => window.tube?.volume === 100);
+    await guest.click("#mix");
+    await guest.fill("#shareVolume", "40");
+    assert.equal(await guest.evaluate(() => tube.volume), 40);
+    await guest.click("#mixClose");
+    await guest.keyboard.press("m");
+    assert.equal(await guest.evaluate(() => tube.muted), true);
+    await guest.keyboard.press("m");
+    assert.equal(await guest.evaluate(() => tube.muted), false);
+    // A change made inside the player shows here too.
+    await guest.evaluate(() => (tube.volume = 25));
+    await guest.waitForTimeout(900);
+    await guest.click("#mix");
+    assert.equal(await guest.inputValue("#shareVolume"), "25");
+    await guest.click("#mixClose");
+    console.log("Embedded player volume passed");
 
     const visitors = [];
     for (let n = 0; n < 3; n++) {
