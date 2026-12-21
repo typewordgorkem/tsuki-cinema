@@ -102,6 +102,7 @@
         <video id="film" controls controlslist="nofullscreen" playsinline hidden></video>
         <div id="streamBar" hidden>
           <span id="stats"></span
+          ><button id="addSound" hidden data-i18n="cast.add">Ses ekle</button
           ><button id="stop" data-i18n="stream.stop">Yayını durdur</button>
         </div>
         <input
@@ -347,6 +348,19 @@
           OBS yayınını odada aç
         </button>
       </div>
+    </dialog>
+    <dialog id="soundPicker">
+      <button class="close" data-icon="x" data-i18n-attr="aria-label:close"></button>
+      <h2 data-i18n="cast.add">Ses ekle</h2>
+      <p data-i18n="cast.monitor"></p>
+      <p id="linuxAudio" hidden>
+        <a href="https://github.com/typewordgorkem/tsuki-cinema/blob/main/scripts/game-audio.sh" target="_blank" rel="noopener">game-audio.sh ↗</a>
+        <span data-i18n="cast.script"></span>
+      </p>
+      <button id="inputs" data-i18n="cast.inputs"></button>
+      <select id="soundInput" hidden data-i18n-attr="aria-label:cast.sound"></select>
+      <p id="soundError" role="alert" hidden></p>
+      <button id="attachSound" class="accent" hidden data-i18n="cast.add"></button>
     </dialog>
     <dialog id="setup">
       <button

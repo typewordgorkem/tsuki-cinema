@@ -255,8 +255,18 @@ const D = {
     "AV1 · sharpest picture, heaviest on the CPU",
   ],
   "cast.codecH264": ["H.264 · en hafif", "H.264 · lightest"],
+  "cast.add": ["Ses ekle", "Add audio"],
+  "cast.inputs": ["Ses girişlerini listele", "List audio inputs"],
+  "cast.monitor": [
+    "Ekran sesi için bir sanal ses girişi seç. Bu çıkıştaki her ses yayına gider. Yankıyı önlemek için görüşmeyi başka bir çıkışa yönlendir.",
+    "Choose a loopback input for screen audio. Everything on that output will be shared. Route the call to another output to prevent echo."
+  ],
+  "cast.script": [
+    "dosyasını indirip terminalde bash game-audio.sh komutuyla çalıştır. Girişleri listele ve Tsuki_Game_Audio seç. Yayın boyunca terminali açık tut.",
+    "works with PipeWire-Pulse or PulseAudio. Download it, run bash game-audio.sh, list inputs and choose Tsuki_Game_Audio. Keep the terminal open while sharing."
+  ],
   "cast.sound": ["Oyun sesi", "Game sound"],
-  "cast.soundAuto": ["Paylaşılan pencereden", "From the shared window"],
+  "cast.soundAuto": ["Ekran veya sekme sesi", "Screen or tab audio"],
   "cast.soundNone": ["Kapalı", "Off"],
   "cast.devices": [
     "Ses ve OBS kaynaklarını listele",
@@ -279,12 +289,8 @@ const D = {
     "Couldn't open the source. Check your choice or browser permissions.",
   ],
   "cast.noSound": [
-    "Oyun sesi alınamadı. Listeden bir ses girişi seçebilirsin.",
-    "Couldn't get the game sound. You can pick an audio input from the list.",
-  ],
-  "cast.linuxSound": [
-    "Linux'ta tüm ekranın sesi için Chrome'u --enable-features=PulseaudioLoopbackForScreenShare ile başlat ve paylaşırken “Sistem sesini paylaş”ı aç. Tek sekme paylaşımında ses zaten gelir.",
-    "On Linux, start Chrome with --enable-features=PulseaudioLoopbackForScreenShare and turn on “Share system audio” to send a whole screen's sound. Sharing a single tab already includes its sound.",
+    "Tarayıcı ses göndermedi. Yayın çubuğundan Ses ekle’yi seçebilirsin.",
+    "The browser supplied no audio. Choose Add audio on the stream bar."
   ],
   "cast.drm": [
     "Netflix gibi korumalı videolar ekran paylaşımında siyah görünebilir. Onlar için Film seç → sekme eşitlemeyi kullan.",

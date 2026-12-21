@@ -1325,3 +1325,12 @@ dialog h3 {
   margin: 0 0 6px;
   font-size: 16px;
 }
+#streamBar {
+  max-width: calc(100% - 24px);
+  color: #fff;
+}
+#addSound, #streamBar #stop {
+  padding: 0 10px;
+  height: 38px;
+  flex-shrink: 0;
+}

@@ -73,6 +73,27 @@ const { chromium } = require("playwright"),
       ),
     );
     await h.click("#cast");
+    await h.evaluate(() => {
+      navigator.mediaDevices.getDisplayMedia = () =>
+        navigator.mediaDevices.getUserMedia({ video: true });
+    });
+    await h.click("#display");
+    await h.click("#addSound");
+    await h.click("#inputs");
+    await h.selectOption("#soundInput", { index: 1 });
+    await h.click("#attachSound");
+    await g.waitForFunction(() =>
+      document
+        .querySelector("#film")
+        .srcObject?.getAudioTracks()
+        .some((t) => !t.muted),
+    );
+    await h.waitForFunction(() =>
+      document.querySelector("#stats").innerText.includes("Ses açık"),
+    );
+    await h.click("#stop");
+    await g.waitForSelector("#welcome");
+    await h.click("#cast");
     await h.click("#devices");
     await h.waitForSelector("#obsStart");
     await h.selectOption("#sound", { index: 2 });

@@ -177,6 +177,8 @@ export function createPlayer({
   }
   function reset() {
     tabs.reset();
+    $("soundPicker").close();
+    $("addSound").hidden = true;
     clearInterval(timer);
     clearInterval(watch);
     clearTimeout(blocked);

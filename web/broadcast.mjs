@@ -52,6 +52,79 @@ export function broadcast({ player, toast, link, studio }) {
       label($("help"), "cast.helpPerm");
     }
   };
+  function captureAudio(deviceId) {
+    return navigator.mediaDevices.getUserMedia({
+      audio: {
+        deviceId: { exact: deviceId },
+        noiseSuppression: false,
+        echoCancellation: false,
+        autoGainControl: false,
+        channelCount: { ideal: 2 },
+      },
+    });
+  }
+  const dialog = $("soundPicker"),
+    input = $("soundInput"),
+    error = $("soundError");
+  let target;
+  $("linuxAudio").hidden = !/Linux/.test(navigator.userAgent);
+  $("addSound").onclick = () => {
+    target = player.stream;
+    error.hidden = input.hidden = $("attachSound").hidden = true;
+    dialog.showModal();
+  };
+  $("inputs").onclick = async () => {
+    error.hidden = true;
+    try {
+      let devices = await navigator.mediaDevices.enumerateDevices();
+      if (!devices.some((d) => d.kind === "audioinput" && d.label)) {
+        const temp = await navigator.mediaDevices.getUserMedia({ audio: true });
+        temp.getTracks().forEach((t) => t.stop());
+        devices = await navigator.mediaDevices.enumerateDevices();
+      }
+      input.replaceChildren(new Option(t("cast.soundNone"), ""));
+      for (const d of devices)
+        if (d.kind === "audioinput" && d.deviceId && d.label)
+          input.add(
+            new Option(
+              d.label,
+              d.deviceId,
+              false,
+              /Tsuki_Game_Audio/.test(d.label),
+            ),
+          );
+      if (input.length === 1) throw Error();
+      input.hidden = $("attachSound").hidden = false;
+      input.onchange();
+    } catch {
+      label(error, "cast.helpPerm");
+      error.hidden = false;
+    }
+  };
+  input.onchange = () => ($("attachSound").disabled = !input.value);
+  $("attachSound").onclick = async () => {
+    const stream = target;
+    $("attachSound").disabled = true;
+    try {
+      const [track] = (await captureAudio(input.value)).getAudioTracks();
+      if (
+        !dialog.open ||
+        stream !== player.stream ||
+        stream.getAudioTracks().some((t) => t.readyState === "live")
+      )
+        return track.stop();
+      for (const old of stream.getAudioTracks()) stream.removeTrack(old);
+      stream.addTrack(track);
+      link()?.update(3, track);
+      $("addSound").hidden = true;
+      dialog.close();
+    } catch {
+      label(error, "cast.helpFail");
+      error.hidden = false;
+    } finally {
+      input.onchange();
+    }
+  };
   async function start(useOBS) {
     const [height, fps] = $("quality").value.split("-").map(Number);
     const width = height === 1080 ? 1920 : 1280;
@@ -78,20 +151,13 @@ export function broadcast({ player, toast, link, studio }) {
           video: size,
           audio: include,
           systemAudio: include ? "include" : "exclude",
+          windowAudio: include ? "window" : "exclude",
           selfBrowserSurface: "exclude",
           surfaceSwitching: "include",
         });
       }
       if (!include && selected !== "none") {
-        const sound = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            deviceId: { exact: selected },
-            noiseSuppression: false,
-            echoCancellation: false,
-            autoGainControl: false,
-            channelCount: { ideal: 2 },
-          },
-        });
+        const sound = await captureAudio(selected);
         stream.addTrack(sound.getAudioTracks()[0]);
       }
       if (!picker.open || stream.getVideoTracks()[0].readyState === "ended") {
@@ -108,18 +174,9 @@ export function broadcast({ player, toast, link, studio }) {
           })
           .catch(() => {});
       if ("contentHint" in video) video.contentHint = "motion";
-      const hasSound = stream.getAudioTracks().length > 0;
-      // Chrome on Linux offers system sound for a whole screen only when
-      // started with the PulseaudioLoopbackForScreenShare feature.
-      if (!hasSound && selected !== "none")
-        toast(
-          t(
-            /Linux/.test(navigator.userAgent) &&
-              video.getSettings().displaySurface === "monitor"
-              ? "cast.linuxSound"
-              : "cast.noSound",
-          ),
-        );
+      const hasSound = () =>
+        stream.getAudioTracks().some((t) => t.readyState === "live");
+      if (!hasSound() && selected !== "none") toast(t("cast.noSound"));
       const codec = $("codec").value || (await hardware(width, height, fps));
       link()?.setLimits({
         codec,
@@ -130,6 +187,7 @@ export function broadcast({ player, toast, link, studio }) {
       player.screen(stream);
       async function stats() {
         if (player.stream !== stream) return;
+        $("addSound").hidden = hasSound() || selected === "none";
         let report;
         try {
           report = await link()?.metrics();
@@ -147,7 +205,7 @@ export function broadcast({ player, toast, link, studio }) {
             ? " · " + t("stream.target") + " " + height + "p"
             : "") +
           " · " +
-          t(hasSound ? "stream.sound" : "stream.mute");
+          t(hasSound() ? "stream.sound" : "stream.mute");
         if (player.stream === stream) setTimeout(stats, 2500);
       }
       stats();
