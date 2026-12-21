@@ -10,12 +10,9 @@ async function bind(tab) {
   const found = await chrome.scripting.executeScript({
     target: { tabId: id, allFrames: true },
     func: () => {
-      if (
-        document.querySelector("#platformPanel") &&
-        document.querySelector("#guide") &&
-        document.title === "Tsuki"
-      )
-        return "room";
+      const mode = document.documentElement.dataset.tsuki;
+      if (mode === "demo") return -1;
+      if (mode === "room") return "room";
       let area = -1;
       function scan(root) {
         for (const el of root.querySelectorAll("*")) {

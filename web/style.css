@@ -140,7 +140,7 @@ dialog {
   padding: 7%;
   background:
     linear-gradient(90deg, #10101fee, transparent 74%),
-    url(dusk.svg) center/cover;
+    url(harbor.svg) center/cover;
 }
 small {
   letter-spacing: 0.19em;
@@ -624,7 +624,7 @@ dialog {
   padding: 5%;
   background:
     linear-gradient(90deg, #13101ff5, #171322ce),
-    url(dusk.svg) center/cover;
+    url(harbor.svg) center/cover;
 }
 #platformPanel h2 {
   font-size: clamp(21px, 3vw, 40px);
@@ -1223,7 +1223,7 @@ footer > span:nth-child(2) {
 .light #welcome {
   background:
     linear-gradient(90deg, #fff8f2e6, transparent 74%),
-    url(day.svg) center/cover;
+    url(harbor.svg) center/cover;
 }
 .light small {
   color: #c2574b;
@@ -1278,7 +1278,7 @@ footer > span:nth-child(2) {
 .light #platformPanel {
   background:
     linear-gradient(90deg, #fff9f4f5, #fff6efd6),
-    url(day.svg) center/cover;
+    url(harbor.svg) center/cover;
 }
 .light #platformPanel p {
   color: #4f4858;
@@ -1502,3 +1502,4 @@ dialog h3 {
   }
 }
 #approval { position:fixed; z-index:100; top:15%; left:50%; transform:translateX(-50%); width:min(90vw,380px); background:#231e25;color:white;padding:18px;border:1px solid #fc9;border-radius:20px;overflow-wrap:anywhere } #approval p {max-height:25vh;overflow:auto} #approval button{padding:10px;color:#fc9}
+.demoRow {display:flex;gap:8px;margin-block:10px}.demoRow button {flex:1;padding:4px;font-size:13px}

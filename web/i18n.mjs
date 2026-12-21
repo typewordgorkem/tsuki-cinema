@@ -1,6 +1,9 @@
 // Every user-facing string lives here as [Turkish, English].
 // Static HTML uses data-i18n / data-i18n-attr; script code calls t().
 const D = {
+ "demo.note":["Örnek oda · Mesajlar yalnızca burada görünür","Preview room · Messages stay on this device"],
+ "demo.queue":["Sıradakiler","Up next"],
+ "demo.empty":["Sıra boş","Queue is empty"],
   "request.allow": ["İzin ver", "Allow"],
   "request.reject": ["Reddet", "Decline"],
   "request.wait": [

@@ -1,20 +1,14 @@
 #!/bin/sh
-# Builds the GitHub Pages site. Pages lets browsers cache files for ten
-# minutes, so every recent commit keeps its own folder and the page points
-# at the folder it was built with. A cached page never mixes two versions.
 set -eu
 out=${1:-_site}
-keep=${KEEP:-8}
-rm -rf "$out"
-mkdir -p "$out/v"
 head=$(git rev-parse --short=12 HEAD)
-for sha in $(git rev-list -n "$keep" --abbrev-commit --abbrev=12 HEAD); do
-  mkdir -p "$out/v/$sha"
-  git archive "$sha" web vendor | tar -x -C "$out/v/$sha"
+rm -rf "$out"
+mkdir -p "$out/v/$head/web"
+# Only preview dependencies belong on Pages.
+for file in demo.mjs icons.mjs theme.js style.css i18n.mjs core.mjs chat.mjs emote.mjs moon.svg harbor.svg harbor.webm tsuki-sync.zip; do
+  cp "web/$file" "$out/v/$head/web/"
 done
-# Unversioned copies keep older cached pages and shared download links working.
-git archive HEAD web vendor | tar -x -C "$out"
-sed "s|<head>|<head>\n    <base href=\"v/$head/\" />|" index.html >"$out/index.html"
-grep -q "<base href=\"v/$head/\"" "$out/index.html"
+cp -R "$out/v/$head/web" "$out/"
+sed -e "s|<head>|<head><base href=\"v/$head/\" /><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; frame-src 'none'\" />|" \
+ -e 's/<html /<html data-tsuki="demo" /' -e '/peerjs.min.js/d' -e 's|web/app.mjs|web/demo.mjs|' index.html >"$out/index.html"
 touch "$out/.nojekyll"
-echo "Built $head with $(ls "$out/v" | wc -l) versions"
