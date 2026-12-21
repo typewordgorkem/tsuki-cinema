@@ -87,13 +87,18 @@ export async function connect(secret, host, events, options = {}) {
     if (host && guests.size + pending.size >= seats)
       return refuse(c, { busy: true });
     pending.add(c);
-    let verified = false;
+    let verified = false,
+      disconnected,
+      finished = false;
     const nonce = token();
     const limit = setTimeout(() => {
       c.close();
       lost();
     }, 18000);
     function lost() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(disconnected);
       clearTimeout(limit);
       pending.delete(c);
       if (host) {
@@ -111,12 +116,26 @@ export async function connect(secret, host, events, options = {}) {
     }
     c.on("close", lost);
     c.on("error", lost);
+    function retire() {
+      lost();
+      c.close();
+    }
     c.on("open", () => {
+      // Closing a browser can leave the data channel open until ICE times out.
+      const pc = c.peerConnection;
+      pc.addEventListener("connectionstatechange", () => {
+        clearTimeout(disconnected);
+        if (finished) return;
+        if (pc.connectionState === "disconnected")
+          disconnected = setTimeout(retire, 6500);
+        else if (pc.connectionState === "failed") retire();
+      });
       if (host) c.send({ challenge: nonce });
     });
     c.on("data", async (m) => {
-      if (!m || typeof m !== "object") return;
+      if (finished || !m || typeof m !== "object") return;
       if (verified) {
+        if (host && m.goodbye === true) return retire();
         if (host) relayed(c, m);
         else hostMessage(m);
         return;
@@ -206,6 +225,7 @@ export async function connect(secret, host, events, options = {}) {
     close() {
       closed = true;
       clearTimeout(timer);
+      if (!host && link?.open) link.send({ to: "host", goodbye: true });
       peer.destroy();
     },
   };
