@@ -278,7 +278,8 @@ nav {
 #wide:hover {
   background: #ffffff10;
 }
-[aria-pressed="true"] {
+/* Outranks the hover and light theme colors so an active device stays obvious. */
+html:root button[aria-pressed="true"] {
   background: #ffe0d8;
   color: #211722;
 }
@@ -1223,6 +1224,9 @@ footer > span:nth-child(2) {
 }
 .light #stage {
   background: #e9e2dd;
+}
+.light #stage:has(#film:not([hidden])) {
+  background: #000;
 }
 .light #stage #welcome {
   color: #17283e;

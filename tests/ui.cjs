@@ -195,6 +195,19 @@ const { chromium, webkit } = require("playwright"),
         await p.waitForFunction(
           () => document.querySelector(".peer video").videoWidth > 0,
         );
+      // An open device stays marked in both themes, also under the pointer.
+      for (let i = 0; i < 2; i++) {
+        await h.click("#theme");
+        await h.hover("#mic");
+        await h.waitForTimeout(250);
+        assert.equal(
+          await h.evaluate(
+            () =>
+              getComputedStyle(document.querySelector("#mic")).backgroundColor,
+          ),
+          "rgb(255, 224, 216)",
+        );
+      }
       await g.click("#cam");
       await h.waitForSelector(".peer video.show", { state: "detached" });
     }
