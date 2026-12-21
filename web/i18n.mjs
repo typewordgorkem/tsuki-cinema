@@ -347,6 +347,9 @@ const D = {
     "YouTube, Netflix, platform ya da video bağlantısı",
     "YouTube, Netflix, other service or video link",
   ],
+  "queue.add": ["Sıraya ekle", "Add to queue"],
+  "queue.remove": ["Kaldır", "Remove"],
+  "queue.only": ["Sıraya yalnızca odada oynatılabilen video bağlantıları eklenebilir.", "Only links that play inside the room can be queued."],
   "picker.watch": ["Birlikte izle", "Watch together"],
   "picker.note": [
     "YouTube, Vimeo ve Twitch burada oynar. Netflix gibi servisler gömülmeye izin vermediği için kendi sekmesinde açılır; herkes kendi hesabıyla girer.",

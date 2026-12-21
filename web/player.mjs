@@ -175,6 +175,39 @@ export function createPlayer({
       ...(host && item.kind === "youtube" && { quality }),
     });
   }
+  const queue = [];
+  function showQueue() {
+    const list = $("queue");
+    list.hidden = !queue.length;
+    list.replaceChildren();
+    for (const entry of queue) {
+      const row = document.createElement("li");
+      const title = document.createElement("span");
+      title.textContent =
+        new URL(entry.raw).hostname +
+        " · " +
+        (entry.kind === "video"
+          ? new URL(entry.raw).pathname.split("/").pop()
+          : entry.id);
+      const remove = document.createElement("button");
+      remove.dataset.i18n = "queue.remove";
+      remove.textContent = t("queue.remove");
+      remove.onclick = () => {
+        queue.splice(queue.indexOf(entry), 1);
+        showQueue();
+      };
+      row.append(title, remove);
+      list.append(row);
+    }
+  }
+  function finish() {
+    if (!queue.length) {
+      ended.hidden = false;
+      return;
+    }
+    const next = queue.shift();
+    start(next, true, null, true);
+  }
   function reset() {
     tabs.reset();
     $("soundPicker").close();
@@ -208,7 +241,8 @@ export function createPlayer({
       link()?.update(2, null);
       link()?.update(3, null);
     }
-    video.onloadedmetadata =
+    video.onended =
+      video.onloadedmetadata =
       video.onerror =
       video.onplay =
       video.onpause =
@@ -260,8 +294,9 @@ export function createPlayer({
   unlock.onclick = play;
   // Anyone may restart; the room follows through the usual play message.
   $("again").onclick = () => {
-    yt?.seekTo(0, true);
-    yt?.playVideo();
+    if (yt) yt.seekTo(0, true);
+    else video.currentTime = 0;
+    play();
   };
   $("next").hidden = !host;
   // Subtitles are drawn here, not by the video element, so guests watching
@@ -454,7 +489,8 @@ export function createPlayer({
     video.srcObject = stream;
     play();
   }
-  function start(desc, mine, file) {
+  function start(desc, mine, file, advance = false) {
+    if (!advance) queue.length = 0;
     reset();
     item = desc;
     owns = mine;
@@ -499,13 +535,17 @@ export function createPlayer({
       box.append(target);
       const events = {
         onReady: () => {
+          if (item !== desc) return;
           loaded();
+          if (advance) play();
           ask();
           setTimeout(ask, 2000);
         },
         onStateChange: (e) => {
+          if (item !== desc) return;
           loading(e.data === 3);
-          ended.hidden = e.data !== 0;
+          if (e.data === 0) return finish();
+          if (e.data === 1) ended.hidden = true;
           if (e.data === 1) {
             unlock.hidden = true;
             setTimeout(settle);
@@ -529,7 +569,7 @@ export function createPlayer({
         ? youtube().then(
             () =>
               new YT.Player(target, {
-                videoId: item.id,
+                videoId: desc.id,
                 playerVars: { playsinline: 1, rel: 0, origin: location.origin },
                 events,
               }),
@@ -568,10 +608,15 @@ export function createPlayer({
         attach();
       }
       loaded();
+      if (advance) play();
     };
+    if (!file) video.onended = finish;
     video.onplay = video.onpause = video.onseeked = () => publish();
     video.onwaiting = () => loading(true);
-    video.onplaying = () => loading(false);
+    video.onplaying = () => {
+      ended.hidden = true;
+      loading(false);
+    };
     $("subs").hidden = !owns;
     video.src = file ? (object = URL.createObjectURL(file)) : item.id;
   }
@@ -582,6 +627,10 @@ export function createPlayer({
   $("stop").onclick = stop;
   $("choose").onclick = $("change").onclick = () => {
     $("warning").textContent = "";
+    $("url").value = "";
+    $("enqueue").hidden =
+      !host || !item?.raw || item.kind === "platform" || !ended.hidden;
+    showQueue();
     $("picker").showModal();
   };
   function selectPlatform(desc) {
@@ -601,6 +650,18 @@ export function createPlayer({
       label: t("platform.other"),
       raw: "",
     });
+  $("enqueue").onclick = () => {
+    const raw = $("url").value.trim();
+    try {
+      queue.push({ ...source(raw), raw, key: token() });
+      $("url").value = "";
+      $("warning").textContent = "";
+      showQueue();
+      $("url").focus();
+    } catch {
+      $("warning").textContent = t("queue.only");
+    }
+  };
   $("urlForm").onsubmit = (e) => {
     e.preventDefault();
     try {

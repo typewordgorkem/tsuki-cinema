@@ -1334,3 +1334,8 @@ dialog h3 {
   height: 38px;
   flex-shrink: 0;
 }
+#enqueue { margin-top: 8px; }
+#queue { padding: 0; }
+#queue li { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
+#queue span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#queue button { margin-left: auto; width: auto; height: 34px; }

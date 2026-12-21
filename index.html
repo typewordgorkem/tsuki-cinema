@@ -417,7 +417,6 @@
         data-icon="x"
       ></button>
       <h2 data-i18n="picker.title">Film seç</h2>
-      <div id="catalog"></div>
       <form id="urlForm">
         <label for="url" data-i18n="picker.label"
           >YouTube, Netflix, platform ya da video bağlantısı</label
@@ -432,15 +431,18 @@
           Birlikte izle
         </button>
       </form>
+      <button id="enqueue" hidden data-i18n="queue.add"></button>
+      <ol id="queue" hidden></ol>
+      <p id="warning" role="alert"></p>
       <p data-i18n="picker.note">
         YouTube, Vimeo ve Twitch burada oynar. Netflix gibi servisler gömülmeye
         izin vermediği için kendi sekmesinde açılır; herkes kendi hesabıyla
         girer.
       </p>
+      <div id="catalog"></div>
       <button id="anySite" data-i18n="picker.any">
         Diğer platformlar · Sekme eşitleme
       </button>
-      <p id="warning" role="alert"></p>
       <div id="localFile">
         <hr />
         <button id="fileButton" data-icon="film" data-i18n="picker.file">

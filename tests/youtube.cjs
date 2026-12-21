@@ -117,6 +117,20 @@ const VIDEO =
     await until((s) => !s[0].paused && s[0].t < 30);
     console.log("End screen covered and replay works");
 
+    await h.click("#change");
+    await h.fill("#url", "https://youtu.be/M7lc1UVf-VE");
+    await h.click("#enqueue");
+    await h.click("#picker .close");
+    await frames[0].evaluate((v) => (v.currentTime = v.duration - 1));
+    for (const page of pages) {
+      await page.waitForSelector('#youtube iframe[src*="M7lc1UVf-VE"]');
+      assert.equal(page.context().pages().length, 1);
+    }
+    await until((s) => s.every((x) => !x.paused && x.t > 1));
+    console.log(
+      "The next YouTube video plays in all three rooms without popups",
+    );
+
     // The host switches from YouTube to a screen broadcast.
     await h.click("#cast");
     await h.click("#display");

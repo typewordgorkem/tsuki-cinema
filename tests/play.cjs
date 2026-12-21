@@ -65,6 +65,22 @@ const { chromium } = require("playwright"),
     });
     console.log("Play, guest pause and seek passed");
     await h.click("#change");
+    await h.fill("#url", "https://www.netflix.com/watch/123");
+    await h.click("#enqueue");
+    assert(await h.isVisible("#warning"));
+    await h.fill("#url", "https://video.example/movie.webm#second");
+    await h.click("#enqueue");
+    await h.click("#picker .close");
+    await h.locator("#film").evaluate((v) => {
+      v.currentTime = v.duration - 0.3;
+      return v.play();
+    });
+    for (const page of [h, g])
+      await page.waitForFunction(() => {
+        const v = document.querySelector("#film");
+        return v.src.endsWith("#second") && v.currentTime > 0 && !v.paused;
+      });
+    await h.click("#change");
     await h.setInputFiles("#file", process.env.MOVIE);
     await h.locator("#film").evaluate((v) => v.play());
     await g.waitForFunction(() => {

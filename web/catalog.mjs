@@ -64,7 +64,12 @@ export function chooser(host, choose) {
     btn.type = "button";
     btn.textContent = label;
     btn.style.setProperty("--dot", color);
-    btn.onclick = () => choose(platform("https://" + domain + path));
+    btn.onclick = () => {
+      if (["YouTube", "Twitch", "Vimeo"].includes(label)) {
+        $("url").focus();
+        $("url").placeholder = "https://" + domain + "/…";
+      } else choose(platform("https://" + domain + path));
+    };
     $("catalog").append(btn);
   }
 }
