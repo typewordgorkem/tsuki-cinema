@@ -51,6 +51,11 @@ export function floating(toast) {
       }
     }
     d.documentElement.className = document.documentElement.className;
+    d.documentElement.classList.toggle(
+      "light",
+      document.documentElement.classList.contains("light"),
+    );
+    d.documentElement.lang = document.documentElement.lang;
     d.body.dataset.people = document.body.dataset.people;
     for (const id of ["mic", "cam"]) {
       const a = $(id),

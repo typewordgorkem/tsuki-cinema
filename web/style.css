@@ -2,6 +2,7 @@
   box-sizing: border-box;
 }
 :root {
+  --scene: url(harbor.svg);
   color-scheme: dark;
   --peach: #ffb6ae;
   --dim: #a6a3b4;
@@ -142,7 +143,7 @@ dialog {
   padding: 7%;
   background:
     linear-gradient(90deg, #10101fee, transparent 74%),
-    url(harbor.svg) center/cover;
+    var(--scene) center/cover;
 }
 small {
   letter-spacing: 0.19em;
@@ -626,7 +627,7 @@ dialog {
   padding: 5%;
   background:
     linear-gradient(90deg, #13101ff5, #171322ce),
-    url(harbor.svg) center/cover;
+    var(--scene) center/cover;
 }
 #platformPanel h2 {
   font-size: clamp(21px, 3vw, 40px);
@@ -1198,6 +1199,7 @@ footer > span:nth-child(2) {
 }
 /* Light theme: the same layout on a daylight palette. */
 :root.light {
+  --scene: url(day.svg);
   color-scheme: light;
   --dim: #6c6577;
   --border: 1px solid #2a223014;
@@ -1222,10 +1224,20 @@ footer > span:nth-child(2) {
 .light #stage {
   background: #e9e2dd;
 }
-.light #welcome {
+.light #stage #welcome {
+  color: #17283e;
   background:
-    linear-gradient(90deg, #fff8f2e6, transparent 74%),
-    url(harbor.svg) center/cover;
+    linear-gradient(90deg, #fffaf4f5, #fffaf3c9 47%, transparent 76%),
+    var(--scene) center/cover;
+}
+.light #welcome h1 {
+  text-shadow: none;
+}
+.light #welcome em {
+  color: #8f381f;
+}
+.light #welcome small {
+  color: #76402b;
 }
 .light small {
   color: #c2574b;
@@ -1280,7 +1292,7 @@ footer > span:nth-child(2) {
 .light #platformPanel {
   background:
     linear-gradient(90deg, #fff9f4f5, #fff6efd6),
-    url(harbor.svg) center/cover;
+    var(--scene) center/cover;
 }
 .light #platformPanel p {
   color: #4f4858;
@@ -1659,7 +1671,7 @@ body:has(#guide:not([hidden])) main #stage {
   color: white;
   background:
     linear-gradient(90deg, #0b0f21ed, #18182d5c 54%, transparent 81%),
-    url(harbor.svg) center/cover;
+    var(--scene) center/cover;
 }
 #welcome small {
   color: #ffc099;
@@ -2258,7 +2270,7 @@ main:fullscreen #stage,
   #stage #welcome {
     background-image:
       linear-gradient(90deg, #0b0f21e6, #171a3199 51%, transparent 77%),
-      url(harbor.svg);
+      var(--scene);
   }
 }
 @media (max-width: 560px) {

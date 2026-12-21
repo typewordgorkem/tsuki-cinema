@@ -5,7 +5,7 @@ const { chromium } = require("playwright"),
   const server = express().use(express.static("_site")).listen(0, "127.0.0.1");
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ colorScheme: "dark" });
     page.setDefaultTimeout(6000);
     const base =
       process.env.DEMO || "http://127.0.0.1:" + server.address().port + "/";
@@ -33,6 +33,18 @@ const { chromium } = require("playwright"),
     await page.waitForSelector("body.online");
     for (const id of ["invite", "mic", "cam", "cast"])
       assert(!(await page.isVisible("#" + id)));
+    for (const scene of ["day.svg", "harbor.svg"]) {
+      await page.click("#theme");
+      const background = await page
+        .locator("#welcome")
+        .evaluate((el) => getComputedStyle(el).backgroundImage);
+      assert(background.includes(scene), background);
+      await page.evaluate(async (name) => {
+        const image = new Image();
+        image.src = "web/" + name;
+        await image.decode();
+      }, scene);
+    }
     await page.click("#choose");
     await page.click(".demoRow:nth-of-type(2) button:last-child");
     await page.click(".demoRow button");

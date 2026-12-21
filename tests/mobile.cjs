@@ -27,6 +27,10 @@ const assert = require("node:assert/strict");
     ]) {
       await page.setViewportSize({ width, height });
       for (const lang of ["tr", "en"]) {
+        const scene = await page
+          .locator("#welcome")
+          .evaluate((el) => getComputedStyle(el).backgroundImage);
+        assert(scene.includes(lang === "tr" ? "harbor.svg" : "day.svg"), scene);
         const result = await page.evaluate(() => {
           const rect = (s) => document.querySelector(s).getBoundingClientRect();
           const buttons = [...document.querySelectorAll("nav button")]
