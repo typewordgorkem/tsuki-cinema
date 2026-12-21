@@ -1,69 +1,88 @@
 # Tsuki 🌙
 
-[Oda aç](https://typewordgorkem.github.io/tsuki-cinema/) · [Tarayıcı testleri](https://github.com/typewordgorkem/tsuki-cinema/actions)
+[Open a room](https://typewordgorkem.github.io/tsuki-cinema/) · [Download Tsuki Sync](https://github.com/typewordgorkem/tsuki-cinema/releases/latest) · [Browser checks](https://github.com/typewordgorkem/tsuki-cinema/actions/workflows/test.yml)
 
-Ev sahibi dahil beş kişilik film ve oyun odası. Görüntülü görüşme, eşzamanlı oynatma ve ekran yayını aynı sayfada çalışır.
+Watch a film or share a game with up to four guests. Video calls, chat and reactions stay in the room. The hosted site works without an account or a local server.
 
-## Doğrudan davet
+## Start a watch party
 
-1. **Oda aç** bağlantısına gir. **Davet et → Bağlantıyı kopyala** ile üretilen özel adresi paylaş. Ana sayfa adresi her açılışta yeni bir oda oluşturur.
-2. Sekmeyi açık tut. Davetli, bağlantıyı güncel bir masaüstü tarayıcıda açar. Hesap ve eklenti gerekmez. Tarayıcı otomatik sesi engellerse sayfaya dokun.
-   İlk girişte takma ad ve avatar seçilir. Profil bu tarayıcıda saklanır ve alttaki **Profil** düğmesiyle değiştirilir. Seçilen fotoğraf 96×96 JPEG olarak küçültülür ve yalnızca odadakilere gönderilir.
-3. Kamera ve mikrofon ayrı ayrı açılır. Kapatmak cihazın ilgili medya izini durdurur. Kulaklık kullanılması önerilir.
-   Netflix veya Apple TV gibi ayrı sekmede açılan bir platforma geçince kameralar ve mikrofon/kamera düğmeleri her zaman üstte duran küçük bir pencerede kalır. Chrome, Edge ve Helium bunu kamera ya da mikrofon açıkken sekme değişince kendiliğinden yapar; alttaki **Yüzen pencere** düğmesiyle elle de açılır. Firefox yalnızca düğmeyle açar, Safari tek bir kamerayı yüzdürür.
-   Alt çubuktaki gülen yüz düğmesi tepki menüsünü açar. Gönderilen tepki, gönderenin adıyla birlikte herkesin ekranında yükselip kaybolur. Hareket azaltma ayarı açıksa tepki yerinde belirip söner.
-   Konuşma balonu düğmesi sohbeti açar. Mesajlar yalnızca o an odada olanlara gider, sunucuda veya tarayıcıda saklanmaz. Sohbet kapalıyken gelen mesajlar sayaçla ve kısa bir bildirimle gösterilir.
-4. **Film seç** ile gömülmesine izin verilen YouTube, Vimeo ya da Twitch (kanal veya video) bağlantısı ya da doğrudan HTTPS MP4, WebM veya M4V adresi gir. Her cihaz kendi oynatıcısını çalıştırır. Video bitince YouTube önerileri kapatılır; yerine **Baştan oynat** ve **Başka video seç** çıkar. Netflix, Prime Video, Disney+ gibi servisler gömülmeye izin vermez, onlar kendi sekmesinde açılır. Videoyu başlatan kişi **Altyazı ekle** ile SRT veya VTT dosyası ekleyebilir; altyazı herkeste aynı anda görünür. Klavye: boşluk veya K oynat/duraklat, ←/→ 5 sn, J/L 10 sn, M sessiz, F tam ekran. Herkes durdurup ileri sarabilir. Birinin videosu yüklenirken takılırsa herkes onu bekler, sonra birlikte devam edilir. Tsuki Sync kuruluysa ev sahibinin YouTube’da seçtiği kalite davetlilere de uygulanır. Bağlantısı yavaş olan davetli ⚙ menüsünden yalnızca kendisi için düşürebilir. Tarayıcıların oynatabildiği kodekler farklı olabilir.
-5. Yerel dosya paylaşımında dosyayı seçen kişi oynatmayı yönetir. Bu seçenek video.captureStream destekleyen tarayıcılarda görünür. Netflix ve diğer korumalı servislerde aşağıdaki sekme modunu kullan.
+1. [Open Tsuki](https://typewordgorkem.github.io/tsuki-cinema/), choose a nickname and avatar, then click **Invite**. Send the private link to your guests. The homepage creates a separate room each time.
+2. Keep the host tab open. If you reload it, send a new invitation. Guests can join with their camera and microphone off.
+3. Click **Choose a film**, paste a link and select **Watch together**. If the browser blocks playback with sound, click play once in that browser.
 
-## Sekme eşitleme
+Click **?** for help or to restart the guide. Use the header to change the language and theme. Tsuki remembers those choices and your profile in this browser. Hover over a participant or tap their tile to set their volume.
 
-Katalogdaki 20 servis için bağlantı kısayolu bulunur. Adres kutusuna yapıştırılan dizi, film veya bölüm bağlantısı sorgu parametreleri temizlenerek herkese aynen açılır. Hesap, profil ve ödeme sayfaları paylaşılmaz; bunların yerine servisin ana sayfası açılır. Paramount+, Hulu ve Peacock Türkiye'den açılmadığı için seçildiklerinde uyarı gösterilir. Katalogda görünmek, ilgili servisin tüm oynatıcılarında komut eşitlemesinin doğrulandığı anlamına gelmez. Üyelik, bölge, reklamlar, dil ve içerik erişimi her izleyicinin hesabına bağlıdır.
+## Choose a video
 
-1. Davetli **Film sekmesi hazırla** ile boş bir bekleme sekmesi açar ve odaya döner. Düğme **✓ Film sekmesi hazır** olur; tekrar basınca sekme kapanır. YouTube ve ekran yayını için gerekmez. Ev sahibi **Film seç** ile platform seçtiğinde herkes sağlayıcının kendi sitesini kullanır. Otomatik açılış engellenirse **Platformu aç** düğmesine bas.
-2. Netflix için giriş sayfası veya adres kutusuna yapıştırılan başlık bağlantısı açılır. Herkes kendi hesabında aynı bölümü açıp duraklatır. Tanınmayan platformlar için **Diğer platformlar** seçilir ve izleyiciler siteyi kendisi açar.
-3. Kurulumsuz kullanımda **Birlikte say** ortak geri sayımı başlatır. Herkes aynı anda oynatsın.
-4. Otomatik komut eşitlemesi için her bilgisayarda [Tsuki Sync](https://typewordgorkem.github.io/tsuki-cinema/web/tsuki-sync.zip) arşivini çıkar. Chrome’da `chrome://extensions` → Geliştirici modu → Paketlenmemiş öğe yükle ile klasörü seç. Kaynaklar [extension](extension) dizinindedir.
-5. Eklenti simgesine önce Tsuki odasında, sonra film sekmesinde bas. ODA ve ▶ rozetleri etkin sekmeleri gösterir. Tekrar basarak bağlantıyı kes. Tam sayfa geçişi sonrasında tekrar bağlamak gerekebilir.
+| Source | How it plays |
+| --- | --- |
+| YouTube, Vimeo, Twitch channels and VODs | Each viewer loads an embedded player. The provider must allow embedding. Live channels have no shared seek position. |
+| Direct HTTPS MP4, WebM or M4V link | Each browser loads the same URL. Everyone needs access and a compatible codec. |
+| Local video file | The person who opens the file controls playback and streams it to the room. This requires browser support for `video.captureStream()`. |
+| Netflix, Apple TV and other services with separate players | Each person opens the title in their own account. Use the countdown or [link the tabs](#link-the-tabs). |
 
-Eklenti tarayıcının standart HTML video denetimlerini kullanır. Görüntüyü yakalamaz. DRM, hesap veya ödeme denetimlerini değiştirmez. Gölge DOM içindeki ve aynı sitenin çerçevesindeki oynatıcıları bulur. Netflix'te ileri sarma Netflix'in kendi oynatıcısı üzerinden yapılır. Twitch gibi canlı yayınlarda yalnızca oynat ve duraklat eşitlenir. Site oynatıcıyı başka bir alan adındaki çerçevede çalıştırıyorsa veya komutları reddediyorsa geri sayımı kullan.
+While a linked video plays in the room, the host can open **Choose a film** again, paste another link and select **Add to queue**. Repeat to add more videos. The next one starts for everyone when the current video ends. Choosing **Watch together** starts a new selection and clears the queue. The queue accepts individual video links.
 
-Hesapsız denenebilen servislerde eşitleme gerçek sayfalarda denendi: YouTube, puhutv ve tabii'de oynatma, duraklatma, sarma ve yerel değişikliklerin bildirilmesi çalıştı. Twitch canlı yayınında oynat ve duraklat çalıştı. Vimeo otomatik tarayıcıya bot doğrulaması gösterdiği, Plex ve Crunchyroll oynatma için giriş istediği için denenemedi. Ücretli servisler hesap olmadan denenemedi. Otomatik testte iki ayrı Chromium profili, gölge DOM ve çerçeve içindeki örnek oynatıcı kullanılır.
+For direct videos and local files, the person who selected the video can add an SRT or WebVTT file up to 600 KB. Each viewer can hide captions or adjust their timing in half-second steps.
 
-## Oyun yayını
+| Key | Action |
+| --- | --- |
+| Space or K | Play or pause |
+| Left / Right | Seek 5 seconds |
+| J / L | Seek 10 seconds |
+| C | Toggle shared subtitles |
+| M | Mute or unmute the local video element |
+| F | Toggle the room's full-screen view |
 
-- **Yayın aç** menüsünde varsayılan 1080p60 hedefi için video bit hızı üst sınırı 16 Mbit/s olarak ayarlanır. 720p60 ve 720p30 yalnızca sen seçersen kullanılır. Ekran, pencere veya sekme seçeneklerini işletim sistemi ve tarayıcı sunar. Paylaşım ekranındaki ses seçeneğini de işaretle. Mikrofon için alt çubuktaki düğmeyi kullan.
-- Yayın göstergesi göndericinin WebRTC ölçümünü gösterir. Kalite seçenekleri hedeftir. Kodlayıcı, ekran yenileme hızı, oyun yükü, alıcı ve ağ aktarım hızını etkiler. Donanım kodlaması garanti edilmez. Kamera isteği 480×360, 15 FPS düzeyindedir.
-- Linux'ta Chrome tüm ekranın sesini yalnızca `--enable-features=PulseaudioLoopbackForScreenShare` ile başlatılınca verir (Arch'ta `~/.config/chrome-flags.conf` dosyasına eklenebilir). Sonra paylaşım penceresinde Tüm ekran → **Sistem sesini paylaş**'ı aç. Tek sekme paylaşımında ses bu ayar olmadan da gelir.
-- Tarayıcı sistem sesini sunmuyorsa **Ses ve OBS kaynaklarını listele** ile alternatif giriş seç. Bu düğme cihaz adlarını almak için kamera ve mikrofon izinlerini ister ve geçici izleri hemen kapatır. Seçtiğin ses girişinin gerçekten oyun sesini taşıdığını kontrol et.
-- **CachyOS / PipeWire** için proje kökünde `./scripts/game-audio.sh` çalıştır. Kaynakları yenile ve oyun sesi olarak Tsuki_Game_Audio seç. Terminalde Enter kaynağı kaldırır. İsteğe bağlı olarak `pactl list short sinks` ile bulduğun çıkış adını betiğe argüman verebilirsin. Bu çıkıştaki bildirimler ve görüşme dahil tüm sesler paylaşılır. Yankı olmaması için oyunu ve görüşmeyi ayrı çıkışlara yönlendir.
-- **OBS** için OBS Studio'da sanal kamerayı başlat. Cihazları listele, OBS Virtual Camera seç ve görüntüyü paylaş. OBS sahnesinin sesi için ayrıca sanal ses girişi gerekir. macOS'ta sistemin ekran kaydı ve ses izinlerini kontrol et. Bu yol görüntüyü tarayıcıda yeniden sıkıştırır.
-- **OBS ile ekran kartından yayın** yalnızca kendi sunucunda (MediaMTX ile, aşağıdaki Mac kurulumu) görünür. OBS görüntüyü NVENC gibi donanım kodlayıcıyla bir kez sıkıştırır ve WHIP ile sunucuya gönderir; izleyiciler WHEP ile aynı akışı yeniden kodlamadan alır. İşlemciye neredeyse yük binmez. OBS'te Ayarlar → Yayın: Hizmet **WHIP**, Sunucu yayın penceresindeki adres, Bearer Token boş; Çıkış → Video kodlayıcı **NVIDIA NVENC H.264**. Sonra **OBS yayınını odada aç** ve OBS'te Yayını Başlat. Adres bu tarayıcıya özeldir ve değişmez; OBS bir kez ayarlanır, misafirler adresi yayın başlayınca alır.
-- **Yayını durdur** paylaşımı bitirir. Sekmeyi kapatmak veya kırmızı düğme görüşmeyi de bitirir.
+Click the room first if the embedded player has keyboard focus.
 
+## Link the tabs
 
-**Kodek** seçimi otomatikte tarayıcı ekran kartıyla kodlayabildiği AV1, H.264 veya VP9'u kullanır; donanım yoksa tarayıcının varsayılanı kalır. AV1 aynı bit hızında daha net görüntü verir ama donanım kodlayıcı yoksa işlemciyi yorar. Seçilen kodek yalnızca izleyicinin tarayıcısı da destekliyorsa kullanılır, aksi halde varsayılana dönülür. Yayın çubuğu kullanılan kodeği gösterir.
+For a service that requires its own player, everyone should open the same episode and pause. Guests can use **Prepare film tab** in advance to receive the host's selection. Without the extension, click **Count down together** and press play at zero.
 
-Sağ üstteki ☀/☾ düğmesi açık ve koyu tema arasında geçiş yapar. Seçim tarayıcıda hatırlanır; ilk açılışta sistem teması kullanılır. Yanındaki TR/EN düğmesi arayüz dilini Türkçe ile İngilizce arasında değiştirir; ilk açılışta tarayıcı dili kullanılır.
+For automatic sync, each viewer should do the following in desktop Chrome.
 
-## Kalabalık oda
+1. Download the [latest Tsuki Sync ZIP](https://github.com/typewordgorkem/tsuki-cinema/releases/latest) and extract it. Open `chrome://extensions`, enable **Developer mode**, select **Load unpacked** and choose the folder containing `manifest.json`.
+2. Pin Tsuki Sync. Click its icon in the Tsuki room first, then in the tab with the film. The play badge indicates the film is linked.
+3. Play, pause or seek in the film tab. Click the icon again to disconnect. Reconnect after reloading a linked page.
 
-Oda bir ev sahibi ve en fazla dört davetliden oluşur. Ev sahibi davetleri doğrular ve oda mesajlarını iletir. Görüntü ve ses her katılımcı arasında doğrudan akar. Ev sahibi ayrılırsa oda kapanır.
+The extension sends playback commands. Each viewer still needs their own access to the service. Protected players, ads, inaccessible frames and site changes can prevent sync. The extension also handles quality preferences in YouTube embeds. The floating window keeps cameras and call controls visible over other tabs in browsers with Document Picture-in-Picture.
 
-Katılımcı kutusunun üzerine gelince veya dokununca o kişinin ses seviyesi ayarlanır. Ekran yayınını izleyenler yayın sesini sağ üstteki sürgüyle ayarlar. Ev sahibi **Çıkar** ile bir katılımcıyı odadan çıkarır. Çıkarılan sekme tekrar bağlanmaz. Davet bağlantısı aynı kaldığı için sayfayı yenileyen kişi yeniden girebilir. Kalıcı olarak dışarıda tutmak için yeni oda aç.
+## Share a screen with sound
 
-Her izleyici için ayrı bir bağlantı kurulur. Yayın yapan kişi görüntüyü her izleyici için ayrı kodlar. 1080p60 yayında izleyici başına bit hızı paylaştırılır ve 6,4 Mbit/s altına düşmez. Dört izleyicili 1080p60 yayın için yaklaşık 26 Mbit/s yükleme hızı ve güçlü bir işlemci gerekir. Bağlantı yetmezse 720p60 seç.
+Select **Start streaming → Pick a screen or window**. Enable audio in the browser picker if offered. Check the stream bar for the sound status. Your microphone is a separate control. Protected content may appear black in screen capture.
 
-## Kendi sunucunda
+If the browser sends a silent screen, click **Add audio → List audio inputs** on the stream bar. Select a loopback input and confirm. This works during a broadcast without restarting video or running OBS. The browser may ask for microphone permission to list and open audio inputs.
 
-Node.js 24 ile `npm ci --omit=dev && npm start` çalıştır veya Docker kullan.
+### Linux with PipeWire-Pulse or PulseAudio
+
+Run [game-audio.sh](scripts/game-audio.sh) in a terminal to expose a temporary input for your default output.
+
+```sh
+bash scripts/game-audio.sh
+```
+
+Choose **Tsuki_Game_Audio** in the audio input list. Leave the terminal open and press Enter when finished. To use a specific output, run `pactl list short sinks` and pass its name as the first argument to the script.
+
+**Every sound on that output is shared**, including notifications and the call. Route the call to another output to avoid echo.
+
+### Quality and OBS
+
+The default target is 1080p60 with a 16 Mbit/s bitrate cap per connection. Actual resolution, frame rate and codec appear on the stream bar when available. Automatic codec selection looks for hardware-efficient encoding. With several viewers, each outgoing connection uses upload capacity. Try 720p60 or 720p30 if the stream stutters.
+
+* **OBS Virtual Camera** works with the regular browser broadcast. Start the virtual camera, list the devices in Tsuki and select the camera. Choose a separate audio input for the scene.
+* **OBS over WHIP** requires a self-hosted MediaMTX relay. Select WHIP in OBS, paste the server address from Tsuki and leave the bearer token empty. Choose a hardware H.264 encoder if available. Start streaming in OBS and select **Show the OBS stream in the room**. The address stays the same for this host browser. MediaMTX distributes the encoded stream to viewers over WHEP.
+
+## Self-hosting
+
+Use Node.js 24 and run `npm ci --omit=dev && npm start`, or use Docker.
 
 ```sh
 docker build -t tsuki-cinema .
 docker run --rm -p 127.0.0.1:8374:8374 tsuki-cinema
 ```
 
-Yerel test için http://127.0.0.1:8374/ adresini aç. İnternetten kullanım için alan adını sunucuna yönlendir. HTTPS ve WebSocket destekleyen bir ters vekille siteyi alan adının kökünden yayınla. Örnek Caddy yapılandırması aşağıda.
+Open [localhost](http://127.0.0.1:8374/) for testing. For remote access, serve the site at the root of a domain through an HTTPS reverse proxy with WebSocket support. The application and its signaling endpoint at `/signal` use the same port. A minimal Caddy configuration follows.
 
 ```caddy
 cinema.example.com {
@@ -71,53 +90,54 @@ cinema.example.com {
 }
 ```
 
-Bu modda arayüz ve /signal bağlantı servisi aynı sunucuda çalışır. Daveti kendi alan adından oluştur. Sunucuyu özel tutmak için ters vekilde erişimi sınırlandır. Dışarıya açılan kurulumda herkes yeni oda oluşturabilir.
+Restrict access at the proxy if the site is private. Anyone who can access the site can create rooms.
 
+### macOS server
 
-### Mac'te kalıcı sunucu
+With Docker Desktop running, [the installer](deploy/macos/install.sh) runs Tsuki and MediaMTX in containers and installs the TURN relay as a login agent. Substitute your router's public IPv4 address and the Mac's LAN address. Pull updates and rerun the installer to upgrade.
 
-[deploy/macos/install.sh](deploy/macos/install.sh) Docker Desktop kurulu bir Mac'te uygulamayı ve OBS yayınları için MediaMTX'i konteynerde, TURN aktarıcısını launchd ajanı olarak çalıştırır. Hepsi oturum açıldığında kendiliğinden başlar. Güncellemek için repoyu çekip betiği tekrar çalıştır.
-
-```bash
-PUBLIC_IP=<modemin genel IP'si> LAN_IP=<Mac'in ev ağı IP'si> deploy/macos/install.sh
+```sh
+PUBLIC_IP=203.0.113.7 LAN_IP=192.168.1.146 deploy/macos/install.sh
 ```
 
-Modemde iki ayar gerekir. HTTPS adresi için Mac'teki 8374 portunu bir alan adına yayınla; Keenetic'te bu KeenDNS web uygulaması yayınıdır. TURN için UDP ve TCP 3478 ile UDP 49160–49200 aralığını, OBS yayınları için UDP 8189'u Mac'e yönlendir. Aktarıcı yalnızca genel IP adreslerine aktarım yapar, ev ağına erişim vermez. Ortak anahtar `~/.config/tsuki/turn-secret` dosyasında durur.
+Proxy HTTPS to port 8374 on the Mac. Forward TCP and UDP port 3478 and UDP ports 49160–49200 for TURN. Forward UDP port 8189 for MediaMTX. The TURN secret lives in `~/.config/tsuki/turn-secret`.
 
-## Bağlantı ve gizlilik
+### Optional TURN relay
 
-Davet anahtarı adresin # bölümündedir. Davet bağlantısına sahip ilk dört kişi odaya katılır. Beşinci davetli oda dolu uyarısı alır. Linki gizli tut. Oda sahibi sayfayı yenilerse yeni davet gerekir. Statik sürüm PeerJS Cloud kullanır. Her iki modda da WebRTC ağ geçişi için üçüncü taraf STUN/TURN altyapısı kullanılabilir. Doğrudan bağlantı karşı tarafa IP adresini gösterebilir. Kısıtlı ağlarda bağlantı başarısız olabilir. WebRTC medyası şifreli taşınır. Uygulama kayıt tutmaz. YouTube seçildiğinde YouTube oynatıcısı yüklenir.
+For a separate coturn installation, set `TURN_URL` (for example `turn:turn.example.com:3478`) and the shared `TURN_SECRET` in the server environment. Keep the secret out of source control. Restrict site access before enabling TURN because visitors receive six-hour credentials. Set `TURN_ONLY=1` to route media through the relay and plan for the extra bandwidth. These settings do not apply to GitHub Pages.
 
-## Test
+## Privacy and connections
+
+The invitation key is in the URL fragment. Keep the link private. The host can remove a participant, but someone who still has the link can reload and rejoin. Create a new room to invalidate the old invitation.
+
+The hosted site uses PeerJS Cloud for signaling. WebRTC may use third-party STUN or TURN infrastructure. Direct connections can expose IP addresses to other participants. Embedded players contact their providers. Tsuki does not record calls or store chat history. If Safari cannot connect on a local network, try granting microphone access.
+
+## Development
 
 ```sh
 npm ci
 npx playwright install chromium webkit
 npm test
 npm start
-# İkinci terminal
+```
+
+Run browser checks in a second terminal. See [the workflow](.github/workflows/test.yml) for the sample WebM, TURN and MediaMTX setup.
+
+```sh
 npm run test:rtc
 node tests/ui.cjs
 WEBKIT=1 node tests/ui.cjs
-node tests/cast.cjs
+node tests/guide.cjs
 node tests/group.cjs
-node tests/pip.cjs  # Yüzen pencere
-node tests/latency.cjs  # Yayın gecikmesini ölçer
-MOVIE=/tmp/movie.webm node tests/sync.cjs  # Bağlantılı video eşitlemesini ölçer
-node tests/youtube.cjs  # İnternet gerekir, CI'da çalışmaz
-node tests/quality.cjs  # YouTube kalite eşitlemesi, internet gerekir
-node tests/embeds.cjs  # Vimeo ve Twitch, internet ve Google Chrome gerekir
-node tests/studio.cjs  # OBS aktarımı; sunucu MEDIA_URL ile, MediaMTX deploy/macos/mediamtx.yml ile çalışmalı
-node tests/motion.cjs
-HEIGHT=720 node tests/motion.cjs
+node tests/cast.cjs
+node tests/platform.cjs
+node tests/pip.cjs
+node tests/latency.cjs
+MOVIE=/tmp/movie.webm node tests/play.cjs
+MOVIE=/tmp/movie.webm node tests/sync.cjs
+MOVIE=/tmp/movie.webm node tests/extension.cjs
 ```
 
-Hareket testi sentetik bir görüntü kullanır. Oyun performansını ölçmek için gerçek yayındaki sayacı kontrol et. Dosya testi için GitHub Actions iş akışında üretilen WebM örneğine bak.
+Live provider tests need internet access. Run `node tests/youtube.cjs`, `node tests/quality.cjs` and `node tests/embeds.cjs` (Google Chrome required for the last one). The OBS test in `tests/studio.cjs` needs FFmpeg, MediaMTX and a server started with `MEDIA_URL`. The synthetic motion test in `tests/motion.cjs` also accepts `HEIGHT=720`.
 
-PeerJS 1.5.5 tarayıcı paketi ve lisansı vendor klasöründedir.
-
-### İsteğe bağlı TURN aktarımı
-
-Kısıtlı ağlarda kendi sunucunda coturn REST kimlik doğrulaması kullanabilirsin. Özel kurulumda önce ters vekilde kimlik doğrulama etkinleştir. Siteye erişebilen herkes geçici aktarım yetkisi alır. Sunucu ortamına TURN_URL (örneğin `turn:turn.example.com:3478`) ve coturn ile ortak TURN_SECRET değerini ver. Ortak anahtarı kaynak koduna ekleme. Sunucu altı saatlik kimlik bilgileri üretir. Sadece aktarıcı üzerinden bağlanmak için TURN_ONLY=1 kullanılabilir. Bu modda yayın trafiği kendi aktarıcının bant genişliğini tüketir. GitHub Pages sürümü bu ayarları okumaz.
-
-Linux ve macOS için önerilen tarayıcı güncel Chrome. Safari, kamera veya mikrofon izni verilmeden yerel ağ adreslerini paylaşmaz. Aynı ağdaki iki cihaz Safari ile bağlanamazsa önce mikrofonu aç.
+After changing the extension, run `python3 scripts/extension.py` to rebuild the download before running `npm test`. The PeerJS browser bundle and [license](vendor/peerjs.LICENSE) are in `vendor/`.
