@@ -25,7 +25,8 @@ export function broadcast({ player, toast, link, studio }) {
   const picker = $("broadcast"),
     audio = $("sound"),
     obs = $("cameraSource");
-  $("cast").onclick = () => picker.showModal();
+  $("cast").onclick = () => player.requestScreen();
+  picker.addEventListener("close", () => player.cancelScreen());
   $("display").disabled = !navigator.mediaDevices?.getDisplayMedia;
   $("devices").onclick = async () => {
     try {
@@ -178,8 +179,8 @@ export function broadcast({ player, toast, link, studio }) {
         stream.getAudioTracks().some((t) => t.readyState === "live");
       if (!hasSound() && selected !== "none") toast(t("cast.noSound"));
       const codec = $("codec").value || (await hardware(width, height, fps));
-      picker.close();
       player.screen(stream);
+      picker.close();
       link()?.setLimits({
         codec,
         maxFramerate: fps,

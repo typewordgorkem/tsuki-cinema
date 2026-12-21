@@ -151,7 +151,7 @@ const VIDEO =
       for (const [i, p] of pages.entries())
         await p.screenshot({ path: process.env.SHOTS + "cast" + i + ".png" });
     await h.click("#stop");
-    for (const g of guests) await g.waitForSelector("#welcome:not([hidden])");
+    for (const g of guests) await g.waitForSelector("#youtube iframe");
     console.log("YouTube sync for three people and broadcast handoff passed");
   } finally {
     await b.close();

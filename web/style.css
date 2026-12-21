@@ -1501,3 +1501,4 @@ dialog h3 {
     max-width: 88px;
   }
 }
+#approval { position:fixed; z-index:100; top:15%; left:50%; transform:translateX(-50%); width:min(90vw,380px); background:#231e25;color:white;padding:18px;border:1px solid #fc9;border-radius:20px;overflow-wrap:anywhere } #approval p {max-height:25vh;overflow:auto} #approval button{padding:10px;color:#fc9}

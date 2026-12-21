@@ -1,6 +1,6 @@
 import { chooser } from "./catalog.mjs";
 import { platform, platformControls } from "./platform.mjs";
-import { source, token, correct, cues } from "./core.mjs";
+import { source, token, valid, correct, cues } from "./core.mjs";
 import { embed } from "./embeds.mjs";
 import { relay } from "./mode.mjs";
 import { t } from "./i18n.mjs";
@@ -33,6 +33,7 @@ export function createPlayer({
   toast,
   host,
   link,
+  self,
   streamOf,
   clock,
   studio,
@@ -176,6 +177,20 @@ export function createPlayer({
     });
   }
   const queue = [];
+  function enqueue(raw) {
+    if (queue.length >= 40) return toast(t("queue.full"));
+    if (typeof raw !== "string" || raw.length > 4096) throw Error();
+    const entry = { ...source(raw), raw, key: token() };
+    if (host) {
+      queue.push(entry);
+      broadcastQueue();
+    } else send({ to: "host", enqueue: raw });
+  }
+  function broadcastQueue() {
+    showQueue();
+    send({ queue });
+  }
+
   function showQueue() {
     const list = $("queue");
     list.hidden = !queue.length;
@@ -194,18 +209,20 @@ export function createPlayer({
       remove.textContent = t("queue.remove");
       remove.onclick = () => {
         queue.splice(queue.indexOf(entry), 1);
-        showQueue();
+        broadcastQueue();
       };
+      remove.hidden = !host;
       row.append(title, remove);
       list.append(row);
     }
   }
   function finish() {
-    if (!queue.length) {
+    if (!host || !queue.length) {
       ended.hidden = false;
       return;
     }
     const next = queue.shift();
+    broadcastQueue();
     start(next, true, null, true);
   }
   function reset() {
@@ -515,11 +532,20 @@ export function createPlayer({
     play();
   }
   function start(desc, mine, file, advance = false) {
-    if (!advance) queue.length = 0;
+    cancel();
+    const temporary = ["screen", "studio"].includes(desc.kind);
+    if (temporary && item && !["screen", "studio"].includes(item.kind)) {
+      const time = ready ? snapshot().time : said?.time || 0;
+      saved = { desc: item, time, subs, delay, file: currentFile };
+    }
+    if (!temporary) saved = null;
+    currentFile = desc.kind === "file" ? file : null;
     reset();
     item = desc;
     owns = mine;
-    if (mine) send({ item });
+    if (host) send({ item });
+    if (Number.isFinite(item.resume))
+      pending = { time: item.resume, playing: false };
     $("welcome").hidden = true;
     if (item.kind === "platform") {
       tabs.show(item);
@@ -645,16 +671,85 @@ export function createPlayer({
     $("subs").hidden = !owns;
     video.src = file ? (object = URL.createObjectURL(file)) : item.id;
   }
+  let saved, currentFile, request, deadline;
+  const card = $("approval");
+  function cancel(notify = true) {
+    clearTimeout(deadline);
+    card.hidden = true;
+    const old = request;
+    request = null;
+    if (!old) return;
+    old.stream?.getTracks().forEach((track) => track.stop());
+    if (host && notify) send({ to: old.from, denied: old.key });
+    if (!host && old.kind === "screen") $("broadcast").close();
+  }
+  function schedule(r) {
+    cancel();
+    request = r;
+    deadline = setTimeout(() => cancel(), 60000);
+  }
+  function propose(kind, raw, file) {
+    if (request) return toast(t("request.wait"));
+    const proposal = { kind, raw, key: token(), base: item?.key || null };
+    schedule({ ...proposal, file });
+    send({ to: "host", proposal });
+    if (item) toast(t("request.wait"));
+  }
+  function approve() {
+    if (!request) return;
+    const { desc, from, key } = request;
+    card.hidden = true;
+    if (desc.kind === "screen") {
+      request.allowed = true;
+      send({ to: from, grant: key });
+    } else {
+      cancel(false);
+      start(desc, desc.kind !== "file");
+    }
+  }
+  $("accept").onclick = approve;
+  $("deny").onclick = () => cancel();
+  function consider({ kind, raw, key, base }, from, name) {
+    if (typeof key !== "string" || !valid(key)) return;
+    const reject = () => send({ to: from, denied: key });
+    if (request || base !== (item?.key || null)) return reject();
+    let desc;
+    if (["screen", "file"].includes(kind)) desc = { kind, key, from };
+    else {
+      if (kind !== "link" || typeof raw !== "string" || raw.length > 4096)
+        return reject();
+      try {
+        desc = { ...source(raw), raw, key };
+      } catch {
+        return reject();
+      }
+    }
+    schedule({ desc, key, from });
+    if (!item) return approve();
+    card.querySelector("p").textContent = t("request." + kind, { name, raw });
+    card.hidden = false;
+  }
   function stop() {
-    send({ stop: item?.key });
+    if (!item) return;
+    if (!host) return send({ to: "host", endShare: item.key });
+    if (saved) {
+      const { desc, time, subs: text, delay: shift, file } = saved;
+      start({ ...desc, key: token(), resume: time }, !desc.from, file);
+      if (text && subtitles(text)) {
+        subs = text;
+        offset(shift);
+        send({ subs, key: item.key });
+      }
+      return;
+    }
+    send({ stop: item.key });
     reset();
   }
   $("stop").onclick = stop;
   $("choose").onclick = $("change").onclick = () => {
     $("warning").textContent = "";
     $("url").value = "";
-    $("enqueue").hidden =
-      !host || !item?.raw || item.kind === "platform" || !ended.hidden;
+    $("enqueue").hidden = false;
     showQueue();
     $("picker").showModal();
   };
@@ -678,7 +773,7 @@ export function createPlayer({
   $("enqueue").onclick = () => {
     const raw = $("url").value.trim();
     try {
-      queue.push({ ...source(raw), raw, key: token() });
+      enqueue(raw);
       $("url").value = "";
       $("warning").textContent = "";
       showQueue();
@@ -700,7 +795,8 @@ export function createPlayer({
         if (service) return selectPlatform(service);
         throw err;
       }
-      start({ ...desc, raw, key: token() }, true);
+      if (host) start({ ...desc, raw, key: token() }, true);
+      else propose("link", raw);
       $("picker").close();
     } catch (err) {
       $("warning").textContent = err.message;
@@ -711,30 +807,51 @@ export function createPlayer({
   $("file").onchange = () => {
     const file = $("file").files[0];
     if (file) {
-      start({ kind: "file", key: token() }, true, file);
+      if (host) start({ kind: "file", key: token() }, true, file);
+      else propose("file", null, file);
       $("picker").close();
       $("file").value = "";
     }
   };
   return {
+    requestScreen() {
+      if (host) $("broadcast").showModal();
+      else propose("screen");
+    },
+    cancelScreen() {
+      if (!host && request?.kind === "screen" && !request.stream) {
+        send({ to: "host", cancel: request.key });
+        cancel(false);
+      }
+    },
     screen(stream) {
+      if (!host) {
+        if (!request?.allowed)
+          return stream.getTracks().forEach((track) => track.stop());
+        request.stream = stream;
+        send({ to: "host", ready: request.key });
+        return;
+      }
       start({ kind: "screen", key: token() }, true, stream);
     },
     studio() {
       start({ kind: "studio", key: token(), path: studio }, true);
     },
     get stream() {
-      return sharing;
+      return sharing || request?.stream;
     },
     remote: view,
     left(id) {
       tabs.left(id);
       if (waiting.delete(id)) hold();
-      if (item && !owns && shared() && item.from === id) reset();
+      if (request?.from === id) cancel(false);
+      if (saved?.desc.from === id) saved = null;
+      if (host && item?.from === id) stop();
     },
     online() {
-      if (owns && item) {
-        send({ item });
+      if (host) broadcastQueue();
+      if (item && (host || owns)) {
+        if (host) send({ item });
         if (subs) send({ subs, key: item.key });
         attach();
         publish();
@@ -742,12 +859,49 @@ export function createPlayer({
     },
     offline() {
       tabs.offline();
-      if (shared() || !owns) reset();
+      cancel(false);
+      if (!host) {
+        saved = null;
+        reset();
+      } else if (shared()) stop();
     },
-    close: reset,
+    close() {
+      cancel(false);
+      reset();
+    },
     receive(m, from, name) {
       tabs.receive(m, from);
-      if (m.item) {
+      if (host) {
+        if (m.enqueue) {
+          try {
+            enqueue(m.enqueue);
+          } catch {}
+        }
+        if (m.proposal) consider(m.proposal, from, name);
+        if (request?.from === from) {
+          if (m.cancel === request.key) cancel(false);
+          else if (m.ready === request.key && request.allowed) {
+            const { desc } = request;
+            cancel(false);
+            start(desc, false);
+          }
+        }
+        if (item?.from === from && m.endShare === item.key) stop();
+      } else if (from === "host") {
+        if (Array.isArray(m.queue)) {
+          queue.splice(0, queue.length, ...m.queue);
+          showQueue();
+        }
+        if (request && m.denied === request.key) {
+          cancel(false);
+          toast(t("request.no"));
+        }
+        if (request && m.grant === request.key) {
+          request.allowed = true;
+          $("broadcast").showModal();
+        }
+      }
+      if (!host && from === "host" && m.item) {
         const { kind, raw, key } = m.item;
         if (typeof key !== "string" || key === item?.key) return;
         if (kind === "platform") {
@@ -762,11 +916,20 @@ export function createPlayer({
           const { path } = m.item;
           if (studio && /^\/media\/live\/[0-9a-f]{32}$/.test(path))
             start({ kind, key, path }, false);
-        } else if (kind === "screen" || kind === "file")
-          start({ kind, key, from }, false);
-        else
+        } else if (kind === "screen" || kind === "file") {
+          const mine = m.item.from === self();
+          const file =
+            mine && (request?.file || request?.stream || saved?.file);
+          if (mine && !file) return;
+          if (request && request.key === key) request.stream = null;
+          start(
+            { kind, key, from: m.item.from || from, resume: m.item.resume },
+            mine,
+            file,
+          );
+        } else
           try {
-            start({ ...source(raw), raw, key }, false);
+            start({ ...source(raw), raw, key, resume: m.item.resume }, false);
           } catch {}
       }
       if (!item) return;

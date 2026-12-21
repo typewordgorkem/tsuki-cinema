@@ -39,6 +39,15 @@ export async function connect(secret, host, events, options = {}) {
   };
   function relayed(c, m) {
     const from = c.peer;
+    if (
+      guests.get(from) !== c ||
+      m.item ||
+      m.stop ||
+      m.queue ||
+      m.grant ||
+      m.denied
+    )
+      return;
     if (m.to && m.to !== "host") {
       const target = guests.get(m.to);
       if (target?.open) target.send({ ...m, from });
@@ -185,6 +194,9 @@ export async function connect(secret, host, events, options = {}) {
   });
   return {
     send,
+    get self() {
+      return peer.id;
+    },
     remove(guest) {
       const c = guests.get(guest);
       if (!host || !c) return;

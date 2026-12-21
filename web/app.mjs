@@ -325,6 +325,7 @@ if (host && !/^[0-9a-f]{32}$/.test(obs))
   localStorage.setItem("tsuki-obs", (obs = token().slice(0, 32)));
 const studio = live && (host ? "/media/live/" + obs : true);
 player = createPlayer({
+  self: () => room?.self,
   send,
   host,
   toast,

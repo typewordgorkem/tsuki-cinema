@@ -3,6 +3,8 @@ const { chromium } = require("playwright"),
 (async () => {
   const b = await chromium.launch({
     args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
       "--allow-loopback-in-peer-connection",
       "--disable-features=WebRtcHideLocalIpsWithMdns",
       "--autoplay-policy=no-user-gesture-required",
@@ -40,6 +42,10 @@ const { chromium } = require("playwright"),
         });
       });
     }
+    await g.addInitScript(() => {
+      navigator.mediaDevices.getDisplayMedia = () =>
+        navigator.mediaDevices.getUserMedia({ video: true });
+    });
     await h.goto(process.env.BASE || "http://127.0.0.1:8374/");
     await h.click("#invite");
     await g.goto(await h.inputValue("#address"));
@@ -68,9 +74,56 @@ const { chromium } = require("playwright"),
     await h.fill("#url", "https://www.netflix.com/watch/123");
     await h.click("#enqueue");
     assert(await h.isVisible("#warning"));
-    await h.fill("#url", "https://video.example/movie.webm#second");
-    await h.click("#enqueue");
     await h.click("#picker .close");
+    await g.click("#change");
+    await g.fill("#url", "https://video.example/movie.webm#second");
+    await g.click("#enqueue");
+    await h.waitForFunction(
+      () => document.querySelector("#queue").children.length === 1,
+    );
+    await g.fill("#url", "https://video.example/movie.webm#replacement");
+    await g.click("#urlForm button");
+    await h.click("#deny");
+    await g.waitForFunction(() =>
+      document.body.innerText.includes("İstek kapandı"),
+    );
+    await h.setInputFiles("#subsFile", {
+      name: "film.srt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("1\n00:00:00,000 --> 00:01:00,000\nTest caption\n"),
+    });
+    for (const cancel of [true, false]) {
+      await g.click("#cast");
+      await h.waitForSelector("#approval");
+      assert(!(await g.isVisible("#broadcast")));
+      await h.click("#accept");
+      if (cancel) {
+        await g.click("#broadcast .close");
+      } else {
+        await g.click("#display");
+        await h.waitForFunction(
+          () =>
+            document.querySelector("#film").srcObject?.videoWidth ||
+            (document.querySelector("#film").srcObject &&
+              document.querySelector("#film").videoWidth),
+        );
+        await g.click("#stop");
+      }
+      for (const p of [h, g]) {
+        await p.waitForFunction(() => {
+          const v = document.querySelector("#film");
+          return (
+            v.paused &&
+            Math.abs(v.currentTime - 5) < 0.3 &&
+            document.querySelector("#caption").innerText === "Test caption"
+          );
+        });
+        assert.equal(await p.locator("#queue li").count(), 1);
+      }
+    }
+    console.log(
+      "Guest queue, denial, cancellation and paused return with subtitles passed",
+    );
     await h.locator("#film").evaluate((v) => {
       v.currentTime = v.duration - 0.3;
       return v.play();

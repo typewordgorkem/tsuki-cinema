@@ -1,6 +1,29 @@
 // Every user-facing string lives here as [Turkish, English].
 // Static HTML uses data-i18n / data-i18n-attr; script code calls t().
 const D = {
+  "request.allow": ["İzin ver", "Allow"],
+  "request.reject": ["Reddet", "Decline"],
+  "request.wait": [
+    "Ev sahibinin onayı bekleniyor",
+    "Waiting for host approval",
+  ],
+  "request.no": [
+    "İstek kapandı. İçerik değişmedi.",
+    "Request closed. Nothing changed.",
+  ],
+  "request.screen": [
+    "{name} ekranını paylaşmak istiyor.",
+    "{name} wants to share their screen.",
+  ],
+  "request.file": [
+    "{name} bir dosya oynatmak istiyor.",
+    "{name} wants to play a file.",
+  ],
+  "request.link": [
+    "{name} yeni bir video açmak istiyor · {raw}",
+    "{name} wants to switch videos · {raw}",
+  ],
+  "queue.full": ["Sıra dolu", "Queue is full"],
   "lang.switch": ["Dili İngilizceye çevir", "Switch to Turkish"],
   close: ["Kapat", "Close"],
   "theme.light": ["Açık temaya geç", "Switch to light theme"],
@@ -160,7 +183,10 @@ const D = {
   float: ["Yüzen pencere", "Floating window"],
   "yt.ended": ["Video bitti", "The video has ended"],
   "subs.toggle": ["Altyazıyı göster veya gizle", "Show or hide subtitles"],
-  "subs.earlier": ["Altyazıyı 0,5 sn erken göster", "Show subtitles 0.5 s earlier"],
+  "subs.earlier": [
+    "Altyazıyı 0,5 sn erken göster",
+    "Show subtitles 0.5 s earlier",
+  ],
   "subs.later": ["Altyazıyı 0,5 sn geç göster", "Show subtitles 0.5 s later"],
   "subs.add": ["Altyazı ekle", "Add subtitles"],
   "subs.added": ["Altyazı herkese eklendi", "Subtitles added for everyone"],
@@ -247,14 +273,20 @@ const D = {
 
   "cast.title": ["Yayın aç", "Start streaming"],
   "cast.quality": ["Görüntü kalitesi", "Video quality"],
-  "cast.voice": ["360p · 15 FPS · Ses öncelikli", "360p · 15 FPS · Voice first"],
+  "cast.voice": [
+    "360p · 15 FPS · Ses öncelikli",
+    "360p · 15 FPS · Voice first",
+  ],
   "net.title": ["Bağlantı durumu", "Connection details"],
   "net.direct": ["Doğrudan", "Direct"],
   "net.relay": ["Aktarıcı", "Relay"],
   "net.rtt": ["Medya gidiş dönüşü {n} ms", "Media round trip {n} ms"],
   "net.chat": ["Mesaj gidiş dönüşü {n} ms", "Message round trip {n} ms"],
   "net.audio": ["Ses tamponu {n} ms", "Audio buffer {n} ms"],
-  "net.tip": ["Ses gecikiyorsa yayını 360p ile yeniden başlatmayı veya kamerayı kapatmayı dene. Bu değerler toplam ses gecikmesini göstermez.", "If voices lag, try restarting the stream at 360p or turning off the camera. These figures do not measure total voice delay."],
+  "net.tip": [
+    "Ses gecikiyorsa yayını 360p ile yeniden başlatmayı veya kamerayı kapatmayı dene. Bu değerler toplam ses gecikmesini göstermez.",
+    "If voices lag, try restarting the stream at 360p or turning off the camera. These figures do not measure total voice delay.",
+  ],
   "cast.eco": ["720p · 30 FPS · Hafif", "720p · 30 FPS · Light"],
   "cast.codec": ["Kodek", "Codec"],
   "cast.codecAuto": [
@@ -270,11 +302,11 @@ const D = {
   "cast.inputs": ["Ses girişlerini listele", "List audio inputs"],
   "cast.monitor": [
     "Ekran sesi için bir sanal ses girişi seç. Bu çıkıştaki her ses yayına gider. Yankıyı önlemek için görüşmeyi başka bir çıkışa yönlendir.",
-    "Choose a loopback input for screen audio. Everything on that output will be shared. Route the call to another output to prevent echo."
+    "Choose a loopback input for screen audio. Everything on that output will be shared. Route the call to another output to prevent echo.",
   ],
   "cast.script": [
     "dosyasını indirip terminalde bash game-audio.sh komutuyla çalıştır. Girişleri listele ve Tsuki_Game_Audio seç. Yayın boyunca terminali açık tut.",
-    "works with PipeWire-Pulse or PulseAudio. Download it, run bash game-audio.sh, list inputs and choose Tsuki_Game_Audio. Keep the terminal open while sharing."
+    "works with PipeWire-Pulse or PulseAudio. Download it, run bash game-audio.sh, list inputs and choose Tsuki_Game_Audio. Keep the terminal open while sharing.",
   ],
   "cast.sound": ["Oyun sesi", "Game sound"],
   "cast.soundAuto": ["Ekran veya sekme sesi", "Screen or tab audio"],
@@ -301,7 +333,7 @@ const D = {
   ],
   "cast.noSound": [
     "Tarayıcı ses göndermedi. Yayın çubuğundan Ses ekle’yi seçebilirsin.",
-    "The browser supplied no audio. Choose Add audio on the stream bar."
+    "The browser supplied no audio. Choose Add audio on the stream bar.",
   ],
   "cast.drm": [
     "Netflix gibi korumalı videolar ekran paylaşımında siyah görünebilir. Onlar için Film seç → sekme eşitlemeyi kullan.",
@@ -360,7 +392,10 @@ const D = {
   ],
   "queue.add": ["Sıraya ekle", "Add to queue"],
   "queue.remove": ["Kaldır", "Remove"],
-  "queue.only": ["Sıraya yalnızca odada oynatılabilen video bağlantıları eklenebilir.", "Only links that play inside the room can be queued."],
+  "queue.only": [
+    "Sıraya yalnızca odada oynatılabilen video bağlantıları eklenebilir.",
+    "Only links that play inside the room can be queued.",
+  ],
   "picker.watch": ["Birlikte izle", "Watch together"],
   "picker.note": [
     "YouTube, Vimeo ve Twitch burada oynar. Netflix gibi servisler gömülmeye izin vermediği için kendi sekmesinde açılır; herkes kendi hesabıyla girer.",
