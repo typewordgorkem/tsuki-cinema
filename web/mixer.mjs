@@ -33,12 +33,13 @@ function close() {
   panel.hidden = true;
   trigger.setAttribute("aria-expanded", "false");
 }
-trigger.onclick = () => {
+trigger.onclick = (e) => {
   if (!panel.hidden) return close();
   panel.hidden = false;
   trigger.setAttribute("aria-expanded", "true");
   observe();
   refresh();
+  if (!e.detail) $("mixClose").focus();
 };
 $("mixClose").onclick = () => {
   close();

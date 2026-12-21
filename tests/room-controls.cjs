@@ -372,6 +372,7 @@ async function mix(page, voice, film) {
     for (let n = 0; n < 3; n++) {
       const visitor = await join("Guest " + n, invite);
       await visitor.waitForSelector("body.online");
+      await visitor.click("#cam");
       visitors.push(visitor);
     }
     await host.waitForFunction(
@@ -388,7 +389,23 @@ async function mix(page, voice, film) {
       await fullscreen(host, true);
       {
         await reachable(host, "#own");
-        await reachable(host, ".peer:has(video.show)");
+        await reachable(host, ".peer:has(video.show) >> nth=0");
+      }
+      // All five fit without scrolling.
+      if (width !== 320 && height !== 320) {
+        await reachable(host, ".peer:has(video.show) >> nth=3");
+        assert(
+          await host.evaluate(() => {
+            const box = document.querySelector("#people");
+            return (
+              box.scrollHeight <= box.clientHeight + 1 &&
+              box.scrollWidth <= box.clientWidth + 1
+            );
+          }),
+          "People cut off at " + width,
+        );
+        if (process.env.SHOTS)
+          await host.screenshot({ path: process.env.SHOTS + width + ".png" });
       }
       await reachable(host, "#mix");
       await host.click("#mix");

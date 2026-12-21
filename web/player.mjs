@@ -269,6 +269,7 @@ export function createPlayer({
       video.onplaying =
         null;
     video.pause();
+    dropCopies();
     video.srcObject = null;
     video.removeAttribute("src");
     video.load();
@@ -383,16 +384,20 @@ export function createPlayer({
       e.metaKey ||
       e.altKey ||
       e.target.closest("input, textarea, select, dialog, [contenteditable]") ||
-      // Space on a focused button presses that button.
-      (e.key === " " && e.target.closest("button"))
+      // Space on a focused button presses that button, and on a focused video
+      // the browser's own controls already answer it.
+      (e.key === " " &&
+        (e.target.closest("button") || (e.target === video && video.controls)))
     )
       return;
-    if (e.key === "c" && lines.length) return $("captions").click();
-    if (e.key === "m") {
+    // Letters work with Caps Lock on.
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (key === "c" && lines.length) return $("captions").click();
+    if (key === "m") {
       e.preventDefault();
       return toggleMovie();
     }
-    if (e.key === "f") return $("wide").click();
+    if (key === "f") return $("wide").click();
     if (item.kind === "file" && !owns) {
       const action = {
         " ": "toggle",
@@ -401,7 +406,7 @@ export function createPlayer({
         ArrowRight: 5,
         j: -10,
         l: 10,
-      }[e.key];
+      }[key];
       if (action) {
         e.preventDefault();
         fileCommand(action);
@@ -410,8 +415,8 @@ export function createPlayer({
     }
     if (!ready || (shared() && !owns) || item.kind === "screen") return;
     const s = snapshot(),
-      step = { ArrowLeft: -5, ArrowRight: 5, j: -10, l: 10 }[e.key];
-    if (e.key === " " || e.key === "k") {
+      step = { ArrowLeft: -5, ArrowRight: 5, j: -10, l: 10 }[key];
+    if (key === " " || key === "k") {
       e.preventDefault();
       if (s.playing) yt ? yt.pauseVideo() : video.pause();
       else play();
@@ -549,13 +554,23 @@ export function createPlayer({
   function view() {
     const stream = item && streamOf(item.from);
     if (!stream || !shared() || owns) return;
-    if (video.srcObject === stream) return attachAudio();
+    // After this element has captured a file, Chrome ends whatever tracks it
+    // plays next as soon as it lets go of them, so play copies.
+    const tracks = stream.getTracks();
+    if (viewed.join() === tracks.map((t) => t.id).join()) return attachAudio();
+    dropCopies();
+    viewed = tracks.map((t) => t.id);
     video.hidden = false;
     // A live share has no timeline; a local pause would only freeze this view.
     video.controls = false;
-    video.srcObject = stream;
+    video.srcObject = new MediaStream(tracks.map((t) => t.clone()));
     attachAudio();
     play();
+  }
+  let viewed = [];
+  function dropCopies() {
+    if (viewed.length) video.srcObject?.getTracks().forEach((t) => t.stop());
+    viewed = [];
   }
   function start(desc, mine, file, advance = false) {
     cancel();
@@ -723,14 +738,22 @@ export function createPlayer({
   }
   let saved, currentFile, request, deadline;
   const card = $("approval");
-  function cancel(notify = true) {
+  // An open dialog makes the rest of the page inert, so the card joins it.
+  const place = () =>
+    (
+      document.querySelector("dialog[open]") || document.querySelector("main")
+    ).append(card);
+  for (const dialog of document.querySelectorAll("dialog"))
+    new MutationObserver(place).observe(dialog, { attributeFilter: ["open"] });
+  // A guest hears "declined" only when the host pressed Decline.
+  function cancel(notify = true, busy = true) {
     clearTimeout(deadline);
     card.hidden = true;
     const old = request;
     request = null;
     if (!old) return;
     old.stream?.getTracks().forEach((track) => track.stop());
-    if (host && notify) send({ to: old.from, denied: old.key });
+    if (host && notify) send({ to: old.from, denied: old.key, busy });
     if (!host && old.kind === "screen") $("broadcast").close();
   }
   function schedule(r) {
@@ -764,10 +787,10 @@ export function createPlayer({
     }
   }
   $("accept").onclick = approve;
-  $("deny").onclick = () => cancel();
+  $("deny").onclick = () => cancel(true, false);
   function consider({ kind, raw, key, base }, from, name) {
     if (typeof key !== "string" || !valid(key)) return;
-    const reject = () => send({ to: from, denied: key });
+    const reject = () => send({ to: from, denied: key, busy: true });
     if (request || base !== (item?.key || null)) return reject();
     let desc;
     if (["screen", "file"].includes(kind)) desc = { kind, key, from };
@@ -789,7 +812,13 @@ export function createPlayer({
   }
   function stop() {
     if (!item) return;
-    if (!host) return send({ to: "host", endShare: item.key });
+    if (!host) {
+      if (request) {
+        send({ to: "host", cancel: request.key });
+        cancel(false);
+      }
+      return send({ to: "host", endShare: item.key });
+    }
     if (saved) {
       const { desc, time, subs: text, delay: shift, file } = saved;
       start({ ...desc, key: token(), resume: time }, !desc.from, file);
@@ -962,11 +991,12 @@ export function createPlayer({
         }
         if (request && m.denied === request.key) {
           cancel(false);
-          toast(t("request.no"));
+          toast(t(m.busy ? "request.busy" : "request.no"));
         }
         if (request && m.grant === request.key) {
           request.allowed = true;
           expire(120000);
+          toast("");
           $("broadcast").showModal();
         }
       }

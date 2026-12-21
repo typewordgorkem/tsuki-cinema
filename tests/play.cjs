@@ -188,9 +188,7 @@ const { chromium } = require("playwright"),
     await h.waitForSelector("#approval");
     await late.click("#cast");
     await late.waitForFunction(() =>
-      document
-        .querySelector("#notice")
-        .innerText.includes("İsteğin kabul edilmedi"),
+      document.querySelector("#notice").innerText.includes("Şu an açılamadı"),
     );
     await h.click("#accept");
     await g.click("#display");

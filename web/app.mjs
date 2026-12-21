@@ -1,6 +1,6 @@
 import "./layout.mjs";
 import { voiceControl } from "./mixer.mjs";
-import { guide } from "./guide.mjs";
+import { guide, permission } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media, seats } from "./room.mjs";
@@ -26,7 +26,7 @@ status(...said);
 let hide;
 function toast(s) {
   $("notice").textContent = s;
-  $("notice").hidden = false;
+  $("notice").hidden = !s;
   clearTimeout(hide);
   hide = setTimeout(() => ($("notice").hidden = true), 4500);
 }
@@ -43,7 +43,7 @@ $("copy").onclick = async () => {
     toast(t("toast.copied"));
   } catch {
     $("address").select();
-    document.execCommand("copy");
+    if (document.execCommand("copy")) toast(t("toast.copied"));
   }
 };
 document
@@ -176,7 +176,12 @@ for (const [i, key] of ["cam", "mic"].entries())
       tour.done(key);
     } catch (err) {
       tour.blocked(key, err);
-      toast(t(i ? "mic.fail" : "cam.fail"));
+      // The guide with the instructions is outside the full-screen view.
+      toast(
+        document.fullscreenElement
+          ? permission(key, err)
+          : t(i ? "mic.fail" : "cam.fail"),
+      );
     } finally {
       $(key).disabled = false;
     }
@@ -184,6 +189,7 @@ for (const [i, key] of ["cam", "mic"].entries())
 function refresh() {
   const n = peers.size;
   document.body.classList.toggle("online", n > 0);
+  if (n) document.body.classList.remove("refused");
   document.body.classList.toggle("full", n >= seats);
   $("waiting").hidden = n > 0;
   document.body.dataset.people = String(n + 1);
@@ -377,9 +383,16 @@ room = await connect(secret, host, {
     talk.receive(m, name, from);
     player?.receive(m, from, name);
   },
-  offline: clear,
+  offline() {
+    const lost = peers.size && !host && !ended;
+    clear();
+    if (lost) toast(t("toast.lost"));
+  },
   busy() {
+    clearTimeout(hint);
+    document.body.classList.add("refused");
     status("status.full");
+    toast(t("toast.full"));
   },
   removed() {
     leave();
@@ -388,7 +401,14 @@ room = await connect(secret, host, {
     $("end").showModal();
   },
   error(type) {
-    status(type === "unavailable-id" ? "status.renew" : "status.failed");
+    // Once connected, a lost network keeps being retried.
+    status(
+      type === "unavailable-id"
+        ? "status.renew"
+        : room?.self
+          ? "status.again"
+          : "status.failed",
+    );
   },
 });
 document.addEventListener("click", () => {

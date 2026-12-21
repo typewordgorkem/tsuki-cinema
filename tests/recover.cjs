@@ -72,7 +72,9 @@ const { chromium } = require("playwright"),
     });
     await h.evaluate(() => pcs.forEach((pc) => pc.close()));
     await people(g, 0);
-    await g.waitForTimeout(9000);
+    await g.waitForSelector("#notice:has-text('Lost the connection')");
+    await g.waitForTimeout(8000);
+    assert.equal(await g.innerText("#status"), "Reconnecting…");
     assert.equal(await g.locator(".peer").count(), 0);
     await g.evaluate(() => (window.down = false));
     await people(g, 1);
@@ -108,13 +110,30 @@ const { chromium } = require("playwright"),
     await g.waitForSelector("#welcome");
     console.log("Share survived a guest reload");
 
-    // A guest shares, then switches to another window.
+    // A guest shares, then switches to another window. The host captured a
+    // file before, which once left every later share black.
+    if (process.env.MOVIE) {
+      await h.setInputFiles("#file", process.env.MOVIE);
+      await film(g, 240);
+      // Space after a click on the picture must not toggle twice.
+      const paused = () => h.locator("#film").evaluate((v) => v.paused);
+      await h.locator("#film").click({ position: { x: 200, y: 150 } });
+      const before = await paused();
+      await h.keyboard.press("Space");
+      await h.waitForTimeout(400);
+      assert.equal(await paused(), !before);
+      await h.click("#stop");
+      await g.waitForSelector("#welcome");
+    }
     await g.click("#cast");
     await g.click("#display");
     await film(h, 640);
     await g.evaluate(() => (window.shareWidth = 320));
+    // The request reaches a host who has a dialog open.
+    await h.click("#change");
     await g.click("#cast");
     await h.click("#accept");
+    await h.click("#picker .close");
     await g.click("#display");
     await film(h, 320);
     assert.equal(

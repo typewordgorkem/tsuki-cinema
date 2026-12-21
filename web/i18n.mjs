@@ -47,6 +47,10 @@ const D = {
     "Waiting for host approval",
   ],
   "request.no": ["İsteğin kabul edilmedi.", "Your request wasn’t accepted."],
+  "request.busy": [
+    "Şu an açılamadı. Yeniden isteyebilirsin.",
+    "That couldn’t open right now. You can ask again.",
+  ],
   "request.screen": [
     "{name} ekranını paylaşmak istiyor.",
     "{name} wants to share their screen.",
@@ -71,6 +75,15 @@ const D = {
   "status.joining": ["Odaya katılıyor…", "Joining the room…"],
   "status.people": ["{n} kişi odada", "{n} people in the room"],
   "status.left": ["Ayrıldın", "You left"],
+  "status.again": ["Yeniden bağlanıyor…", "Reconnecting…"],
+  "toast.lost": [
+    "Odayla bağlantı koptu. Yeniden bağlanıyor…",
+    "Lost the connection to the room. Reconnecting…",
+  ],
+  "toast.full": [
+    "Oda dolu. Yer açılırsa kendiliğinden katılacaksın.",
+    "The room is full. You’ll join by yourself when a seat opens.",
+  ],
   "status.full": ["Oda dolu", "The room is full"],
   "status.removed": [
     "Ev sahibi seni odadan çıkardı",
@@ -102,7 +115,6 @@ const D = {
   "guide.permHelp": ["İzin yardımı", "Permission help"],
   "guide.close": ["Kapat", "Close"],
   "guide.skipStep": ["Atla", "Skip"],
-  "guide.check": ["Bir sorun çıktı", "Something went wrong"],
   "guide.retry": ["Yeniden dene", "Try again"],
   "guide.granted": ["İzin verildi", "Permission granted"],
   "guide.grantedBody": [

@@ -82,8 +82,8 @@ document.addEventListener("pointerup", (e) => {
 
 // In full screen the controls leave a still room to the film.
 const busy =
-  ":has(#welcome:not([hidden]), #platformPanel:not([hidden]), #ended:not([hidden]), #unlock:not([hidden]), #approval:not([hidden]), #chat:not([hidden]), #mixer:not([hidden]), :focus-visible)";
-let resting, seen;
+  ":has(#welcome:not([hidden]), #platformPanel:not([hidden]), #ended:not([hidden]), #unlock:not([hidden]), #approval:not([hidden]), #chat:not([hidden]), #mixer:not([hidden]))";
+let resting, seen, tabbing;
 function wake() {
   seen = null;
   main.classList.remove("idle");
@@ -99,7 +99,11 @@ function wake() {
     );
 }
 function rest() {
-  if (main.matches(busy) || document.querySelector("dialog[open]"))
+  if (
+    (tabbing && main.matches(":has(:focus-visible)")) ||
+    main.matches(busy) ||
+    document.querySelector("dialog[open]")
+  )
     return wake();
   main.classList.add("idle");
 }
@@ -112,5 +116,10 @@ document.addEventListener("pointermove", (e) => {
   }
   wake();
 });
+// Escape hands focus back to a button without anyone looking for one.
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Tab" || e.key === "Escape") tabbing = e.key === "Tab";
+});
+document.addEventListener("pointerdown", () => (tabbing = false));
 for (const type of ["pointerdown", "keydown", "fullscreenchange"])
   document.addEventListener(type, wake, true);

@@ -55,6 +55,7 @@ export function guide(host) {
     const online = document.body.classList.contains("online"),
       playing = $("welcome").hidden,
       platform = !$("platformPanel").hidden;
+    if (document.body.classList.contains("refused")) return;
     if (playing && (!platform || $("platformPanel").dataset.linked === "true"))
       return;
     if (checking && !(host && !online && !copied)) return;
@@ -93,7 +94,7 @@ export function guide(host) {
   function problem() {
     return issue.granted
       ? [issue.id, "guide.granted", "guide.grantedBody", "guide.retry"]
-      : [issue.id, "guide.check", null, "guide.retry"];
+      : [issue.id, issue.id + ".fail", null, "guide.retry"];
   }
   function render() {
     focus?.classList.remove("guided");

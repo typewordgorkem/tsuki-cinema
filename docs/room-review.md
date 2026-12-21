@@ -45,6 +45,9 @@ The sender reduced picture quality to protect speech. The second run reported 18
 | Set a person to 20% and a shared film to 150%, then reload | Levels were lost and films stopped at 100% | Check the gain node and the element volume before and after the reload. |
 | Leave the mouse still in full screen | The toolbar stayed over the film and a click left Space bound to a button | Check the resting layout, how it wakes, and that keyboard focus keeps it visible. |
 | Start a film on an upright phone with cameras on | Cameras disappeared | Check that the camera is reachable at 390×844. |
+| Play a local file, then receive two shares from a guest | The second share stayed black in Chrome | Check the received picture after a file, a share and a second share. |
+| Ask for a share while the host has a dialog open | The request could not be clicked and expired | Accept the request from inside the open dialog. |
+| Fill the room with five cameras on | The fifth camera was cut off | Check that every tile is reachable at 1280×720, 390×844 and 844×390. |
 
 The congestion guard now waits for three late answers in a row instead of one. In two runs at 650 kbit/s the longest voice delay was 584 and 600 ms, against 487 to 602 ms in three runs without the change.
 
