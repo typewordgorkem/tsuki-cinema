@@ -11,3 +11,14 @@
 | Medium | Turn a phone sideways | Help and invitations disappear | Keep controls reachable and test at landscape widths. |
 | Medium | Pair the extension after a layout change | Recognition depends on unrelated selectors | Identify live rooms explicitly and exclude the preview. |
 | Medium | Push an edit to main | Pages can publish before browser checks finish | Require both browser jobs for the same revision. |
+
+## Bandwidth check
+
+Two local Chromium pages shared a synthetic high-motion screen. After warmup, an isolated namespace limited loopback to 650 kbit/s with 18 ms of one-way delay. Both runs requested 1080p60. Values are the longest observed delays in each 22-sample run. Missing samples are excluded from the maxima.
+
+| Run | Voice | Messages | Missing voice / messages |
+|---|---:|---:|---:|
+| Before earlier backoff | 4503 ms | 3512 ms | 5 / 2 |
+| With earlier backoff | 479 ms | 357 ms | 0 / 0 |
+
+The sender reduced picture quality to protect speech. The second run reported 180p at 7 FPS after congestion. This synthetic check does not predict a particular internet route. Run `RATE=650kbit CHECK_UI=1 bash tests/network.sh` to repeat it.

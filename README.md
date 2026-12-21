@@ -1,12 +1,12 @@
 # Tsuki 🌙
 
-[Open a room](https://typewordgorkem.github.io/tsuki-cinema/) · [Download Tsuki Sync](https://github.com/typewordgorkem/tsuki-cinema/releases/latest) · [Browser checks](https://github.com/typewordgorkem/tsuki-cinema/actions/workflows/test.yml)
+[Try the demo](https://typewordgorkem.github.io/tsuki-cinema/) · [Download Tsuki Sync](https://github.com/typewordgorkem/tsuki-cinema/releases/latest) · [Browser checks](https://github.com/typewordgorkem/tsuki-cinema/actions/workflows/test.yml)
 
-Watch a film or share a game with up to four guests. Video calls, chat and reactions stay in the room. The hosted site works without an account or a local server.
+Watch a film or share a game with up to four guests. Video calls, chat and reactions stay in the room. The public demo uses a local sample clip and simulated participants. It never joins a live room, requests device access or sends chat messages to a server. For a real session, use a private invitation or [run Tsuki](#self-hosting).
 
 ## Start a watch party
 
-1. [Open Tsuki](https://typewordgorkem.github.io/tsuki-cinema/), choose a nickname and avatar, then click **Invite**. Send the private link to your guests. The homepage creates a separate room each time.
+1. Open your Tsuki server, choose a nickname and avatar, then click **Invite**. Send the private link to your guests. The homepage creates a separate room each time.
 2. Keep the host tab open. If you reload it, send a new invitation. Guests can join with their camera and microphone off.
 3. Click **Choose a film**, paste a link and select **Watch together**. If the browser blocks playback with sound, click play once in that browser.
 
@@ -18,12 +18,20 @@ Click **?** for help or to restart the guide. Use the header to change the langu
 | --- | --- |
 | YouTube, Vimeo, Twitch channels and VODs | Each viewer loads an embedded player. The provider must allow embedding. Live channels have no shared seek position. |
 | Direct HTTPS MP4, WebM or M4V link | Each browser loads the same URL. Everyone needs access and a compatible codec. |
-| Local video file | The person who opens the file controls playback and streams it to the room. This requires browser support for `video.captureStream()`. |
+| Local video file | One browser streams the file. Everyone can play, pause and seek. This requires browser support for `video.captureStream()`. |
 | Netflix, Apple TV and other services with separate players | Each person opens the title in their own account. Use the countdown or [link the tabs](#link-the-tabs). |
 
-While a linked video plays in the room, the host can open **Choose a film** again, paste another link and select **Add to queue**. Repeat to add more videos. The next one starts for everyone when the current video ends. Choosing **Watch together** starts a new selection and clears the queue. The queue accepts individual video links.
+### Playback and queue
 
-For direct videos and local files, the person who selected the video can add an SRT or WebVTT file up to 600 KB. Each viewer can hide captions or adjust their timing in half-second steps.
+Everyone can play, pause and seek a supported movie. Open **Choose a film** and use **Add to queue** to append an individual video link without interrupting playback. The host can remove entries. When a movie ends, the host browser starts the next entry for everyone.
+
+When a guest wants to replace a playing title, the host can accept or decline. A screen share still needs the guest to select a source in the browser. Canceling leaves the movie running. When the share stops, the room returns to the paused movie with its captions and queue. Live streams have no fixed return position. A local file needs its sender to stay in the room. Separate provider tabs need Tsuki Sync for automatic pause and seek.
+
+For direct links, the host can add SRT or WebVTT captions up to 600 KB. For a local file, the sender can add them. Each viewer can hide captions or adjust their timing in half-second steps.
+
+### Arrange your view
+
+Start a movie to expand the stage. Open chat or the participants panel to make room alongside it on desktop. Drag the camera strip to a corner, press its move button to cycle corners, or resize it with the slider. Your layout stays on your device. On a narrow screen, open Participants to scroll through cameras below the movie.
 
 | Key | Action |
 | --- | --- |
@@ -99,7 +107,7 @@ Restrict access at the proxy if the site is private. Anyone who can access the s
 With Docker Desktop running, [the installer](deploy/macos/install.sh) runs Tsuki and MediaMTX in containers and installs the TURN relay as a login agent. Substitute your router's public IPv4 address and the Mac's LAN address. Pull updates and rerun the installer to upgrade.
 
 ```sh
-PUBLIC_IP=203.0.113.7 LAN_IP=192.168.1.146 deploy/macos/install.sh
+PUBLIC_IP=203.0.113.7 LAN_IP=192.168.50.10 deploy/macos/install.sh
 ```
 
 Proxy HTTPS to port 8374 on the Mac. Forward TCP and UDP port 3478 and UDP ports 49160–49200 for TURN. Forward UDP port 8189 for MediaMTX. The TURN secret lives in `~/.config/tsuki/turn-secret`.
@@ -112,7 +120,7 @@ For a separate coturn installation, set `TURN_URL` (for example `turn:turn.examp
 
 The invitation key is in the URL fragment. Keep the link private. The host can remove a participant, but someone who still has the link can reload and rejoin. Create a new room to invalidate the old invitation.
 
-The hosted site uses PeerJS Cloud for signaling. WebRTC may use third-party STUN or TURN infrastructure. Direct connections can expose IP addresses to other participants. Embedded players contact their providers. Tsuki does not record calls or store chat history. If Safari cannot connect on a local network, try granting microphone access.
+Live rooms use the signaling service on the same origin. The Pages demo has no signaling client. WebRTC may use third-party STUN or TURN infrastructure. Direct connections can expose IP addresses to other participants. Embedded players contact their providers. Tsuki does not record calls or store chat history. If Safari cannot connect on a local network, try granting microphone access.
 
 ## Development
 
@@ -126,6 +134,7 @@ npm start
 Run browser checks in a second terminal. See [the workflow](.github/workflows/test.yml) for the sample WebM, TURN and MediaMTX setup.
 
 ```sh
+./scripts/site.sh && node tests/demo.cjs
 npm run test:rtc
 node tests/ui.cjs
 WEBKIT=1 node tests/ui.cjs
