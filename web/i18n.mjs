@@ -247,6 +247,14 @@ const D = {
 
   "cast.title": ["Yayın aç", "Start streaming"],
   "cast.quality": ["Görüntü kalitesi", "Video quality"],
+  "cast.voice": ["360p · 15 FPS · Ses öncelikli", "360p · 15 FPS · Voice first"],
+  "net.title": ["Bağlantı durumu", "Connection details"],
+  "net.direct": ["Doğrudan", "Direct"],
+  "net.relay": ["Aktarıcı", "Relay"],
+  "net.rtt": ["Medya gidiş dönüşü {n} ms", "Media round trip {n} ms"],
+  "net.chat": ["Mesaj gidiş dönüşü {n} ms", "Message round trip {n} ms"],
+  "net.audio": ["Ses tamponu {n} ms", "Audio buffer {n} ms"],
+  "net.tip": ["Ses gecikiyorsa yayını 360p ile yeniden başlatmayı veya kamerayı kapatmayı dene. Bu değerler toplam ses gecikmesini göstermez.", "If voices lag, try restarting the stream at 360p or turning off the camera. These figures do not measure total voice delay."],
   "cast.eco": ["720p · 30 FPS · Hafif", "720p · 30 FPS · Light"],
   "cast.codec": ["Kodek", "Codec"],
   "cast.codecAuto": [

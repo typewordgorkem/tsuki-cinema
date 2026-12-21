@@ -95,9 +95,35 @@ const devices = [null, null];
 let offset = 0,
   best = Infinity;
 function ping() {
-  if (!host && peers.has("host")) send({ ping: Date.now(), to: "host" });
+  if (!host && peers.has("host"))
+    send({ ping: Date.now(), lastRtt: peers.get("host").control, to: "host" });
 }
-setInterval(ping, 30000);
+setInterval(ping, 3000);
+function showNetwork() {
+  if (!$("helpBox").open) return;
+  $("network").hidden = !peers.size;
+  $("paths").replaceChildren();
+  for (const peer of peers.values()) {
+    const stats = peer.rtc.network();
+    const parts = [peer.profile?.name || t("peer.name")];
+    if (Number.isFinite(stats?.rtt)) {
+      parts.push(
+        t(stats.relay ? "net.relay" : "net.direct"),
+        t("net.rtt", { n: stats.rtt }),
+      );
+    }
+    if (Number.isFinite(peer.control))
+      parts.push(t("net.chat", { n: peer.control }));
+    if (Number.isFinite(stats?.audio))
+      parts.push(t("net.audio", { n: stats.audio }));
+    const line = document.createElement("p");
+    line.textContent = parts.join(" · ");
+    $("paths").append(line);
+  }
+}
+setInterval(showNetwork, 1000);
+for (const id of ["info", "helpGuide"])
+  $(id).addEventListener("click", () => queueMicrotask(showNetwork));
 const build = document.baseURI.match(/\/v\/(\w+)\//)?.[1] || "dev";
 let warned = false;
 const peers = new Map();
@@ -106,6 +132,8 @@ const state = (to) => send({ av: devices.map(Boolean), to });
 // One connection per participant: every upload is encoded once per viewer.
 const mesh = {
   update(i, track) {
+    if (i === 2 && !track)
+      this.setLimits({ maxBitrate: 16000000, maxFramerate: 60 });
     for (const p of peers.values()) p.rtc.update(i, track);
   },
   setLimits(next) {
@@ -119,7 +147,7 @@ const mesh = {
 function tune() {
   if (!limits) return;
   const max = limits.maxBitrate;
-  const maxBitrate = Math.round(Math.max(max / (peers.size || 1), max * 0.4));
+  const maxBitrate = Math.round(max / (peers.size || 1));
   for (const p of peers.values()) p.rtc.setLimits({ ...limits, maxBitrate });
 }
 // Button names follow the language and whether the device is on.
@@ -330,11 +358,19 @@ room = await connect(secret, host, {
       p.video.classList.toggle("show", !!m.av[0]);
       p.tile.querySelector(".mic").hidden = !!m.av[1];
     }
+    if (
+      host &&
+      Number.isFinite(m.lastRtt) &&
+      m.lastRtt >= 0 &&
+      m.lastRtt < 60000
+    )
+      p.control = Math.round(m.lastRtt);
     if (host && Number.isFinite(m.ping))
       send({ pong: m.ping, at: Date.now(), to: from });
     if (!host && from === "host" && Number.isFinite(m.pong)) {
       const now = Date.now(),
         rtt = now - m.pong;
+      p.control = rtt;
       // Keep the sample with the shortest round trip; let it age slowly.
       if (rtt >= 0 && rtt <= best + 20) {
         best = Math.min(best, rtt);

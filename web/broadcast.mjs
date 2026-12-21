@@ -127,7 +127,7 @@ export function broadcast({ player, toast, link, studio }) {
   };
   async function start(useOBS) {
     const [height, fps] = $("quality").value.split("-").map(Number);
-    const width = height === 1080 ? 1920 : 1280;
+    const width = Math.round((height * 16) / 9);
     const size = {
       width: { ideal: width, max: width },
       height: { ideal: height, max: height },
@@ -178,13 +178,20 @@ export function broadcast({ player, toast, link, studio }) {
         stream.getAudioTracks().some((t) => t.readyState === "live");
       if (!hasSound() && selected !== "none") toast(t("cast.noSound"));
       const codec = $("codec").value || (await hardware(width, height, fps));
+      picker.close();
+      player.screen(stream);
       link()?.setLimits({
         codec,
         maxFramerate: fps,
-        maxBitrate: height === 1080 ? 16000000 : fps === 60 ? 5500000 : 2900000,
+        maxBitrate:
+          height === 360
+            ? 320000
+            : height === 1080
+              ? 16000000
+              : fps === 60
+                ? 5500000
+                : 2900000,
       });
-      picker.close();
-      player.screen(stream);
       async function stats() {
         if (player.stream !== stream) return;
         $("addSound").hidden = hasSound() || selected === "none";

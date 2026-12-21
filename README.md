@@ -68,7 +68,9 @@ Choose **Tsuki_Game_Audio** in the audio input list. Leave the terminal open and
 
 ### Quality and OBS
 
-The default target is 1080p60 with a 16 Mbit/s bitrate cap per connection. Actual resolution, frame rate and codec appear on the stream bar when available. Automatic codec selection looks for hardware-efficient encoding. With several viewers, each outgoing connection uses upload capacity. Try 720p60 or 720p30 if the stream stutters.
+The default target is 1080p60 with a 16 Mbit/s video budget shared across viewers. Each connection starts at a lower rate and backs off when round-trip times rise. Actual resolution, frame rate and codec appear on the stream bar when available. Automatic codec selection looks for hardware-efficient encoding. With several viewers, each outgoing connection uses upload capacity. Try 720p60 or 720p30 if the stream stutters.
+
+If voices or chat messages lag during a share, restart it with **360p · 15 FPS · Voice first**. This caps shared video at 320 kbit/s. Camera and audio use additional bandwidth. Open **? → Connection details** to compare the media and message round trips with the recent audio buffer time. These numbers are separate measurements. None measures the full delay between speaking and hearing a voice.
 
 * **OBS Virtual Camera** works with the regular browser broadcast. Start the virtual camera, list the devices in Tsuki and select the camera. Choose a separate audio input for the scene.
 * **OBS over WHIP** requires a self-hosted MediaMTX relay. Select WHIP in OBS, paste the server address from Tsuki and leave the bearer token empty. Choose a hardware H.264 encoder if available. Start streaming in OBS and select **Show the OBS stream in the room**. The address stays the same for this host browser. MediaMTX distributes the encoded stream to viewers over WHEP.
@@ -137,6 +139,8 @@ MOVIE=/tmp/movie.webm node tests/play.cjs
 MOVIE=/tmp/movie.webm node tests/sync.cjs
 MOVIE=/tmp/movie.webm node tests/extension.cjs
 ```
+
+Run `node tests/network.cjs` to measure synthetic microphone tones and chat delivery between two browser pages on one machine. On Linux with unprivileged user namespaces and iproute2, run `RATE=650kbit bash tests/network.sh` to simulate a sudden bandwidth drop and repeat with `QUALITY=360-15`. The test uses an isolated loopback network with an 18 ms one-way delay. A null sample means the tone or message was not observed.
 
 Live provider tests need internet access. Run `node tests/youtube.cjs`, `node tests/quality.cjs` and `node tests/embeds.cjs` (Google Chrome required for the last one). The OBS test in `tests/studio.cjs` needs FFmpeg, MediaMTX and a server started with `MEDIA_URL`. The synthetic motion test in `tests/motion.cjs` also accepts `HEIGHT=720`.
 

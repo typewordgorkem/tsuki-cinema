@@ -1,3 +1,4 @@
+import { videoBudget, connectionStats } from "./network.mjs";
 import { local, relay } from "./mode.mjs";
 import { sign, token, valid } from "./core.mjs";
 // Guests prove the invitation to the host, which relays room messages and
@@ -219,17 +220,49 @@ export function media(host, send, remote, fail, iceServers) {
   };
   pc.ontrack = (e) => {
     const index = pc.getTransceivers().indexOf(e.transceiver) >> 1;
+    if (index === 0 && "jitterBufferTarget" in e.receiver) {
+      try {
+        e.receiver.jitterBufferTarget = 30;
+      } catch {}
+    }
     streams[index].addTrack(e.track);
     remote(index, streams[index]);
   };
   let limits = { maxBitrate: 16000000, maxFramerate: 60 };
+  let budget = videoBudget(),
+    cap = 1800000,
+    previous,
+    stats,
+    sampling = false;
+  async function sample() {
+    if (sampling || pc.connectionState !== "connected") return;
+    sampling = true;
+    try {
+      const report = await pc.getStats();
+      stats = connectionStats(report, previous);
+      previous = report;
+      if (!tracks[2]) return;
+      const next = budget(limits.maxBitrate, stats.rtt, stats.available);
+      if (cap !== next) {
+        cap = next;
+        await tune();
+      }
+    } catch {
+      // Some browsers do not expose a selected candidate pair.
+    } finally {
+      sampling = false;
+    }
+  }
+  const monitor = setInterval(sample, 1000);
   async function tune() {
     const sender = pc.getTransceivers()[2]?.sender;
     if (!sender?.track) return;
     const config = sender.getParameters();
     if (!config.encodings?.length) return;
     const { codec, ...rest } = limits;
-    Object.assign(config.encodings[0], rest);
+    Object.assign(config.encodings[0], rest, {
+      maxBitrate: Math.min(rest.maxBitrate, cap),
+    });
     // Pick among the codecs both sides agreed on, without renegotiating.
     const match = codec
       ? config.codecs?.find(
@@ -240,7 +273,10 @@ export function media(host, send, remote, fail, iceServers) {
       : null;
     if (match) config.encodings[0].codec = match;
     else delete config.encodings[0].codec;
-    config.degradationPreference = "maintain-resolution";
+    config.degradationPreference =
+      config.encodings[0].maxBitrate < 1800000
+        ? "balanced"
+        : "maintain-resolution";
     await sender.setParameters(config).catch(() => {});
   }
   async function replace(i) {
@@ -249,6 +285,14 @@ export function media(host, send, remote, fail, iceServers) {
     try {
       await sender.replaceTrack(tracks[i]);
       if (i === 2) await tune();
+      if (i !== 2 && sender.track) {
+        const params = sender.getParameters(),
+          encoding = params.encodings?.[0];
+        if (!encoding) return;
+        if (i === 0) encoding.maxBitrate = 320000;
+        else encoding.priority = "high";
+        await sender.setParameters(params).catch(() => {});
+      }
     } catch {
       if (pc.connectionState !== "closed") fail();
     }
@@ -268,7 +312,14 @@ export function media(host, send, remote, fail, iceServers) {
     describe().catch(fail);
   }
   return {
+    network() {
+      return stats;
+    },
     update(i, track) {
+      if (i === 2 && !track) {
+        cap = 1800000;
+        budget = videoBudget();
+      }
       tracks[i] = track || null;
       if (ready) replace(i);
     },
@@ -303,6 +354,7 @@ export function media(host, send, remote, fail, iceServers) {
       sync();
     },
     close() {
+      clearInterval(monitor);
       pc.close();
     },
   };
