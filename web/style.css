@@ -1844,7 +1844,33 @@ main.noTiles:has(#chat[hidden]) #dock {
   }
   main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #people {
     flex: auto;
-    grid-auto-rows: clamp(98px, calc(var(--camera) * 0.6), 180px);
+    grid-auto-rows: auto;
+  }
+  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden])
+    .tile:has(video.show) {
+    height: clamp(98px, calc(var(--camera) * 0.6), 180px);
+  }
+  /* Over the film, people without a camera need only their name. */
+  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden])
+    .tile:not(:has(video.show)) {
+    height: 34px;
+    border-radius: 11px;
+    aspect-ratio: auto;
+    background: #1d1e25e0 !important;
+    :is(.avatar, .peerTools, #ownEdit) {
+      display: none;
+    }
+    label,
+    > span {
+      inset: 0 auto 0 0;
+      padding: 0 10px;
+      background: none;
+      display: flex;
+      align-items: center;
+    }
+    > span {
+      inset: 0 0 0 auto;
+    }
   }
   #dock:not(:has(#chat:not([hidden]))) #moveTiles {
     display: flex;
@@ -1934,7 +1960,10 @@ main.noTiles:has(#chat[hidden]) #dock {
   main:not(.pinned) #cameraTools {
     display: none !important;
   }
-  main:has(#welcome[hidden]):not(.pinned):has(#chat[hidden]) #dock {
+  main:has(#welcome[hidden]):not(.pinned):not(:has(.tile video.show)):has(
+      #chat[hidden]
+    )
+    #dock {
     display: none;
   }
   #participants {
@@ -2519,5 +2548,82 @@ main:fullscreen {
   }
   :is(main:fullscreen, body.expanded main) #dock #people {
     height: clamp(98px, 22dvh, 150px);
+  }
+}
+
+#stage:has(#fileControls:not([hidden])) #caption {
+  bottom: max(12%, 54px);
+}
+#notice {
+  z-index: 20;
+}
+main:not(.pinned):has(:is(#subTools, #subs):not([hidden]))
+  #dock[data-corner="1"] {
+  top: 100px !important;
+  max-height: calc(100% - 180px) !important;
+}
+@media (min-width: 681px) {
+  :is(main:fullscreen, body.expanded main) #notice {
+    top: 70px;
+    bottom: auto;
+  }
+}
+
+/* Full screen gives the whole display to the film once the room is still. */
+main.idle {
+  cursor: none;
+  gap: 0;
+}
+:is(main:fullscreen, body.expanded main).idle {
+  padding: 0;
+}
+main.idle :is(nav, #cameraTools, #fileControls, #streamBar, #subTools, #subs) {
+  display: none;
+}
+/* Catches the pointer that an embedded player would keep to itself. */
+main.idle:has(iframe)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+}
+@media (orientation: landscape) {
+  html[data-tsuki="room"] main.idle.idle #stage {
+    height: 100dvh;
+    border-radius: 0;
+  }
+}
+
+/* Controls that sit on a dark surface in both themes. */
+.light
+  :is(#subTools, #streamBar, #approval)
+  button:not([aria-pressed="true"], #stop) {
+  background: #2f303d;
+  color: #fff;
+}
+.light
+  :is(
+    #platformPanel a,
+    #howSync,
+    #setup a,
+    #setup code,
+    #syncStatus,
+    #warning
+  ) {
+  color: #a5463c;
+}
+/* :not(#main) only outranks the light toolbar's own rules. */
+.light :is(main:fullscreen, body.expanded main):not(#main) {
+  background: #0b0c12;
+  > nav {
+    background: #1d1e25;
+    color: #eee;
+  }
+  > nav :is(button, #wide):not([aria-pressed="true"], [aria-expanded="true"]) {
+    background: #2f303d;
+    color: #fff;
+  }
+  > nav #exit {
+    background: #742639;
   }
 }

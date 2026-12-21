@@ -59,11 +59,58 @@ $("wide").onclick = async () => {
   if (document.fullscreenElement) return document.exitFullscreen();
   if (document.body.classList.contains("expanded")) {
     document.body.classList.remove("expanded");
-    return;
+    return wake();
   }
   try {
     await main.requestFullscreen();
   } catch {
     document.body.classList.toggle("expanded");
+    wake();
   }
 };
+
+// A button pressed with the pointer lets go of the keyboard afterwards, so
+// Space, K, M and F keep working on the film. Keyboard users keep their focus.
+document.addEventListener("click", (e) => {
+  const el = document.activeElement;
+  if (e.detail && el?.closest("main button")) el.blur();
+});
+document.addEventListener("pointerup", (e) => {
+  if (e.target.matches?.('main input[type="range"]'))
+    setTimeout(() => e.target.blur());
+});
+
+// In full screen the controls leave a still room to the film.
+const busy =
+  ":has(#welcome:not([hidden]), #platformPanel:not([hidden]), #ended:not([hidden]), #unlock:not([hidden]), #approval:not([hidden]), #chat:not([hidden]), #mixer:not([hidden]), :focus-visible)";
+let resting, seen;
+function wake() {
+  seen = null;
+  main.classList.remove("idle");
+  clearTimeout(resting);
+  if (
+    document.fullscreenElement === main ||
+    document.body.classList.contains("expanded")
+  )
+    // Movement inside an embedded player is invisible here, so wait longer.
+    resting = setTimeout(
+      rest,
+      main.matches(":has(iframe:hover)") ? 8000 : 3000,
+    );
+}
+function rest() {
+  if (main.matches(busy) || document.querySelector("dialog[open]"))
+    return wake();
+  main.classList.add("idle");
+}
+document.addEventListener("pointermove", (e) => {
+  // Hiding the controls moves the page under a still pointer.
+  if (main.classList.contains("idle")) {
+    const [x, y] = seen || [];
+    seen = [e.clientX, e.clientY];
+    if (x === undefined || (x === e.clientX && y === e.clientY)) return;
+  }
+  wake();
+});
+for (const type of ["pointerdown", "keydown", "fullscreenchange"])
+  document.addEventListener(type, wake, true);

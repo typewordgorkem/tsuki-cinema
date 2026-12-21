@@ -167,6 +167,11 @@ const { chromium, webkit } = require("playwright"),
       before ? "dark" : "light",
     );
     await h.click("#theme");
+    // Without a choice the page follows the system, also while it is open.
+    await g.emulateMedia({ colorScheme: "light" });
+    await g.waitForSelector("html.light");
+    await g.emulateMedia({ colorScheme: "dark" });
+    await g.waitForSelector("html:not(.light)");
     for (const [width, height] of [
       [1350, 820],
       [320, 668],
@@ -208,6 +213,18 @@ const { chromium, webkit } = require("playwright"),
           "rgb(255, 224, 216)",
         );
       }
+      // White-on-dark controls over the film stay readable in light theme.
+      await h.evaluate(() => document.documentElement.classList.add("light"));
+      for (const id of ["later", "addSound", "accept", "deny"])
+        assert.equal(
+          await h.evaluate(
+            (id) =>
+              getComputedStyle(document.getElementById(id)).backgroundColor,
+            id,
+          ),
+          "rgb(47, 48, 61)",
+          id,
+        );
       await g.click("#cam");
       await h.waitForSelector(".peer video.show", { state: "detached" });
     }

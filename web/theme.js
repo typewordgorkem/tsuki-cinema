@@ -18,6 +18,11 @@
       ? saved === "light"
       : matchMedia("(prefers-color-scheme: light)").matches,
   );
+  // Follow the system until the visitor picks a theme.
+  matchMedia("(prefers-color-scheme: light)").addEventListener(
+    "change",
+    (e) => localStorage.getItem("tsuki-theme") || set(e.matches),
+  );
   addEventListener("DOMContentLoaded", () => {
     set(root.classList.contains("light"));
     document.getElementById("theme").onclick = () => {

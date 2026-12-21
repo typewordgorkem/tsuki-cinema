@@ -197,6 +197,58 @@ async function mix(page, voice, film) {
       "Independent file and voice levels passed in fullscreen in both profiles",
     );
 
+    // Full screen clears the controls from a still room, never the cameras.
+    await fullscreen(guest, true);
+    await guest.click("#mic");
+    await guest.click("#mic");
+    await guest.waitForSelector("main.idle", { timeout: 6000 });
+    assert(await guest.locator("nav").isHidden());
+    await reachable(guest, ".peer:has(video.show)");
+    const { height } = guest.viewportSize();
+    assert.equal(
+      await guest.locator("#stage").evaluate((el) => el.offsetHeight),
+      height,
+    );
+    await guest.mouse.move(300, 300, { steps: 3 });
+    await guest.mouse.move(340, 330, { steps: 3 });
+    await reachable(guest, "#mix");
+    // Space belongs to the film, not to the button clicked last.
+    const paused = () => host.locator("#film").evaluate((v) => v.paused);
+    const before = await paused();
+    await guest.click("#mic");
+    await guest.click("#mic");
+    await guest.keyboard.press("Space");
+    await host.waitForFunction(
+      (before) => document.querySelector("#film").paused !== before,
+      before,
+    );
+    await guest.waitForTimeout(400);
+    assert.equal(await guest.getAttribute("#mic", "aria-pressed"), "true");
+    // Someone tabbing through the controls keeps them on screen.
+    await guest.keyboard.press("Space");
+    await guest.keyboard.press("Tab");
+    await guest.waitForTimeout(3600);
+    assert(await guest.locator("nav").isVisible());
+    // Messages show up inside the full-screen element.
+    await host.click("#talk");
+    await host.fill("#chatText", "Hello");
+    await host.press("#chatText", "Enter");
+    await host.click("#chatClose");
+    await guest.waitForSelector("#notice:has-text('Hello')");
+    assert(
+      await guest
+        .locator("#notice")
+        .evaluate((el) => document.fullscreenElement.contains(el)),
+    );
+    await fullscreen(guest, false);
+    console.log("Full screen rests, wakes and keeps the keyboard on the film");
+
+    // An upright phone keeps the open cameras next to the film.
+    const size = guest.viewportSize();
+    await guest.setViewportSize({ width: 390, height: 844 });
+    await reachable(guest, ".peer:has(video.show)");
+    await guest.setViewportSize(size);
+
     // A quiet file can go past 100% while a loud friend stays low.
     if (process.env.MOVIE) {
       await guest.click("#mix");
