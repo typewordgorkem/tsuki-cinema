@@ -14,16 +14,21 @@
   // Netflix stops with an error when currentTime is set; it seeks through its own player.
   const netflix = /(^|\.)netflix\.com$/.test(location.hostname);
   let video,
-    ignore = 0,
+    echo,
     last = 0;
   function publish(e) {
     const pulse = e.type === "timeupdate";
     if (
       e.target !== video ||
-      Date.now() < ignore ||
+      (echo &&
+        Date.now() < echo.until &&
+        !video.paused === echo.playing &&
+        (e.type !== "seeked" ||
+          Math.abs(video.currentTime - echo.time) < 0.5)) ||
       (pulse && (video.paused || Date.now() - last < 5000))
     )
       return;
+    echo = null;
     last = Date.now();
     send({ time: video.currentTime, playing: !video.paused, pulse });
   }
@@ -45,14 +50,17 @@
     }
     follow();
     const v = video;
-    // Every frame gets the command; only one holding the film answers it.
+
     if (!v) {
-      if (window === top && !document.querySelector("iframe"))
-        send({ blocked: true });
+      send({ blocked: true });
       return;
     }
     if (v.readyState < 1) {
       send({ blocked: true });
+      return;
+    }
+    if (m.snapshot) {
+      send({ time: v.currentTime, playing: !v.paused, pulse: true });
       return;
     }
     // Live streams such as Twitch channels only play and pause.
@@ -60,7 +68,7 @@
       Number.isFinite(v.duration) &&
       Math.abs(v.currentTime - m.time) > (m.playing ? 1.4 : 0.25);
     if (!seek && m.playing === !v.paused) return;
-    ignore = Date.now() + 650;
+    echo = { playing: m.playing, time: m.time, until: Date.now() + 650 };
     try {
       if (seek && netflix)
         window.postMessage(
@@ -78,8 +86,7 @@
   const timer = setInterval(follow, 1000);
   chrome.runtime.onMessage.addListener(receive);
   // Embedded players and ads come and go; only leaving the page unbinds it.
-  if (window === top)
-    window.addEventListener("pagehide", () => send({ unload: true }), {
-      signal: ctl.signal,
-    });
+  window.addEventListener("pagehide", () => send({ unload: true }), {
+    signal: ctl.signal,
+  });
 })();

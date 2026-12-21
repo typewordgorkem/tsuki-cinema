@@ -58,6 +58,13 @@ export function platformControls(send, host, toast) {
         : t("platform.you") + " · " + t("platform.moreWait")
       : t("platform.noAddon");
   }
+  function syncHost() {
+    if (host && linked && paired.size)
+      window.postMessage(
+        { channel: "tsuki-to-tab", snapshot: true },
+        location.origin,
+      );
+  }
   function count() {
     clearInterval(countdown);
     let n = 3;
@@ -97,6 +104,7 @@ export function platformControls(send, host, toast) {
     }
     if (typeof m.attached === "boolean") {
       linked = m.attached;
+      syncHost();
       send({ paired: key, active: linked });
       label();
     }
@@ -153,8 +161,10 @@ export function platformControls(send, host, toast) {
       if (!key) return;
       if (m.count === key) count();
       if (m.paired === key) {
-        if (m.active) paired.add(from);
-        else paired.delete(from);
+        if (m.active) {
+          paired.add(from);
+          syncHost();
+        } else paired.delete(from);
         if (!m.reply) send({ paired: key, active: linked, reply: true });
         label();
       }

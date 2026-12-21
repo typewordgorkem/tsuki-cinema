@@ -19,8 +19,8 @@
         e.data?.channel !== "tsuki-to-tab"
       )
         return;
-      const { time, playing, check } = e.data;
-      send({ time, playing, check });
+      const { time, playing, check, snapshot } = e.data;
+      send({ time, playing, check, snapshot });
     },
     { signal: ctl.signal },
   );

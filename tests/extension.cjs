@@ -45,7 +45,7 @@ const { chromium } = require("playwright"),
         html(
           ctxs.length === 1
             ? '<video src="/test.webm" controls></video>'
-            : '<iframe src="http://localhost:8374/ad"></iframe><iframe src="/inner" width="640" height="360"></iframe>',
+            : '<video width="60" height="40" src="/test.webm"></video><iframe src="http://localhost:8374/ad"></iframe><iframe src="/inner" width="640" height="360"></iframe>',
         ),
       );
       await film.route("**/inner", html(shadow));
@@ -76,6 +76,7 @@ const { chromium } = require("playwright"),
     await a.room.waitForSelector("body.online");
     await a.room.click("#choose");
     await a.room.click("#anySite");
+    await a.film.locator("video").evaluate((v) => (v.currentTime = 2));
     for (const p of [a, b]) {
       await p.room.waitForSelector("#platformPanel");
       await p.worker.evaluate(async () => {
@@ -99,10 +100,15 @@ const { chromium } = require("playwright"),
         await side.film.waitForTimeout(100);
       assert.ok(ok(await state(side)), JSON.stringify(await state(side)));
     };
+    await until(b, (s) => s.paused && Math.abs(s.t - 2) < 0.3);
     await player(a)
       .locator("video")
       .evaluate((v) => v.play());
-    await until(b, (s) => s.t > 0.9);
+    await until(b, (s) => !s.paused && s.t > 2.1);
+    assert(
+      await b.film.locator("video").evaluate((v) => v.paused),
+      "preview must stay paused",
+    );
     await player(b)
       .locator("video")
       .evaluate((v) => v.pause());

@@ -16,17 +16,23 @@ async function bind(tab) {
         document.title === "Tsuki"
       )
         return "room";
-      const deep = (root) =>
-        [...root.querySelectorAll("*")].some(
-          (el) =>
-            el instanceof HTMLVideoElement ||
-            (el.shadowRoot && deep(el.shadowRoot)),
-        );
-      return deep(document) ? "film" : "empty";
+      let area = -1;
+      function scan(root) {
+        for (const el of root.querySelectorAll("*")) {
+          if (el instanceof HTMLVideoElement)
+            area = Math.max(area, el.clientWidth * el.clientHeight);
+          else if (el.shadowRoot) scan(el.shadowRoot);
+        }
+      }
+      scan(document);
+      return area;
     },
   });
-  const roles = found.map((f) => f.result);
-  const role = ["room", "film"].find((r) => roles.includes(r)) || "empty";
+  const roomPage = found.some((f) => f.frameId === 0 && f.result === "room");
+  const player = found
+    .filter((f) => Number.isFinite(f.result) && f.result >= 0)
+    .sort((a, b) => b.result - a.result)[0];
+  const role = roomPage ? "room" : player ? "film" : "empty";
   if (role === "empty" || (role === "film" && !room)) {
     await badge(
       id,
@@ -39,9 +45,8 @@ async function bind(tab) {
   }
   const old = role === "room" ? room : film;
   if (old) await detach(old);
-  await chrome.storage.session.set({ [role]: id });
   await chrome.scripting.executeScript({
-    target: { tabId: id, allFrames: role === "film" },
+    target: { tabId: id, frameIds: [role === "film" ? player.frameId : 0] },
     files: [role + ".js"],
   });
   if (
@@ -53,6 +58,7 @@ async function bind(tab) {
       files: ["netflix.js"],
       world: "MAIN",
     });
+  await chrome.storage.session.set({ [role]: id });
   await badge(
     id,
     role === "room" ? chrome.i18n.getMessage("badgeRoom") : "▶",
@@ -96,6 +102,7 @@ chrome.runtime.onMessage.addListener((m, sender) => {
     return;
   }
   chrome.storage.session.get(["room", "film"]).then(({ room, film }) => {
+    if (id === room && m.snapshot) return notify(film, { snapshot: true });
     if (id === room && m.check) return notify(room, { attached: !!film });
     if (id === film && m.blocked) return notify(room, { blocked: true });
     if (
