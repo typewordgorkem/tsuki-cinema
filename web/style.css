@@ -377,10 +377,11 @@ hr {
   font-size: clamp(16px, 2vw, 34px);
   pointer-events: none;
 }
+#subTools,
 #subs {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  left: 12px;
+  top: 12px;
   z-index: 2;
 }
 main:fullscreen {
@@ -1453,5 +1454,50 @@ dialog h3 {
   #cast svg,
   #change svg {
     display: none;
+  }
+}
+
+#subTools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 12px;
+  background: #11121cef;
+  color: white;
+  padding: 3px;
+  font-size: 12px;
+}
+#subTools button {
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+#delay {
+  min-width: 42px;
+  text-align: center;
+}
+#subTools:not([hidden]) ~ #subs {
+  top: 58px;
+  font-size: 12px;
+  height: 32px;
+}
+@media (max-width: 630px) {
+  #stage:has(#subs:not([hidden])) #stats {
+    display: none;
+  }
+  #stage:has(#subs:not([hidden])) #streamBar {
+    padding: 0;
+  }
+  #stage:has(#subTools:not([hidden])) #shareVolume {
+    width: 88px;
+  }
+  #stop,
+  #subs {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  #stage:has(#subs:not([hidden])) #stop {
+    max-width: 88px;
   }
 }

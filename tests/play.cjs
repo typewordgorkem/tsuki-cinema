@@ -89,6 +89,7 @@ const { chromium } = require("playwright"),
     });
     console.log("File stream passed");
     // Subtitles reach the guest and follow the sender's time.
+    await h.click("#subs", { trial: true });
     await h.setInputFiles("#subsFile", {
       name: "film.srt",
       mimeType: "text/plain",
@@ -101,6 +102,14 @@ const { chromium } = require("playwright"),
         () =>
           document.getElementById("caption").textContent === "Merhaba dünya",
       );
+    await g.click("#later");
+    assert.equal(await g.innerText("#delay"), "+0.5 s");
+    assert.equal(await h.innerText("#delay"), "0 s");
+    await g.click("#captions");
+    assert(await g.isHidden("#caption"));
+    assert(await h.isVisible("#caption"));
+    await g.keyboard.press("c");
+    await g.waitForSelector("#caption");
     // The k key pauses the sender's film.
     await h.keyboard.press("k");
     await h.waitForFunction(() => document.querySelector("#film").paused);

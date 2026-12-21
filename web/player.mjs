@@ -232,6 +232,7 @@ export function createPlayer({
     yt = null;
     ended.hidden = true;
     lines = [];
+    $("subTools").hidden = true;
     subs = said = null;
     caption.hidden = $("subs").hidden = true;
     box.replaceChildren();
@@ -301,17 +302,39 @@ export function createPlayer({
   $("next").hidden = !host;
   // Subtitles are drawn here, not by the video element, so guests watching
   // a shared file see them at the sender's time.
+  let delay = 0;
+  function offset(seconds) {
+    delay = Math.round(seconds * 2) / 2;
+    $("delay").textContent = (delay > 0 ? "+" : "") + delay + " s";
+  }
+  function subtitles(text) {
+    const parsed = cues(text);
+    if (!parsed.length) return false;
+    lines = parsed;
+    offset(0);
+    $("subTools").hidden = false;
+    return true;
+  }
+  $("captions").onclick = () => {
+    const show = $("captions").getAttribute("aria-pressed") !== "true";
+    $("captions").setAttribute("aria-pressed", String(show));
+    if (!show) caption.hidden = true;
+  };
+  $("earlier").onclick = () => offset(delay - 0.5);
+  $("later").onclick = () => offset(delay + 0.5);
   let lines = [],
     subs,
     said;
   setInterval(() => {
-    if (!lines.length) return;
+    if (!lines.length || $("captions").getAttribute("aria-pressed") !== "true")
+      return;
     const now =
       shared() && !owns
         ? said && said.time + (said.playing ? (clock() - said.at) / 1000 : 0)
         : ready && snapshot().time;
     const cue =
-      typeof now === "number" && lines.find((c) => now >= c.s && now <= c.e);
+      typeof now === "number" &&
+      lines.find((c) => now - delay >= c.s && now - delay <= c.e);
     caption.hidden = !cue;
     if (cue && caption.textContent !== cue.text) caption.textContent = cue.text;
   }, 200);
@@ -321,9 +344,10 @@ export function createPlayer({
     const file = $("subsFile").files[0];
     $("subsFile").value = "";
     if (!file || !item) return;
+    const current = item;
     const text = file.size <= SUBS ? await file.text() : "";
-    lines = cues(text);
-    if (!lines.length) return toast(t("subs.bad"));
+    if (item !== current) return;
+    if (!subtitles(text)) return toast(t("subs.bad"));
     subs = text;
     send({ subs, key: item.key });
     toast(t("subs.added"));
@@ -340,6 +364,7 @@ export function createPlayer({
       (e.key === " " && e.target.closest("button"))
     )
       return;
+    if (e.key === "c" && lines.length) return $("captions").click();
     if (e.key === "f") return $("wide").click();
     if (!ready || (shared() && !owns) || item.kind === "screen") return;
     const s = snapshot(),
@@ -750,7 +775,7 @@ export function createPlayer({
         typeof m.subs === "string" &&
         m.subs.length <= SUBS
       )
-        lines = cues(m.subs);
+        if (subs !== m.subs && subtitles(m.subs)) subs = m.subs;
       if (m.stop === item.key) reset();
       else if (m.stall === item.key && !shared()) {
         if (m.on && !waiting.has(from))

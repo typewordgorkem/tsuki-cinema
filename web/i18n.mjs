@@ -159,6 +159,9 @@ const D = {
   "cam.off": ["Kamerayı kapat", "Turn off camera"],
   float: ["Yüzen pencere", "Floating window"],
   "yt.ended": ["Video bitti", "The video has ended"],
+  "subs.toggle": ["Altyazıyı göster veya gizle", "Show or hide subtitles"],
+  "subs.earlier": ["Altyazıyı 0,5 sn erken göster", "Show subtitles 0.5 s earlier"],
+  "subs.later": ["Altyazıyı 0,5 sn geç göster", "Show subtitles 0.5 s later"],
   "subs.add": ["Altyazı ekle", "Add subtitles"],
   "subs.added": ["Altyazı herkese eklendi", "Subtitles added for everyone"],
   "subs.bad": [
@@ -213,8 +216,8 @@ const D = {
   ],
   "help.keysTitle": ["Klavye", "Keyboard"],
   "help.keys": [
-    "Boşluk veya K oynat/duraklat · ←/→ 5 sn · J/L 10 sn · M sessiz · F tam ekran",
-    "Space or K play/pause · ←/→ 5 s · J/L 10 s · M mute · F full screen",
+    "Boşluk veya K oynat/duraklat · ←/→ 5 sn · J/L 10 sn · M sessiz · C altyazı · F tam ekran",
+    "Space or K play/pause · ←/→ 5 s · J/L 10 s · M mute · C subtitles · F full screen",
   ],
   "help.restart": ["Rehberi yeniden göster", "Show the guide again"],
   "guide.tab": ["Film sekmesini hazırla", "Prepare the film tab"],
