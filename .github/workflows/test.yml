@@ -25,8 +25,10 @@ jobs:
       - run: |
           # WebKit on either runner can hide local ICE candidates.
           export TURN_URL=turn:127.0.0.1:53470 TURN_SECRET=$(openssl rand -hex 32)
-          turnserver -n --no-cli --no-tls --no-dtls --log-file=stdout --pidfile="$RUNNER_TEMP/turn.pid" \
-             --no-multicast-peers --allow-loopback-peers \
+          options=()
+          if [ "$RUNNER_OS" = "Linux" ]; then options+=(--no-cli --no-dtls); fi
+          turnserver -n "${options[@]}" --no-tls --log-file=stdout --pidfile="$RUNNER_TEMP/turn.pid" \
+            --no-multicast-peers --allow-loopback-peers \
             --listening-ip=127.0.0.1 --relay-ip=127.0.0.1 --listening-port=53470 \
             --min-port=53801 --max-port=53850 --realm=localhost --use-auth-secret \
             --static-auth-secret="$TURN_SECRET" >"$RUNNER_TEMP/turn.log" 2>&1 &
