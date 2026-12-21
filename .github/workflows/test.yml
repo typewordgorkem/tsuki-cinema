@@ -20,15 +20,16 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - if: runner.os == 'macOS'
         run: HOMEBREW_NO_AUTO_UPDATE=1 brew install coturn
+      - if: runner.os == 'Linux'
+        run: sudo apt-get install -y coturn ffmpeg
       - run: |
-          if [ "$RUNNER_OS" = "macOS" ]; then
-            export TURN_URL=turn:127.0.0.1:53470 TURN_SECRET=$(openssl rand -hex 32)
-            turnserver -n --no-tls --no-multicast-peers --allow-loopback-peers \
-              --listening-ip=127.0.0.1 --relay-ip=127.0.0.1 --listening-port=53470 \
-              --min-port=53801 --max-port=53850 --realm=localhost --use-auth-secret \
-              --static-auth-secret="$TURN_SECRET" >"$RUNNER_TEMP/turn.log" 2>&1 &
-            relay_pid=$!
-          fi
+          # WebKit on either runner can hide local ICE candidates.
+          export TURN_URL=turn:127.0.0.1:53470 TURN_SECRET=$(openssl rand -hex 32)
+          turnserver -n --no-tls --no-multicast-peers --allow-loopback-peers \
+            --listening-ip=127.0.0.1 --relay-ip=127.0.0.1 --listening-port=53470 \
+            --min-port=53801 --max-port=53850 --realm=localhost --use-auth-secret \
+            --static-auth-secret="$TURN_SECRET" >"$RUNNER_TEMP/turn.log" 2>&1 &
+          relay_pid=$!
           MEDIA_URL=http://127.0.0.1:8889 node server.mjs &
           server_pid=$!
           trap 'kill "$server_pid" ${relay_pid:-} || true' EXIT
@@ -43,7 +44,6 @@ jobs:
           node tests/latency.cjs
           WEBKIT=1 node tests/ui.cjs
           if [ "$RUNNER_OS" = "Linux" ]; then
-            sudo apt-get install -y ffmpeg
             ffmpeg -loglevel error -f lavfi -i testsrc2=size=240x144:rate=12 -f lavfi -i sine=frequency=300 -t 20 -c:v libvpx -c:a libopus /tmp/movie.webm
             MOVIE=/tmp/movie.webm node tests/play.cjs
             MOVIE=/tmp/movie.webm node tests/sync.cjs
