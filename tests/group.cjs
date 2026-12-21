@@ -49,6 +49,13 @@ const { chromium } = require("playwright"),
     for (const p of all) await p.click("#cam");
     await Promise.all(all.map((p) => seen(p, 4)));
     assert.equal(await h.innerText("#status"), "5 kişi odada");
+    // Everyone picked the same name, so the host can still tell them apart.
+    assert.deepEqual(await h.locator(".peer .name").allInnerTexts(), [
+      "Test",
+      "Test 2",
+      "Test 3",
+      "Test 4",
+    ]);
     // Only the host may remove people; everyone sets their own volume.
     assert.equal(await h.locator(".peer .kick:visible").count(), 4);
     assert.equal(await guests[0].locator(".peer .kick:visible").count(), 0);

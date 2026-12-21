@@ -58,8 +58,7 @@ const devices = [null, null];
 let offset = 0,
   best = Infinity;
 function ping() {
-  if (!host && peers.has("host"))
-    send({ ping: Date.now(), lastRtt: peers.get("host").control, to: "host" });
+  if (!host && peers.has("host")) send({ ping: Date.now(), to: "host" });
 }
 setInterval(ping, 3000);
 function showNetwork() {
@@ -68,17 +67,13 @@ function showNetwork() {
   $("paths").replaceChildren();
   for (const peer of peers.values()) {
     const stats = peer.rtc.network();
-    const parts = [peer.profile?.name || t("peer.name")];
+    const parts = [title(peer)];
     if (Number.isFinite(stats?.rtt)) {
       parts.push(
         t(stats.relay ? "net.relay" : "net.direct"),
         t("net.rtt", { n: stats.rtt }),
       );
     }
-    if (Number.isFinite(peer.control))
-      parts.push(t("net.chat", { n: peer.control }));
-    if (Number.isFinite(stats?.audio))
-      parts.push(t("net.audio", { n: stats.audio }));
     const line = document.createElement("p");
     line.textContent = parts.join(" · ");
     $("paths").append(line);
@@ -87,6 +82,16 @@ function showNetwork() {
 setInterval(showNetwork, 1000);
 for (const id of ["info", "helpGuide"])
   $(id).addEventListener("click", () => queueMicrotask(showNetwork));
+// Two people can pick the same name; number the later one.
+function title(peer) {
+  const name = peer.profile?.name || t("peer.name");
+  let n = 1;
+  for (const other of peers.values()) {
+    if (other === peer) break;
+    if (other.profile?.name === peer.profile?.name) n++;
+  }
+  return n > 1 ? name + " " + n : name;
+}
 let warned = false;
 const peers = new Map();
 const send = (m) => room?.send(m);
@@ -211,7 +216,7 @@ function join(id, initiator, iceServers) {
   p.voice = voiceControl(p);
   kick.hidden = !host;
   kick.onclick = () => {
-    const name = p.profile?.name || t("peer.name");
+    const name = title(p);
     if (confirm(t("peer.kickAsk", { name }))) room.remove(id);
   };
   p.rtc = media(
@@ -338,19 +343,11 @@ room = await connect(secret, host, {
       p.video.classList.toggle("show", !!m.av[0]);
       p.tile.querySelector(".mic").hidden = !!m.av[1];
     }
-    if (
-      host &&
-      Number.isFinite(m.lastRtt) &&
-      m.lastRtt >= 0 &&
-      m.lastRtt < 60000
-    )
-      p.control = Math.round(m.lastRtt);
     if (host && Number.isFinite(m.ping))
       send({ pong: m.ping, at: Date.now(), to: from });
     if (!host && from === "host" && Number.isFinite(m.pong)) {
       const now = Date.now(),
         rtt = now - m.pong;
-      p.control = rtt;
       // Keep the sample with the shortest round trip; let it age slowly.
       if (rtt >= 0 && rtt <= best + 20) {
         best = Math.min(best, rtt);
@@ -365,17 +362,17 @@ room = await connect(secret, host, {
       const first = !p.profile;
       p.profile = profile(m.profile);
       paint(p.tile.querySelector(".avatar"), p.profile);
-      const title = p.tile.querySelector(".name");
-      title.removeAttribute("data-i18n");
-      title.textContent = p.profile.name;
+      const el = p.tile.querySelector(".name");
+      el.removeAttribute("data-i18n");
+      el.textContent = title(p);
       p.voice.named(
         [...peers.values()].every(
           (o) => o === p || o.profile?.name !== p.profile.name,
         ),
       );
-      if (first) toast(t("peer.joined", { name: p.profile.name }));
+      if (first) toast(t("peer.joined", { name: title(p) }));
     }
-    const name = p.profile?.name || t("peer.name");
+    const name = title(p);
     emote.receive(m, name, from);
     talk.receive(m, name, from);
     player?.receive(m, from, name);

@@ -1,7 +1,7 @@
 {
  "extName":{"message":"Tsuki Sync"},
- "extDescription":{"message":"Tsuki odasıyla film sekmesinin oynatma komutlarını eşitler."},
- "actionTitle":{"message":"Tsuki bağlantısını aç veya kapat"},
+ "extDescription":{"message":"Film sekmesini Tsuki odasıyla aynı anda oynatır, duraklatır ve sarar."},
+ "actionTitle":{"message":"Bu sekmeyi bağla veya ayır"},
  "playFirst":{"message":"Videoyu oynatıp duraklat. Sonra tekrar tıkla."},
  "connectRoomFirst":{"message":"Önce Tsuki odasında bu simgeye tıkla."},
  "badgeRoom":{"message":"ODA"},

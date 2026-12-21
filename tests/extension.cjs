@@ -86,7 +86,7 @@ const { chromium } = require("playwright"),
       });
     }
     await a.room.waitForFunction(() =>
-      document.querySelector("#pair").innerText.includes("2 oynatıcı bağlı"),
+      document.querySelector("#pair").innerText.includes("2 kişi bağlı"),
     );
     const player = (side) =>
       side.film.frames().find((f) => f.url().endsWith("/inner")) ||

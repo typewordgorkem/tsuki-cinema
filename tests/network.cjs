@@ -205,7 +205,7 @@ const { execFileSync } = require("node:child_process");
     if (process.env.CHECK_UI) {
       await g.click("#info");
       await g.waitForFunction(() =>
-        document.getElementById("paths").innerText.includes("Media round trip"),
+        document.getElementById("paths").innerText.includes("Delay"),
       );
       console.log(await g.innerText("#paths"));
     }

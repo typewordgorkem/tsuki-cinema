@@ -130,14 +130,13 @@ export function createPlayer({
       try {
         const stats = await conn.getStats();
         for (const r of stats.values())
-          if (r.type === "inbound-rtp" && r.kind === "video" && r.frameHeight)
-            line +=
-              " · " +
-              r.frameHeight +
-              "p · " +
+          if (r.type === "inbound-rtp" && r.kind === "video" && r.frameHeight) {
+            line += " · " + r.frameHeight + "p";
+            $("stats").title =
               Math.round(r.framesPerSecond || 0) +
               " FPS · " +
               (stats.get(r.codecId)?.mimeType.split("/")[1] || "");
+          }
       } catch {}
       $("stats").textContent = line;
       setTimeout(() => report(conn), 2500);
@@ -277,6 +276,7 @@ export function createPlayer({
     object = null;
     video.muted = false;
     video.controls = true;
+    $("stats").title = "";
     unlock.hidden = video.hidden = box.hidden = $("streamBar").hidden = true;
     $("fileControls").hidden = true;
     $("stop").hidden = false;

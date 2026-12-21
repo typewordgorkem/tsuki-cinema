@@ -62,7 +62,7 @@ const { chromium } = require("playwright"),
       ),
     );
     await h.waitForFunction(() =>
-      document.getElementById("stats").innerText.includes("FPS"),
+      document.getElementById("stats").title.includes("FPS"),
     );
     console.log(await h.innerText("#stats"));
     await h.click("#stop");

@@ -108,9 +108,9 @@ const height = Number(process.env.HEIGHT || 1080);
         }),
     );
     await h.waitForFunction(() =>
-      /FPS · /.test(document.querySelector("#stats").innerText),
+      /FPS · /.test(document.querySelector("#stats").title),
     );
-    const codec = await h.innerText("#stats");
+    const codec = await h.getAttribute("#stats", "title");
     console.log(
       `${height}p60 ${process.env.CODEC || "auto"} ${codec}: median ${result.median} ms, p95 ${result.p95} ms over ${result.frames} frames`,
     );

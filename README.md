@@ -7,7 +7,7 @@ Watch a film or share a game with up to four guests. Video calls, chat and react
 ## Start a watch party
 
 1. Open your Tsuki server, choose a nickname and avatar, then click **Invite**. Send the private link to your guests. The homepage creates a separate room each time.
-2. Keep the host tab open. If you reload it, send a new invitation. Guests can join with their camera and microphone off.
+2. Keep the host tab open. Reloading it closes the room, so the browser asks first and guests need a new invitation. A guest can reload at any time and the share continues. Guests can join with their camera and microphone off.
 3. Click **Choose a film**, paste a link and select **Watch together**. If the browser blocks playback with sound, click play once in that browser.
 
 Click **?** for help or to restart the guide. Use the header to change the language and theme. Tsuki remembers those choices and your profile in this browser. Hover over a participant or tap their tile to set their volume.
@@ -33,7 +33,9 @@ For direct links, the host can add SRT or WebVTT captions up to 600 KB. For a lo
 
 Start a movie to expand the stage. Open chat or the participants panel to make room alongside it on desktop. Drag the camera strip to a corner, press its move button to cycle corners, or resize it with the slider. Your layout stays on your device. On a narrow screen, open Participants to scroll through cameras below the movie.
 
-Use the speaker button to adjust each person separately from the movie, even in full screen. The settings affect only what you hear. Embedded players and linked tabs have their own volume controls. Some phones use the device volume buttons for local videos. Use Tsuki’s full-screen button to keep the room controls and cameras available.
+Use the speaker button to adjust each person separately from the movie, even in full screen. The settings affect only what you hear, and this tab remembers them. The slider also drives YouTube, Vimeo and Twitch players. A file, screen or stream that someone shares can go up to 200%. Adjust a film in a linked tab from that tab. Some phones only allow the device volume buttons for videos that play directly.
+
+Use Tsuki’s full-screen button to keep the room controls and cameras available. The controls disappear after three seconds without movement. Cameras stay in view.
 
 | Key | Action |
 | --- | --- |
@@ -78,12 +80,12 @@ Choose **Tsuki_Game_Audio** in the audio input list. Leave the terminal open and
 
 ### Quality and OBS
 
-The default target is 1080p60 with a 16 Mbit/s video budget shared across viewers. Each connection starts at a lower rate and backs off when round-trip times rise. Actual resolution, frame rate and codec appear on the stream bar when available. Automatic codec selection looks for hardware-efficient encoding. With several viewers, each outgoing connection uses upload capacity. Try 720p60 or 720p30 if the stream stutters.
+The default target is 1080p60 with a 16 Mbit/s video budget shared across viewers. Each connection starts at a lower rate and backs off when round-trip times rise. The stream bar shows the actual resolution. Hover over it for the frame rate and codec. Automatic codec selection looks for hardware-efficient encoding, and picks the next choice for a guest who can’t play the first one. With several viewers, each outgoing connection uses upload capacity. Try 720p60 or 720p30 if the stream stutters.
 
-If voices or chat messages lag during a share, restart it with **360p · Voice first**. This caps shared video at 320 kbit/s. Camera and audio use additional bandwidth. Open **? → Connection details** to compare the media and message round trips with the recent audio buffer time. These numbers are separate measurements. None measures the full delay between speaking and hearing a voice.
+If voices or chat messages lag during a share, restart it with **360p · For slow internet**. This caps shared video at 320 kbit/s. Camera and audio use additional bandwidth. Open **? → Connection details** to see the network delay to each person. The full delay between speaking and hearing a voice is a little higher.
 
 * **OBS Virtual Camera** works with the regular browser broadcast. Start the virtual camera, click **Show audio sources and cameras** in Tsuki and select the camera. Choose a separate audio input for the scene.
-* **OBS over WHIP** requires a self-hosted MediaMTX relay. Select WHIP in OBS, paste the server address from Tsuki and leave the bearer token empty. Under Output, select an H.264 encoder available on your AMD, Intel or NVIDIA graphics hardware. If none is available, choose x264 to encode on the CPU. Start streaming in OBS and select **Show stream in room**. The address stays the same for this host browser. MediaMTX distributes the encoded stream to viewers over WHEP.
+* **OBS over WHIP** requires a self-hosted MediaMTX relay. Select WHIP in OBS, paste the server address from Tsuki and leave the bearer token empty. Under Output, select the H.264 encoder for your graphics card: NVENC for NVIDIA, AMD for AMD, QSV or QuickSync for Intel. If none is available, choose x264 to encode on the CPU. Start streaming in OBS and select **Show stream in room**. The address stays the same for this host browser. MediaMTX distributes the encoded stream to viewers over WHEP.
 
 ## Self-hosting
 

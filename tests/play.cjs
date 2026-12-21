@@ -86,7 +86,7 @@ const { chromium } = require("playwright"),
     await g.click("#urlForm button");
     await h.click("#deny");
     await g.waitForFunction(() =>
-      document.body.innerText.includes("İstek kapandı"),
+      document.body.innerText.includes("İsteğin kabul edilmedi"),
     );
     await h.setInputFiles("#subsFile", {
       name: "film.srt",
@@ -188,7 +188,9 @@ const { chromium } = require("playwright"),
     await h.waitForSelector("#approval");
     await late.click("#cast");
     await late.waitForFunction(() =>
-      document.querySelector("#notice").innerText.includes("İstek kapandı"),
+      document
+        .querySelector("#notice")
+        .innerText.includes("İsteğin kabul edilmedi"),
     );
     await h.click("#accept");
     await g.click("#display");

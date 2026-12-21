@@ -23,8 +23,8 @@ const D = {
   "mix.unmute": ["Videonun sesini aç", "Unmute video"],
   "file.toggle": ["Oynat / Duraklat", "Play / Pause"],
   "file.left": [
-    "Dosyayı paylaşan kişi ayrıldı. Devam etmek için dosyayı tekrar aç.",
-    "The person sharing the file left. Reopen the file to keep watching.",
+    "Dosyayı paylaşan kişi ayrıldı. Dosya artık oynatılamıyor.",
+    "The person sharing the file left, so it can no longer play.",
   ],
   "layout.panel": ["Katılımcılar", "Participants"],
   "layout.hide": ["Kameraları gizle", "Hide cameras"],
@@ -46,10 +46,7 @@ const D = {
     "Ev sahibinin onayı bekleniyor",
     "Waiting for host approval",
   ],
-  "request.no": [
-    "İstek kapandı. İzlediğiniz video değişmedi.",
-    "Request closed. You can keep watching.",
-  ],
+  "request.no": ["İsteğin kabul edilmedi.", "Your request wasn’t accepted."],
   "request.screen": [
     "{name} ekranını paylaşmak istiyor.",
     "{name} wants to share their screen.",
@@ -81,7 +78,10 @@ const D = {
   ],
   "status.renew": ["Yeni oda için sayfayı yenile", "Reload to open a new room"],
   "status.failed": ["Bağlantı kurulamadı", "Couldn't connect"],
-  "status.invalid": ["Geçersiz bağlantı", "Invalid link"],
+  "status.invalid": [
+    "Davet bağlantısı hatalı. Yenisini iste.",
+    "This invite link doesn’t work. Ask for a new one.",
+  ],
   "mode.local": ["Özel oda", "Private room"],
   "mode.direct": ["Doğrudan bağlantı", "Direct connection"],
 
@@ -100,11 +100,9 @@ const D = {
   "guide.host": ["Ev sahibi", "Host"],
   "guide.guest": ["Davetli", "Guest"],
   "guide.permHelp": ["İzin yardımı", "Permission help"],
-  "guide.next": ["Devam", "Continue"],
   "guide.close": ["Kapat", "Close"],
-  "guide.finish": ["Bitir", "Finish"],
   "guide.skipStep": ["Atla", "Skip"],
-  "guide.check": ["İzinleri kontrol et", "Check permissions"],
+  "guide.check": ["Bir sorun çıktı", "Something went wrong"],
   "guide.retry": ["Yeniden dene", "Try again"],
   "guide.granted": ["İzin verildi", "Permission granted"],
   "guide.grantedBody": [
@@ -116,10 +114,10 @@ const D = {
     "Oda bağlantını en fazla dört arkadaşınla paylaş. Bu sekmeyi açık tut.",
     "Share the link with up to four friends. Keep this tab open.",
   ],
-  "guide.s2": ["Sesini paylaş", "Want to chat?"],
+  "guide.s2": ["Konuşmak ister misin?", "Want to talk?"],
   "guide.s2Body": [
-    "Konuşmak istersen mikrofonunu aç. Yankı olursa kulaklık tak.",
-    "Turn on your mic to talk. If you hear an echo, try headphones.",
+    "Mikrofonunu aç. Yankı olursa kulaklık tak.",
+    "Turn on your mic. If you hear an echo, use headphones.",
   ],
   "guide.s2Cta": ["Mikrofonu aç", "Turn on mic"],
   "guide.s3": ["Kameranı ayarla", "Set up your camera"],
@@ -130,8 +128,8 @@ const D = {
   "guide.s3Cta": ["Kamerayı aç", "Turn on camera"],
   "guide.s4.platform": ["Birlikte başlatın", "Start together"],
   "guide.s4.platformBody": [
-    "Aynı filmi ya da bölümü açıp duraklatın. Eklentiniz yoksa geri sayımı kullanın.",
-    "Pause on the same film or episode. If you don’t have the extension, use the countdown.",
+    "Herkes aynı filmi açıp duraklatsın. Eklentin yoksa geri sayımı kullan.",
+    "Everyone opens the same film and pauses it. No extension? Use the countdown.",
   ],
   "guide.s4.host": ["Ne izlemek istersin?", "What do you want to watch?"],
   "guide.s4.hostBody": [
@@ -161,19 +159,19 @@ const D = {
   ],
   "platform.you": ["Sekmen bağlı", "Your tab is connected"],
   "platform.youWait": ["Film sekmeni bağla", "Connect your film tab"],
-  "platform.more": ["{n} kişi daha bağlı", "{n} others connected"],
+  "platform.more": ["{n} kişi daha bağlı", "{n} more connected"],
   "platform.moreWait": [
     "Diğer izleyiciler bekleniyor",
     "Waiting for the others",
   ],
-  "platform.players": ["{n} oynatıcı bağlı", "{n} players connected"],
+  "platform.players": ["{n} kişi bağlı", "{n} people connected"],
   "platform.blocked": [
     "Film sekmesinde oynat düğmesine bas.",
     "Press play in the film tab.",
   ],
   "platform.noTab": [
-    "Sekme açılamadı. “Platformu aç” düğmesini dene.",
-    "Couldn’t open the tab. Try Open service.",
+    "Tarayıcı yeni sekmeyi engelledi. Bu site için açılır pencerelere izin verip yeniden dene.",
+    "Your browser blocked the new tab. Allow pop-ups for this site and try again.",
   ],
   "platform.noTab2": [
     "Film için “Platformu aç” düğmesine bas.",
@@ -189,13 +187,12 @@ const D = {
   "welcome.b": ["izliyoruz?", "watch tonight?"],
   "film.choose": ["Film seç", "Choose a film"],
   "stream.stop": ["Yayını durdur", "Stop streaming"],
-  "stream.volume": ["Yayın sesi", "Stream volume"],
   unlock: ["İzlemeye başla", "Start watching"],
-  "stream.obsWait": ["OBS yayını bekleniyor…", "Waiting for the OBS stream…"],
-  "stream.obs": ["OBS yayını", "OBS stream"],
+  "stream.obsWait": ["Yayın bekleniyor…", "Waiting for the stream…"],
+  "stream.obs": ["Canlı yayın", "Live stream"],
   "stream.file": ["Video dosyası", "Video file"],
   "stream.ready": ["Yayın hazır", "Stream ready"],
-  "stream.target": ["Hedef", "Target"],
+  "stream.target": ["Seçilen", "Selected"],
   "stream.sound": ["Ses açık", "Sound on"],
   "stream.mute": ["Ses yok", "No sound"],
 
@@ -215,11 +212,14 @@ const D = {
   "peer.left": ["{name} ayrıldı", "{name} left"],
   "peer.joined": ["{name} katıldı", "{name} joined"],
 
-  "mic.on": ["Mikrofonu aç", "Unmute mic"],
-  "mic.off": ["Mikrofonu kapat", "Mute mic"],
+  "mic.on": ["Mikrofonu aç", "Turn on mic"],
+  "mic.off": ["Mikrofonu kapat", "Turn off mic"],
   "cam.on": ["Kamerayı aç", "Turn on camera"],
   "cam.off": ["Kamerayı kapat", "Turn off camera"],
-  float: ["Yüzen pencere", "Floating window"],
+  float: [
+    "Kameraları küçük pencerede göster",
+    "Show cameras in a small window",
+  ],
   "yt.ended": ["Video bitti", "The video has ended"],
   "subs.toggle": ["Altyazıyı göster veya gizle", "Show or hide subtitles"],
   "subs.earlier": [
@@ -236,22 +236,16 @@ const D = {
   "yt.again": ["Baştan oynat", "Play again"],
   "yt.next": ["Başka video seç", "Choose another video"],
   "float.none": [
-    "Önce kameranı aç.",
-    "Turn on a camera to use the floating window.",
+    "Önce birinin kamerasını açması gerekiyor.",
+    "Someone needs to turn on a camera first.",
   ],
-  "mic.fail": [
-    "Mikrofon açılamadı. Tarayıcı izinlerini kontrol et.",
-    "Couldn't turn on the microphone. Check your browser permissions.",
-  ],
+  "mic.fail": ["Mikrofon açılamadı.", "Couldn’t turn on the microphone."],
   "mic.lost": [
     "Mikrofonun bağlantısı kesildi. Seni duyamıyorlar.",
     "Your microphone disconnected. Others can’t hear you.",
   ],
   "cam.lost": ["Kameranın bağlantısı kesildi.", "Your camera disconnected."],
-  "cam.fail": [
-    "Kamera açılamadı. Tarayıcı izinlerini kontrol et.",
-    "Couldn't turn on the camera. Check your browser permissions.",
-  ],
+  "cam.fail": ["Kamera açılamadı.", "Couldn’t turn on the camera."],
   react: ["Tepki gönder", "Send a reaction"],
   "react.label": ["Tepki {e}", "Reaction {e}"],
   chat: ["Sohbet", "Chat"],
@@ -285,8 +279,8 @@ const D = {
   ],
   "help.castTitle": ["Yayın aç", "Start streaming"],
   "help.cast": [
-    "Paylaşırken varsa ses seçeneğini aç. Ses gelmezse yayın çubuğundan “Ses ekle”yi dene.",
-    "Enable audio if the browser offers it. If the stream is silent, try Add audio on the stream bar.",
+    "Paylaşım penceresinde ses seçeneği çıkarsa aç. Yayında ses yoksa “Ses ekle”ye bas.",
+    "If the sharing window has an audio option, turn it on. No sound? Choose Add audio.",
   ],
   "help.float": [
     "Tarayıcın destekliyorsa başka sekmelerde de kameraları küçük bir pencerede görebilirsin.",
@@ -316,8 +310,8 @@ const D = {
   ],
   "toast.tap": ["Sesi açmak için ekrana dokun", "Tap the screen to hear sound"],
   "toast.build": [
-    "Farklı Tsuki sürümleri kullanıyorsunuz. Sorun olursa ev sahibinden yeni bir oda açmasını isteyin.",
-    "You’re using different versions of Tsuki. If you run into trouble, have the host start a new room.",
+    "Odada farklı Tsuki sürümleri açık. Sorun çıkarsa yeni bir oda açmak çözebilir.",
+    "People here have different versions of Tsuki. If something goes wrong, a new room may fix it.",
   ],
   "toast.slow": [
     "Hâlâ bağlanmaya çalışıyoruz. Ev sahibinin odayı açık tuttuğundan emin ol.",
@@ -343,16 +337,14 @@ const D = {
   ],
   "cast.sharp": ["1080p · En net görüntü", "1080p · Sharpest picture"],
   "cast.smooth": ["720p · Akıcı görüntü", "720p · Smooth motion"],
-  "cast.voice": ["360p · Önce ses", "360p · Voice first"],
+  "cast.voice": ["360p · Zayıf internet için", "360p · For slow internet"],
   "net.title": ["Bağlantı durumu", "Connection details"],
   "net.direct": ["Doğrudan", "Direct"],
   "net.relay": ["Sunucu üzerinden", "Via server"],
-  "net.rtt": ["Ses ve görüntü bağlantısı {n} ms", "Media round trip {n} ms"],
-  "net.chat": ["Mesaj bağlantısı {n} ms", "Message round trip {n} ms"],
-  "net.audio": ["Sesin bekleme süresi {n} ms", "Audio buffering time {n} ms"],
+  "net.rtt": ["Gecikme {n} ms", "Delay {n} ms"],
   "net.tip": [
-    "Ses gecikiyorsa kameranı kapatmayı ya da yayını 360p ile yeniden açmayı dene. Bu süreler toplam gecikmeyi göstermez.",
-    "If voices lag, try turning off your camera or restarting the stream at 360p. These times don’t show the full delay.",
+    "Ses gecikiyorsa kameranı kapat. Yayın açan kişi 360p’yi de deneyebilir. Gerçek gecikme biraz daha yüksek olabilir.",
+    "If voices lag, turn off your camera. Whoever is streaming can also try 360p. The actual delay may be a little higher.",
   ],
   "cast.eco": ["720p · Daha az veri", "720p · Uses less data"],
   "cast.advanced": ["Gelişmiş görüntü ayarları", "Advanced video settings"],
@@ -363,8 +355,8 @@ const D = {
   "cast.add": ["Ses ekle", "Add audio"],
   "cast.inputs": ["Ses kaynaklarını göster", "Show audio sources"],
   "cast.monitor": [
-    "Bilgisayarın sesini aktaran bir giriş seç. Bildirimler de duyulabilir. Yankı olursa görüşme sesini ayrı bir cihaza gönder.",
-    "Choose an input that captures computer audio. Others may hear notifications too. If you hear an echo, play the call through a different device.",
+    "En kolayı: yayını durdur, yeniden paylaşırken ses seçeneğini aç. O seçenek yoksa aşağıdan bilgisayar sesini veren bir kaynak seç. Bildirim sesleri de duyulabilir. Arkadaşların kendi sesini duyarsa kulaklık tak.",
+    "Easiest fix: stop the stream and turn on audio when you share again. If there’s no such option, pick a source below that carries your computer’s sound. Notifications may be heard too. If friends hear themselves, use headphones.",
   ],
   "cast.script": [
     "dosyasını indirip terminalde bash game-audio.sh komutuyla çalıştır. Ses kaynaklarından Tsuki_Game_Audio’yu seç. Yayın boyunca terminali açık tut.",
@@ -378,24 +370,24 @@ const D = {
     "Show audio sources and cameras",
   ],
   "cast.help": [
-    "Paylaşırken varsa ses seçeneğini aç. Mikrofonunu ayrıca açabilirsin.",
-    "Enable audio in the sharing window if available. You can turn your mic on separately.",
+    "Paylaşım penceresinde ses seçeneği çıkarsa aç. Mikrofonun ayrı açılır.",
+    "If the sharing window has an audio option, turn it on. Your mic is separate.",
   ],
   "cast.helpDevices": [
-    "Kameranı ya da OBS Virtual Camera’yı seç. Yayın sesini ayrıca seçebilirsin.",
-    "Pick your camera or OBS Virtual Camera. You can choose the audio source separately.",
+    "Bulunan cihazlar listelere eklendi.",
+    "Your devices are now in the lists.",
   ],
   "cast.helpPerm": [
-    "Cihaz izinlerini kontrol et.",
-    "Check your device permissions.",
+    "Cihaz bulunamadı. Tarayıcıda mikrofon ve kamera iznini açıp yeniden dene.",
+    "No devices found. Allow microphone and camera access in your browser, then try again.",
   ],
   "cast.helpFail": [
     "Bu kaynak açılamadı. Başka bir kaynak seç veya tarayıcı izinlerini kontrol et.",
     "Couldn’t open that source. Try another one or check browser permissions.",
   ],
   "cast.noSound": [
-    "Yayın sessiz başladı. “Ses ekle” ile bir kaynak seçebilirsin.",
-    "The stream started without sound. Choose Add audio to pick a source.",
+    "Yayında ses yok. Eklemek için “Ses ekle”ye bas.",
+    "The stream has no sound. Choose Add audio to fix it.",
   ],
   "cast.soundLost": [
     "Yayının sesi kesildi. “Ses ekle”ye basarak yeniden ekleyebilirsin.",
@@ -406,8 +398,8 @@ const D = {
     "Your computer is struggling at this quality. Try sharing again at 720p.",
   ],
   "cast.drm": [
-    "Netflix gibi platformlarda ekran siyah görünebilir. Bunun yerine “Film seç” ile sekmeleri eşitle.",
-    "Netflix and similar services may show a black screen. Use Choose a film to sync tabs instead.",
+    "Netflix gibi platformlarda ekran siyah görünebilir. “Film seç”e bas; herkes filmi kendi sekmesinde açar.",
+    "Netflix and similar services may show a black screen. Use Choose a film instead, so everyone opens it in their own tab.",
   ],
   "cast.display": [
     "Ekran, pencere veya sekme seç",
@@ -415,9 +407,21 @@ const D = {
   ],
   "cast.obsShare": ["Kamera görüntüsünü paylaş", "Share camera video"],
   "cast.obsTitle": ["OBS ile yayın", "Stream with OBS"],
-  "cast.obsHow": [
-    "OBS’de Ayarlar → Yayın → Hizmet listesinden WHIP’i seç. Aşağıdaki adresi Sunucu alanına yapıştır. Bearer Token alanını boş bırak. Çıkış bölümünde ekran kartına uygun H.264 seçeneğini kullan (AMD, NVIDIA veya Intel). Bulamazsan x264’ü seç. OBS’de yayını başlat.",
-    "In OBS, go to Settings → Stream and choose WHIP. Paste the address below into Server. Leave Bearer Token blank. Under Output, pick H.264 for your graphics card (AMD, NVIDIA or Intel). If unavailable, use x264. Start streaming in OBS.",
+  "cast.obs1": [
+    "OBS’de Ayarlar → Yayın bölümünü aç. Servis olarak WHIP’i seç.",
+    "In OBS, open Settings → Stream. Set Service to WHIP.",
+  ],
+  "cast.obs2": [
+    "Aşağıdaki adresi Sunucu alanına yapıştır. Bearer Token boş kalsın.",
+    "Paste the address below into Server. Leave Bearer Token blank.",
+  ],
+  "cast.obs3": [
+    "Çıkış bölümünde ekran kartına uygun H.264 kodlayıcıyı seç. NVIDIA için NVENC, AMD için AMD, Intel için QSV. Hiçbiri yoksa x264.",
+    "Under Output, pick the H.264 encoder for your graphics card: NVENC for NVIDIA, AMD for AMD, QSV or QuickSync for Intel. If you see none of these, use x264.",
+  ],
+  "cast.obs4": [
+    "Yayını Başlat’a bas. Sonra aşağıdan yayını odada göster.",
+    "Click Start Streaming, then show the stream in the room below.",
   ],
   "cast.obsAddress": ["OBS sunucu adresi", "OBS server address"],
   "cast.obsCopy": ["Adresi kopyala", "Copy address"],
@@ -447,11 +451,11 @@ const D = {
     "In the film tab, play the video and pause it. Click the same icon. A ▶ means you’re connected.",
   ],
   "setup.s5": [
-    "Herkes bağlanınca biriniz oynat düğmesine bassın. Sayfayı yenilersen sekmeleri tekrar bağla.",
-    "Once everyone connects, one of you can press play. Reconnect the tabs after reloading.",
+    "Herkes bağlanınca bir kişinin oynatması yeter. Sayfayı yenilersen sekmeleri yeniden bağla.",
+    "Once everyone is connected, one person presses play. If you reload, connect the tabs again.",
   ],
   "setup.help": [
-    "Ünlem görürsen simgenin üzerine gel. Önce odayı, sonra filmi bağla. Olmazsa geri sayımla başlayabilirsiniz.",
+    "Ünlem görürsen simgenin üzerine gel. Önce odayı, sonra filmi bağla. Olmazsa geri sayımı kullan.",
     "If you see !, hover over the icon for details. Connect the room first, then the film. If that doesn’t work, try the countdown.",
   ],
 
@@ -468,14 +472,11 @@ const D = {
     "YouTube, Vimeo ve Twitch videolarını burada izleyebilirsin. Netflix için herkes kendi hesabıyla ayrı bir sekme açar.",
     "Watch YouTube, Vimeo and Twitch here. For Netflix, each person signs in to their own account in a separate tab.",
   ],
-  "picker.any": [
-    "Diğer platformlar · Sekme eşitleme",
-    "Other services · Tab sync",
-  ],
-  "picker.file": ["Cihazından video paylaş", "Share a local video"],
+  "picker.any": ["Listede olmayan bir platform", "A service not listed here"],
+  "picker.file": ["Cihazından video paylaş", "Share a video from your device"],
   "picker.fileNote": [
-    "Dosyayı izlemek için bu sekmeyi açık tut.",
-    "Keep this tab open while everyone watches the file.",
+    "Film bitene kadar bu sekmeyi kapatma.",
+    "Keep this tab open until the film ends.",
   ],
   "picker.hostOnly": [
     "Platformu ev sahibi seçer.",
@@ -490,8 +491,8 @@ const D = {
     "Check the YouTube link",
   ],
   "picker.badVideo": [
-    "YouTube, Vimeo, Twitch veya doğrudan MP4/WebM bağlantısı gir",
-    "Enter a YouTube, Vimeo or Twitch link, or a direct MP4/WebM link",
+    "Bu bağlantı burada açılamıyor. YouTube, Vimeo veya Twitch bağlantısı dene.",
+    "This link can’t play here. Try a YouTube, Vimeo or Twitch link.",
   ],
   "picker.badVimeo": ["Vimeo bağlantısını kontrol et", "Check the Vimeo link"],
   "picker.badTwitch": [
@@ -541,19 +542,18 @@ const D = {
     "YouTube videoyu açamadı. Yeniden dene veya başka bir video seç.",
     "YouTube couldn’t play this video. Try again or pick another one.",
   ],
-  "yt.load": ["YouTube yüklenemedi", "Couldn’t load YouTube"],
   "video.fail": [
-    "Video açılamadı. Biçimi ve adresi kontrol et.",
-    "Couldn’t open the video. Check the format and the address.",
+    "Video açılamadı. Başka bir dosya veya bağlantı dene.",
+    "Couldn’t open the video. Try another file or link.",
   ],
   "q.auto": ["otomatik", "auto"],
   "q.changed": [
-    "Ev sahibi {q} seçti. Video takılırsa ⚙ menüsünden kaliteyi düşürebilirsin.",
-    "The host chose {q}. If the video stutters, lower the quality in ⚙.",
+    "Ev sahibinin görüntü kalitesi: {q}. Video takılırsa ⚙ menüsünden düşür.",
+    "Host’s video quality: {q}. If the video stutters, lower it in ⚙.",
   ],
   "q.chose": [
-    "Ev sahibi {q} seçti. Görüntü kalitesini ⚙ menüsünden değiştirebilirsin.",
-    "The host chose {q}. Adjust video quality for your screen in ⚙.",
+    "Ev sahibinin görüntü kalitesi: {q}. Seninkini ⚙ menüsünden değiştirebilirsin.",
+    "Host’s video quality: {q}. You can change yours in ⚙.",
   ],
   "video.loading": [
     "{name} için video yükleniyor…",
@@ -582,6 +582,10 @@ const D = {
   "perm.macScreen": [
     "Ekran ve Sistem Sesi Kaydı",
     "Screen & System Audio Recording",
+  ],
+  "perm.displayFail": [
+    "Ekran paylaşımı başlatılamadı. Başka bir pencere veya ekran seçip yeniden dene.",
+    "Couldn’t start screen sharing. Try a different window or screen.",
   ],
   "perm.display": [
     "Ekranı, pencereyi ya da sekmeyi seçip “Paylaş”a bas. Ses seçeneği yoksa ayrı bir ses kaynağı seç.",

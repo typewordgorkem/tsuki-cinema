@@ -51,7 +51,7 @@ const { chromium } = require("playwright"),
       whip.split("/").at(-2),
     );
     await h.click("#studioStart");
-    await g.waitForSelector("#stats:has-text('OBS yayını bekleniyor')");
+    await g.waitForSelector("#stats:has-text('Yayın bekleniyor')");
     if (process.env.ENCODER) {
       // ffmpeg 8 can publish like OBS; ENCODER=nvenc uses the NVIDIA chip.
       ff = spawn("ffmpeg", [

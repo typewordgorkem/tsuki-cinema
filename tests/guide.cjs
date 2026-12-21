@@ -35,11 +35,12 @@ const { chromium } = require("playwright"),
     // Once someone joined, the host is asked about the microphone next.
     await h.waitForFunction(
       () =>
-        document.getElementById("instruction").textContent === "Sesini paylaş",
+        document.getElementById("instruction").textContent ===
+        "Konuşmak ister misin?",
     );
     // A guest starts with the microphone, not with platform setup.
     assert.match(await g.innerText("#progress"), /Davetli/);
-    assert.equal(await g.innerText("#instruction"), "Sesini paylaş");
+    assert.equal(await g.innerText("#instruction"), "Konuşmak ister misin?");
     await g.evaluate(() => {
       navigator.mediaDevices.getUserMedia = async () => {
         throw new DOMException("Denied", "NotAllowedError");

@@ -34,4 +34,18 @@ The sender reduced picture quality to protect speech. The second run reported 18
 | Close a guest tab without pressing Leave | Their tile and audio control could remain visible | Close a guest page and verify the room releases its seat. |
 | Cancel capture while checking hardware support or deny the second audio source | Capture could continue without an active share | Check released tracks, reused device permissions and automatic format selection with synthetic capability reports. |
 
+## Interruptions and full screen follow-up
+
+| Reproduction | Impact | Check |
+|---|---|---|
+| Cut a guest’s network for nine seconds | The guest never dialed the room again and later saw a ghost of the old seat | `recover.cjs` drops signaling and media, then checks one tile per person. |
+| Reload the only guest during a share | The host’s share ended | Check that the picture returns on the guest and the host keeps sharing. |
+| Share a second window as a guest | Everyone saw black | Check the new picture size and the frame-rate limit on the host. |
+| Reload the host by accident | The room closed without a warning | Check for the browser’s confirmation. |
+| Set a person to 20% and a shared film to 150%, then reload | Levels were lost and films stopped at 100% | Check the gain node and the element volume before and after the reload. |
+| Leave the mouse still in full screen | The toolbar stayed over the film and a click left Space bound to a button | Check the resting layout, how it wakes, and that keyboard focus keeps it visible. |
+| Start a film on an upright phone with cameras on | Cameras disappeared | Check that the camera is reachable at 390×844. |
+
+The congestion guard now waits for three late answers in a row instead of one. In two runs at 650 kbit/s the longest voice delay was 584 and 600 ms, against 487 to 602 ms in three runs without the change.
+
 These are browser sessions with generated media. They do not certify a physical phone, a particular graphics card or an internet path.

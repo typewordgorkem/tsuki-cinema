@@ -144,7 +144,7 @@ const VIDEO =
     for (const g of guests)
       assert.equal(await g.locator("#youtube").isHidden(), true);
     await h.waitForFunction(() =>
-      document.getElementById("stats").innerText.includes("FPS"),
+      document.getElementById("stats").title.includes("FPS"),
     );
     console.log("Broadcast", await h.innerText("#stats"));
     if (process.env.SHOTS)

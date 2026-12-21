@@ -16,6 +16,6 @@ trap 'exit 0' INT TERM HUP
 if [[ $(pactl get-default-source) == "tsuki_game_$$" ]]; then
   pactl set-default-source "$original"
 fi
-echo 'Ses ekle → Ses girişlerini listele → Tsuki_Game_Audio'
+echo 'Ses ekle → Ses kaynaklarını göster → Tsuki_Game_Audio'
 echo 'Bu çıkıştaki tüm sesler aktarılır. Görüşme sesini başka çıkışa yönlendir.'
 read -r -p 'Kaynağı kaldırmak için Enter tuşuna bas.' || true

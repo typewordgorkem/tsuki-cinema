@@ -809,11 +809,13 @@ dialog {
 #syncStatus {
   color: var(--peach);
 }
+#obsSteps,
 #setup ol {
   padding-left: 20px;
   line-height: 1.55;
   font-size: 14px;
 }
+#obsSteps li + li,
 #setup li + li {
   margin-top: 9px;
 }

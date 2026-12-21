@@ -309,20 +309,20 @@ export function broadcast({ player, toast, link, studio }) {
         if (player.stream !== stream) return;
         strained = report?.qualityLimitationReason === "cpu" ? strained + 1 : 0;
         if (strained === 4 && height > 720) toast(t("cast.strained"));
-        const quality = report?.frameHeight
-          ? report.frameHeight +
-            "p · " +
-            Math.round(report.framesPerSecond ?? 0) +
-            " FPS" +
-            (report.codec ? " · " + report.codec : "")
-          : t("stream.ready");
+        // The bar says what people see; hovering tells the rest.
         $("stats").textContent =
-          quality +
-          (report?.frameHeight < height
-            ? " · " + t("stream.target") + " " + height + "p"
-            : "") +
+          (report?.frameHeight ? report.frameHeight + "p" : t("stream.ready")) +
           " · " +
           t(hasSound() ? "stream.sound" : "stream.mute");
+        $("stats").title = report?.frameHeight
+          ? [
+              Math.round(report.framesPerSecond ?? 0) + " FPS",
+              report.codec,
+              t("stream.target") + " " + height + "p",
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : "";
         if (player.stream === stream) setTimeout(stats, 2500);
       }
       stats();

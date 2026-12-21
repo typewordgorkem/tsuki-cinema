@@ -3,6 +3,11 @@ const $ = (id) => document.getElementById(id);
 export function permission(name, err) {
   const device = t("perm.device." + name);
   if (!window.isSecureContext) return t("perm.https");
+  if (
+    name === "display" &&
+    ["NotFoundError", "NotReadableError"].includes(err?.name)
+  )
+    return t("perm.displayFail");
   if (err?.name === "NotFoundError") return t("perm.missing", { device });
   if (err?.name === "NotReadableError") return t("perm.busy", { device });
   const ua = navigator.userAgent;
@@ -80,6 +85,7 @@ export function guide(host) {
           "film.choose",
         ],
       !host &&
+        online &&
         !playing && ["wait", "guide.s4.guest", "guide.s4.guestBody", null],
     ].find((s) => s && !skipped.has(s[0]));
   }
