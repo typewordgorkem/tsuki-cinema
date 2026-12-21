@@ -170,3 +170,43 @@ test("the extension download matches the extension sources", async () => {
       f,
     );
 });
+
+import { videoBudget, connectionStats } from "../web/network.mjs";
+test("video backs off on queue growth, recovers gradually and respects the room limit", () => {
+  const budget = videoBudget();
+  const ceiling = 16000000;
+  const initial = budget(ceiling, 35);
+  assert.equal(budget(ceiling, 37), initial);
+  assert(budget(ceiling, 40) > initial);
+  const reduced = budget(ceiling, 310, 700000);
+  assert(reduced < 700000);
+  assert.equal(budget(ceiling, 36), reduced);
+  assert.equal(budget(ceiling, 38), reduced);
+  assert(budget(ceiling, 40) > reduced);
+  assert.equal(budget(80000, 500), 80000);
+});
+test("selected relay and recent audio buffer time exclude historical samples", () => {
+  const previous = new Map([
+    ["audio", { jitterBufferDelay: 19, jitterBufferEmittedCount: 100 }],
+  ]);
+  const current = new Map([
+    ["transport", { type: "transport", selectedCandidatePairId: "pair" }],
+    ["pair", { remoteCandidateId: "peer", currentRoundTripTime: 0.037 }],
+    ["peer", { candidateType: "relay" }],
+    [
+      "audio",
+      {
+        id: "audio",
+        type: "inbound-rtp",
+        kind: "audio",
+        jitterBufferDelay: 19.5,
+        jitterBufferEmittedCount: 110,
+      },
+    ],
+  ]);
+  const info = connectionStats(current, previous);
+  assert.equal(info.relay, true);
+  assert.equal(info.audio, 50);
+  assert.equal(info.rtt, 37);
+  assert.equal(connectionStats(current, current).audio, undefined);
+});
