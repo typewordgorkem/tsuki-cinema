@@ -13,11 +13,12 @@ const { chromium } = require("playwright"),
   try {
     const h = await b.newPage({ locale: "tr-TR" }),
       g = await b.newPage({ locale: "tr-TR" });
-    for (const p of [h, g])
+    const late = await b.newPage({ locale: "tr-TR" });
+    for (const p of [h, g, late])
       await p.addInitScript(() =>
         localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
       );
-    for (const p of [h, g]) {
+    for (const p of [h, g, late]) {
       p.on("pageerror", (e) => {
         throw e;
       });
@@ -107,9 +108,13 @@ const { chromium } = require("playwright"),
             (document.querySelector("#film").srcObject &&
               document.querySelector("#film").videoWidth),
         );
+        await late.goto(await h.inputValue("#address"));
+        await late.waitForFunction(
+          () => document.querySelector("#film").srcObject,
+        );
         await g.click("#stop");
       }
-      for (const p of [h, g]) {
+      for (const p of cancel ? [h, g] : [h, g, late]) {
         await p.waitForFunction(() => {
           const v = document.querySelector("#film");
           return (
@@ -140,7 +145,19 @@ const { chromium } = require("playwright"),
       const v = document.querySelector("#film");
       return v.srcObject && v.videoWidth > 0 && v.currentTime > 0.1;
     });
-    console.log("File stream passed");
+    await g.click("#toggleFile");
+    await h.waitForFunction(() => document.querySelector("#film").paused);
+    await g.click("#skipFile");
+    await h.waitForFunction(
+      () => document.querySelector("#film").currentTime >= 10,
+    );
+    await g.click("#rewind");
+    await h.waitForFunction(
+      () => document.querySelector("#film").currentTime < 10,
+    );
+    await g.click("#toggleFile");
+    await h.waitForFunction(() => !document.querySelector("#film").paused);
+    console.log("File stream and guest controls passed");
     // Subtitles reach the guest and follow the sender's time.
     await h.click("#subs", { trial: true });
     await h.setInputFiles("#subsFile", {
@@ -167,6 +184,24 @@ const { chromium } = require("playwright"),
     await h.keyboard.press("k");
     await h.waitForFunction(() => document.querySelector("#film").paused);
     console.log("Subtitles and keys passed");
+    await g.click("#cast");
+    await h.waitForSelector("#approval");
+    await late.click("#cast");
+    await late.waitForFunction(() =>
+      document.querySelector("#notice").innerText.includes("İstek kapandı"),
+    );
+    await h.click("#accept");
+    await g.click("#display");
+    await h.waitForFunction(() => document.querySelector("#film").srcObject);
+    await g.click("#exit");
+    await h.waitForFunction(() => {
+      const v = document.querySelector("#film");
+      return v.src.startsWith("blob:") && v.paused && v.readyState >= 2;
+    });
+    await late.waitForSelector("#fileControls");
+    console.log(
+      "Concurrent request rejected and local file restored after guest left",
+    );
   } finally {
     await b.close();
   }

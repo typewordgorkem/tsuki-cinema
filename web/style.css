@@ -2074,3 +2074,6 @@ main:fullscreen #stage,
     max-width: 55vw;
   }
 }
+#fileControls{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:3;white-space:nowrap}
+#fileControls button{padding:0 9px;height:34px;font-size:13px}
+#shareVolume{right:50%;transform:translateX(50%)}

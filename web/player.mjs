@@ -282,6 +282,7 @@ export function createPlayer({
       level.hidden =
       $("streamBar").hidden =
         true;
+    $("fileControls").hidden = true;
     $("stop").hidden = false;
     $("welcome").hidden = false;
   }
@@ -319,7 +320,8 @@ export function createPlayer({
   $("next").hidden = !host;
   // Subtitles are drawn here, not by the video element, so guests watching
   // a shared file see them at the sender's time.
-  let delay = 0;
+  let delay = 0,
+    restoreDelay;
   function offset(seconds) {
     delay = Math.round(seconds * 2) / 2;
     $("delay").textContent = (delay > 0 ? "+" : "") + delay + " s";
@@ -328,7 +330,8 @@ export function createPlayer({
     const parsed = cues(text);
     if (!parsed.length) return false;
     lines = parsed;
-    offset(0);
+    offset(restoreDelay || 0);
+    restoreDelay = undefined;
     $("subTools").hidden = false;
     return true;
   }
@@ -369,6 +372,13 @@ export function createPlayer({
     send({ subs, key: item.key });
     toast(t("subs.added"));
   };
+  function fileCommand(action) {
+    if (item?.kind !== "file" || owns) return;
+    send({ fileCommand: item.key, action, to: item.from });
+  }
+  $("toggleFile").onclick = () => fileCommand("toggle");
+  $("rewind").onclick = () => fileCommand(-10);
+  $("skipFile").onclick = () => fileCommand(10);
   // Media keys for whoever controls the film; a guest watching a share cannot.
   document.addEventListener("keydown", (e) => {
     if (
@@ -383,6 +393,21 @@ export function createPlayer({
       return;
     if (e.key === "c" && lines.length) return $("captions").click();
     if (e.key === "f") return $("wide").click();
+    if (item.kind === "file" && !owns) {
+      const action = {
+        " ": "toggle",
+        k: "toggle",
+        ArrowLeft: -5,
+        ArrowRight: 5,
+        j: -10,
+        l: 10,
+      }[e.key];
+      if (action) {
+        e.preventDefault();
+        fileCommand(action);
+      }
+      return;
+    }
     if (!ready || (shared() && !owns) || item.kind === "screen") return;
     const s = snapshot(),
       step = { ArrowLeft: -5, ArrowRight: 5, j: -10, l: 10 }[e.key];
@@ -535,13 +560,22 @@ export function createPlayer({
     cancel();
     const temporary = ["screen", "studio"].includes(desc.kind);
     if (temporary && item && !["screen", "studio"].includes(item.kind)) {
-      const time = ready ? snapshot().time : said?.time || 0;
+      const time =
+        item.kind === "platform"
+          ? tabs.suspend()
+          : ready
+            ? snapshot().time
+            : said?.time || 0;
       saved = { desc: item, time, subs, delay, file: currentFile };
     }
+    const previousDelay = Number.isFinite(desc.resume)
+      ? saved?.delay
+      : undefined;
     if (!temporary) saved = null;
     currentFile = desc.kind === "file" ? file : null;
     reset();
     item = desc;
+    restoreDelay = previousDelay;
     owns = mine;
     if (host) send({ item });
     if (Number.isFinite(item.resume))
@@ -569,6 +603,7 @@ export function createPlayer({
         if (ready && snapshot().playing) publish(true);
       }, 2000);
     if (shared() && !owns) {
+      $("fileControls").hidden = item.kind !== "file";
       view();
       return;
     }
@@ -661,7 +696,10 @@ export function createPlayer({
       loaded();
       if (advance) play();
     };
-    if (!file) video.onended = finish;
+    video.onended = () => {
+      if (file && !host) send({ to: "host", fileEnded: item.key });
+      else finish();
+    };
     video.onplay = video.onpause = video.onseeked = () => publish();
     video.onwaiting = () => loading(true);
     video.onplaying = () => {
@@ -721,11 +759,13 @@ export function createPlayer({
       try {
         desc = { ...source(raw), raw, key };
       } catch {
-        return reject();
+        const service = platform(raw);
+        if (!service) return reject();
+        desc = { ...service, key };
       }
     }
     schedule({ desc, key, from });
-    if (!item) return approve();
+    if (!item && desc.kind !== "platform") return approve();
     card.querySelector("p").textContent = t("request." + kind, { name, raw });
     card.hidden = false;
   }
@@ -742,6 +782,8 @@ export function createPlayer({
       }
       return;
     }
+    cancel();
+    currentFile = null;
     send({ stop: item.key });
     reset();
   }
@@ -755,6 +797,11 @@ export function createPlayer({
   };
   function selectPlatform(desc) {
     if (!host) {
+      if (desc.raw) {
+        propose("link", desc.raw);
+        $("picker").close();
+        return;
+      }
       $("warning").textContent = t("picker.hostOnly");
       return;
     }
@@ -845,7 +892,10 @@ export function createPlayer({
       tabs.left(id);
       if (waiting.delete(id)) hold();
       if (request?.from === id) cancel(false);
-      if (saved?.desc.from === id) saved = null;
+      if (saved?.desc.from === id) {
+        saved = null;
+        toast(t("file.left"));
+      }
       if (host && item?.from === id) stop();
     },
     online() {
@@ -910,7 +960,7 @@ export function createPlayer({
             raw === ""
               ? { kind, label: t("platform.other"), raw }
               : platform(raw);
-          if (desc) start({ ...desc, key }, false);
+          if (desc) start({ ...desc, key, resume: m.item.resume }, false);
         } else if (kind === "studio") {
           // The host's own stream path; only a relay path is ever fetched.
           const { path } = m.item;
@@ -933,14 +983,25 @@ export function createPlayer({
           } catch {}
       }
       if (!item) return;
+      if (item.kind === "file") {
+        if (host && m.fileEnded === item.key && from === item.from) finish();
+        if (owns && ready && m.fileCommand === item.key) {
+          if (m.action === "toggle") video.paused ? play() : video.pause();
+          else if ([-10, -5, 5, 10].includes(m.action))
+            video.currentTime = Math.max(0, video.currentTime + m.action);
+        }
+      }
       if (
         m.key === item.key &&
         typeof m.subs === "string" &&
         m.subs.length <= SUBS
       )
         if (subs !== m.subs && subtitles(m.subs)) subs = m.subs;
-      if (m.stop === item.key) reset();
-      else if (m.stall === item.key && !shared()) {
+      if (m.stop === item.key) {
+        cancel(false);
+        currentFile = saved = null;
+        reset();
+      } else if (m.stall === item.key && !shared()) {
         if (m.on && !waiting.has(from))
           toast(t("video.loading", { name: name || t("peer.someone") }));
         if (m.on) waiting.add(from);
@@ -948,6 +1009,7 @@ export function createPlayer({
         hold();
       } else if (
         m.sync === item.key &&
+        (!shared() || from === item.from) &&
         Number.isFinite(m.time) &&
         m.time >= 0 &&
         typeof m.playing === "boolean"

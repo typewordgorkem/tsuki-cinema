@@ -2,7 +2,10 @@ export { platform } from "./catalog.mjs";
 import { t, onLang } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 export function platformControls(send, host, toast) {
-  let key,
+  let position,
+    stamp,
+    playing,
+    key,
     countdown,
     linked = false;
   const paired = new Set();
@@ -109,6 +112,11 @@ export function platformControls(send, host, toast) {
       send({ paired: key, active: linked });
       label();
     }
+    if (linked && valid(m)) {
+      position = m.time;
+      stamp = Date.now();
+      playing = m.playing;
+    }
     if (linked && valid(m) && (!m.pulse || host))
       send({ external: key, playing: m.playing, time: m.time });
   });
@@ -118,7 +126,23 @@ export function platformControls(send, host, toast) {
     if (key) label();
   });
   return {
+    suspend() {
+      if (!linked || !Number.isFinite(position)) return;
+      const time = position + (playing ? (Date.now() - stamp) / 1000 : 0);
+      window.postMessage(
+        { channel: "tsuki-to-tab", playing: false, time },
+        location.origin,
+      );
+      return time;
+    },
     show(item) {
+      position = item.resume;
+      playing = false;
+      if (Number.isFinite(item.resume))
+        window.postMessage(
+          { channel: "tsuki-to-tab", playing: false, time: item.resume },
+          location.origin,
+        );
       key = item.key;
       $("platformPanel").hidden = false;
       $("serviceName").textContent = item.label;
@@ -126,7 +150,7 @@ export function platformControls(send, host, toast) {
       $("serviceNote").hidden = !item.note;
       $("serviceLink").hidden = !item.raw;
       $("serviceLink").href = item.raw || "#";
-      if (item.raw && !host && followWindow) {
+      if (!Number.isFinite(item.resume) && item.raw && !host && followWindow) {
         try {
           if (followWindow.closed) throw Error();
           followWindow.location.replace(item.raw);
@@ -168,6 +192,11 @@ export function platformControls(send, host, toast) {
         } else paired.delete(from);
         if (!m.reply) send({ paired: key, active: linked, reply: true });
         label();
+      }
+      if (m.external === key && linked && valid(m)) {
+        position = m.time;
+        stamp = Date.now();
+        playing = m.playing;
       }
       if (m.external === key && linked && valid(m))
         window.postMessage(
