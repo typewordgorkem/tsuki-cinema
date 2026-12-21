@@ -88,8 +88,10 @@ $("film").addEventListener("webkitbeginfullscreen", () => {
 
 const menu = $("menu");
 menu.addEventListener("click", () => menu.hidePopover());
+// Forget the last place at once; "toggle" arrives a moment later.
+menu.addEventListener("beforetoggle", () => menu.removeAttribute("style"));
 menu.addEventListener("toggle", (e) => {
-  if (e.newState !== "open") return menu.removeAttribute("style");
+  if (e.newState !== "open") return;
   const r = $("more").getBoundingClientRect();
   menu.style.left =
     Math.max(8, Math.min(r.right, innerWidth - 8) - menu.offsetWidth) + "px";
