@@ -276,10 +276,32 @@ export function media(host, send, remote, fail, iceServers) {
   };
   let limits = { maxBitrate: 16000000, maxFramerate: 60 };
   let budget = videoBudget(),
-    cap = 1800000,
+    cap = 900000,
     previous,
     stats,
     sampling = false;
+  // A saturated uplink can delay getStats RTT updates for seconds.
+  // Measure the age of the oldest unanswered control message as well.
+  let bestProbe = Infinity,
+    congestedUntil = 0;
+  const pendingProbes = new Set();
+  const probeTimer = setInterval(() => {
+    if (!tracks[2] || pc.connectionState !== "connected") return;
+    const now = performance.now();
+    const oldest = pendingProbes.values().next().value;
+    if (now - oldest > Math.min(bestProbe, 300) + 60) {
+      congestedUntil = now + 5000;
+      if (cap > 210000) {
+        budget = videoBudget(210000);
+        cap = 210000;
+        tune().catch(() => {});
+      }
+    }
+    if (pendingProbes.size < 8) {
+      pendingProbes.add(now);
+      send({ probe: now });
+    } else if (now - oldest > 5000) pendingProbes.clear();
+  }, 50);
   async function sample() {
     if (sampling || pc.connectionState !== "connected") return;
     sampling = true;
@@ -288,6 +310,7 @@ export function media(host, send, remote, fail, iceServers) {
       stats = connectionStats(report, previous);
       previous = report;
       if (!tracks[2]) return;
+      if (performance.now() < congestedUntil) return;
       const next = budget(limits.maxBitrate, stats.rtt, stats.available);
       if (cap !== next) {
         cap = next;
@@ -309,6 +332,9 @@ export function media(host, send, remote, fail, iceServers) {
     Object.assign(config.encodings[0], rest, {
       maxBitrate: Math.min(rest.maxBitrate, cap),
     });
+    if (cap <= 320000) {
+      config.encodings[0].maxFramerate = Math.min(rest.maxFramerate, 15);
+    }
     // Pick among the codecs both sides agreed on, without renegotiating.
     const match = codec
       ? config.codecs?.find(
@@ -363,8 +389,11 @@ export function media(host, send, remote, fail, iceServers) {
     },
     update(i, track) {
       if (i === 2 && !track) {
-        cap = 1800000;
+        cap = 900000;
         budget = videoBudget();
+        pendingProbes.clear();
+        congestedUntil = 0;
+        bestProbe = Infinity;
       }
       tracks[i] = track || null;
       if (ready) replace(i);
@@ -385,6 +414,11 @@ export function media(host, send, remote, fail, iceServers) {
           };
     },
     async handle(m) {
+      if (Number.isFinite(m.probe)) return send({ response: m.probe });
+      if (pendingProbes.delete(m.response)) {
+        bestProbe = Math.min(bestProbe, performance.now() - m.response);
+        return;
+      }
       if (m.restart === true && host) return restart();
       if (m.ice) {
         if (pc.remoteDescription) await pc.addIceCandidate(m.ice);
@@ -403,6 +437,7 @@ export function media(host, send, remote, fail, iceServers) {
     close() {
       clearTimeout(recovery);
       clearInterval(monitor);
+      clearInterval(probeTimer);
       pc.close();
     },
   };

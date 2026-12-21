@@ -1,11 +1,11 @@
 // Put a ceiling on video while WebRTC estimates a new path. The browser can
 // still send less. Only raise the ceiling after several healthy samples.
-export function videoBudget() {
-  let ceiling = 1800000,
+export function videoBudget(initial = 900000) {
+  let ceiling = initial,
     best = Infinity,
     stable = 0;
   return (max, rtt, available) => {
-    if (best === Infinity && rtt < 10) ceiling = max;
+    if (initial === 900000 && best === Infinity && rtt < 10) ceiling = max;
     if (Number.isFinite(rtt)) best = Math.min(best, rtt);
     const queued = rtt - best;
     if (queued > 90 || rtt > 350) {

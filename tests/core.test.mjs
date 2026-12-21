@@ -210,3 +210,10 @@ test("selected relay and recent audio buffer time exclude historical samples", (
   assert.equal(info.rtt, 37);
   assert.equal(connectionStats(current, current).audio, undefined);
 });
+
+test("a fast route does not undo emergency backoff in one sample", () => {
+  const limited = videoBudget(210000);
+  assert.equal(limited(16000000, 3), 210000);
+  assert.equal(limited(16000000, 4), 210000);
+  assert(limited(16000000, 4) < 320000);
+});
