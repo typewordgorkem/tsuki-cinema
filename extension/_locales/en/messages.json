@@ -1,10 +1,10 @@
 {
  "extName":{"message":"Tsuki Sync"},
  "extDescription":{"message":"Syncs play, pause and seek between a Tsuki room and a film tab."},
- "actionTitle":{"message":"Connect or disconnect this tab with Tsuki"},
- "playFirst":{"message":"Play the film and pause it first."},
- "connectRoomFirst":{"message":"Connect the Tsuki room tab first."},
+ "actionTitle":{"message":"Connect or disconnect this tab"},
+ "playFirst":{"message":"Play the video, pause it and click again."},
+ "connectRoomFirst":{"message":"Click this icon in the Tsuki room first."},
  "badgeRoom":{"message":"ROOM"},
  "disconnectHint":{"message":"Click again to stop syncing"},
- "noAccess":{"message":"No access to this tab"}
+ "noAccess":{"message":"Can’t access this tab. Open the film or room tab."}
 }

@@ -68,7 +68,7 @@ const { chromium } = require("playwright"),
     await g.click("#forward");
     await g.waitForFunction(
       () =>
-        document.getElementById("instruction").textContent === "Filmi bekle",
+        document.getElementById("instruction").textContent === "Odaya katıldın",
     );
     await g.click("#skip");
     assert(await g.isHidden("#guide"));
@@ -90,7 +90,7 @@ const { chromium } = require("playwright"),
     await k.waitForSelector("body.online");
     await k.waitForFunction(
       () =>
-        document.getElementById("instruction").textContent === "Filmi bekle",
+        document.getElementById("instruction").textContent === "Odaya katıldın",
     );
     console.log(
       "Live guide, permissions, denied microphone, help and retry passed",

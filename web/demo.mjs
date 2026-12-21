@@ -26,6 +26,7 @@ $("waiting").querySelector("span").textContent = "Deniz";
 document.body.classList.add("online");
 document.querySelector("footer").replaceChildren($("mode"));
 label($("mode"), "demo.note");
+label($("chatEmpty"), "demo.note");
 label($("change"), "demo.list");
 const noSend = () => {};
 chat(noSend, noSend);

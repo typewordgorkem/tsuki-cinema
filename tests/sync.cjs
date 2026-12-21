@@ -89,7 +89,7 @@ const movie = fs.readFileSync(process.env.MOVIE);
       v.dispatchEvent(new Event("waiting"));
     });
     await h.waitForFunction(() => document.querySelector("#film").paused);
-    await h.waitForSelector("#notice:has-text('bekleniyor')");
+    await h.waitForSelector("#notice:has-text('Test için video yükleniyor')");
     await g.locator("#film").evaluate((v) => {
       delete v.readyState;
       v.dispatchEvent(new Event("playing"));
