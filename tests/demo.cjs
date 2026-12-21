@@ -59,8 +59,10 @@ const { chromium } = require("playwright"),
     assert.equal(await page.locator("#dock").getAttribute("data-corner"), "1");
     await page.fill("#tileSize", "240");
     assert.equal((await page.locator("#dock").boundingBox()).width, 240);
+    await page.click("#more");
     await page.click("#participants");
     assert((await width()) < full);
+    await page.click("#more");
     await page.click("#participants");
     assert.equal(await width(), full);
     await page.click("#talk");

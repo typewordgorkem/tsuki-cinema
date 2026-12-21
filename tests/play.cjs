@@ -147,6 +147,7 @@ const { chromium } = require("playwright"),
     });
     await g.click("#toggleFile");
     await h.waitForFunction(() => document.querySelector("#film").paused);
+    await g.waitForSelector("#toggleFile:has-text('Oynat')");
     await g.click("#skipFile");
     await h.waitForFunction(
       () => document.querySelector("#film").currentTime >= 10,

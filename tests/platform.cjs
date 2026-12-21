@@ -31,23 +31,14 @@ const { chromium } = require("playwright"),
     await g.goto(await h.inputValue("#address"));
     await h.click("#share .close");
     await h.waitForSelector("body.online");
-    assert.equal(await g.innerText("#follow"), "Film sekmesi hazırla");
-    const first = g.waitForEvent("popup");
-    await g.click("#follow");
-    const spare = await first;
-    assert.equal(await g.innerText("#follow"), "✓ Film sekmesi hazır");
-    // Pressing again closes the prepared tab.
-    const closed = spare.waitForEvent("close");
-    await g.click("#follow");
-    await closed;
-    assert.equal(await g.innerText("#follow"), "Film sekmesi hazırla");
-    const wait = g.waitForEvent("popup");
-    await g.click("#follow");
-    const follower = await wait;
     await h.click("#choose");
     const opened = h.waitForEvent("popup");
     await h.getByRole("button", { name: "Netflix", exact: true }).click();
     const owner = await opened;
+    // A guest opens the same service with their own click.
+    const followed = g.waitForEvent("popup");
+    await g.click("#serviceLink");
+    const follower = await followed;
     for (const p of [owner, follower])
       await p.waitForURL("https://www.netflix.com/login");
     await h.click("#change");

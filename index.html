@@ -27,30 +27,24 @@
         data-i18n-attr="title:info;aria-label:info"
       >
         ?</button
-      ><button id="follow" class="accent" hidden>Film sekmesi hazırla</button
-      ><button id="invite" class="accent" data-icon="link" data-i18n="invite">Davet et</button>
+      ><button id="invite" data-icon="link" data-i18n="invite">Davet et</button>
     </header>
     <section
       id="guide"
-      aria-label="Başlangıç rehberi"
-      data-i18n-attr="aria-label:guide.aria"
+      aria-label="İzin yardımı"
+      data-i18n-attr="aria-label:guide.permHelp"
+      hidden
     >
       <div aria-live="polite">
-        <small id="progress"></small><strong id="instruction"></strong>
+        <strong id="instruction"></strong>
         <p id="explain"></p>
       </div>
       <div class="actions">
-        <button
-          id="back"
-          aria-label="Önceki adım"
-          data-i18n-attr="aria-label:guide.prev"
-        >
-          ‹</button
-        ><button id="guideAction"></button><button id="forward"></button
+        <button id="guideAction" data-i18n="guide.retry">Yeniden dene</button
         ><button
           id="skip"
-          aria-label="Rehberi kapat"
-          data-i18n-attr="aria-label:guide.skip"
+          aria-label="Kapat"
+          data-i18n-attr="aria-label:close"
         >
           ×
         </button>
@@ -62,7 +56,11 @@
           <small data-i18n="platform.small">AYRI SEKMEDE İZLE</small>
           <h2 id="serviceName"></h2>
           <p id="serviceNote" class="note" hidden></p>
-          <p data-i18n="platform.about">Filmi kendi hesabınla ayrı bir sekmede aç. Kameranı ve mikrofonunu buradan yönetebilirsin.</p>
+          <ol>
+            <li data-i18n="platform.s1"></li>
+            <li data-i18n="platform.s2"></li>
+            <li data-i18n="platform.s3"></li>
+          </ol>
           <div>
             <a
               id="serviceLink"
@@ -83,15 +81,19 @@
               >izliyoruz?</em
             >
           </h1>
+          <p id="lead"></p>
+          <div class="start">
+          <button id="friends" data-icon="link" data-i18n="welcome.invite" hidden>Arkadaşını davet et</button>
           <button
             id="choose"
             class="accent"
             data-icon="play"
             data-i18n="film.choose"
           >Film seç</button>
+          </div>
         </div>
         <video id="film" controls controlslist="nofullscreen" playsinline hidden></video>
-        <div id="fileControls" hidden><button id="rewind">−10 s</button><button id="toggleFile" data-i18n="file.toggle"></button><button id="skipFile">+10 s</button></div>
+        <div id="fileControls" hidden><button id="rewind">−10 s</button><button id="toggleFile" data-i18n="file.pause"></button><button id="skipFile">+10 s</button></div>
         <div id="streamBar" hidden>
           <span id="stats"></span
           ><button id="addSound" hidden data-i18n="cast.add">Ses ekle</button
@@ -127,7 +129,8 @@
       <div id="dock">
       <div id="cameraTools">
         <button id="moveTiles" data-i18n-attr="title:layout.move;aria-label:layout.move">✥</button>
-        <input id="tileSize" type="range" min="130" max="330" value="205" step="5" data-i18n-attr="aria-label:layout.size"/>
+        <span data-icon="cam" aria-hidden="true"></span>
+        <input id="tileSize" type="range" min="130" max="330" value="205" step="5" data-i18n-attr="title:layout.size;aria-label:layout.size"/>
         <button id="hideTiles" data-i18n-attr="title:layout.hide;aria-label:layout.hide">−</button>
       </div>
       <aside id="people">
@@ -220,82 +223,64 @@
         <p data-i18n="mix.local"></p>
       </section>
       <nav>
-        <button id="change" data-icon="film" data-i18n="film.choose">Film seç</button>
+        <div class="left">
+          <button id="change" data-icon="film" data-i18n="film.choose">Film seç</button
+          ><button id="cast" data-icon="cast" data-i18n="cast.open">Ekran paylaş</button>
+        </div>
         <div class="tools">
-          <button
-            id="mic"
-            title="Mikrofonu aç"
-            aria-label="Mikrofonu aç"
-            data-icon="mute"
-          ></button>
-          <button
-            id="cam"
-            title="Kamerayı aç"
-            aria-label="Kamerayı aç"
-            data-icon="off"
-          ></button>
-          <button
-            id="float"
-            title="Yüzen pencere"
-            aria-label="Yüzen pencere"
-            aria-pressed="false"
-            data-i18n-attr="title:float;aria-label:float"
-            data-icon="float"
-            hidden
-          ></button>
-          <button
-            id="react"
-            popovertarget="reactions"
-            title="Tepki gönder"
-            aria-label="Tepki gönder"
-            data-i18n-attr="title:react;aria-label:react"
-            data-icon="smile"
-          ></button
+          <button id="mic" data-icon="mute" data-i18n-attr="data-cap:cap.mic"></button
+          ><button id="cam" data-icon="off" data-i18n-attr="data-cap:cap.cam"></button
           ><button
             id="talk"
-            title="Sohbet"
-            aria-label="Sohbet"
-            data-i18n-attr="title:chat;aria-label:chat"
+            data-i18n-attr="title:chat;aria-label:chat;data-cap:chat"
             data-icon="chat"
           >
             <b id="unread" hidden></b></button
           ><button
+            id="react"
+            popovertarget="reactions"
+            data-i18n-attr="title:react;aria-label:react;data-cap:cap.react"
+            data-icon="smile"
+          ></button
+          ><button
+            id="mix"
+            data-icon="speaker"
+            aria-controls="mixer"
+            aria-expanded="false"
+            data-i18n-attr="title:mix.title;aria-label:mix.title;data-cap:cap.mix"
+            hidden
+          ></button
+          ><button
             id="exit"
-            title="Odadan ayrıl"
-            aria-label="Odadan ayrıl"
-            data-i18n-attr="title:exit;aria-label:exit"
+            data-i18n-attr="title:exit;aria-label:exit;data-cap:cap.exit"
             data-icon="exit"
           ></button>
         </div>
         <div class="right">
           <button
-            id="cast"
-            data-icon="cast"
-            title="Yayın aç"
-            aria-label="Yayın aç"
-            data-i18n="cast.open"
-            data-i18n-attr="title:cast.open;aria-label:cast.open"
-          >Yayın aç</button
-          ><button id="mix" data-icon="speaker" aria-controls="mixer" aria-expanded="false" data-i18n-attr="title:mix.title;aria-label:mix.title" hidden></button>
-          <button id="participants" data-icon="group" aria-pressed="false" data-i18n-attr="title:layout.panel;aria-label:layout.panel"></button>
-          <button
+            id="more"
+            popovertarget="menu"
+            data-icon="more"
+            data-i18n-attr="aria-label:cap.more;data-cap:cap.more"
+          ></button
+          ><button
             id="wide"
             data-icon="wide"
-            title="Tam ekran"
-            aria-label="Tam ekran"
-            data-i18n-attr="title:wide;aria-label:wide"
+            data-i18n-attr="title:wide;aria-label:wide;data-cap:wide"
           ></button>
         </div>
+        <div id="menu" popover data-i18n-attr="aria-label:cap.more">
+          <button id="participants" data-icon="group" aria-pressed="false" data-i18n="layout.panel"></button>
+          <button id="float" data-icon="float" aria-pressed="false" data-i18n="float" hidden></button>
+          <button id="editProfile" data-icon="edit" data-i18n="profile.edit"></button>
+          <button id="helpGuide" data-icon="help" data-i18n="helpGuide"></button>
+        </div>
       </nav>
-    <section id="approval" hidden role="status"><p></p><button id="accept" data-i18n="request.allow"></button><button id="deny" data-i18n="request.reject"></button></section>
+    <section id="approval" hidden role="status"><p></p><button id="accept" class="accent" data-i18n="request.allow"></button><button id="deny" data-i18n="request.reject"></button></section>
     <div id="notice" role="status" hidden></div>
     </main>
     <footer>
-      <span id="mode"></span
-      ><span
-        ><button id="editProfile" data-i18n="profileBtn">Profil</button
-        ><button id="helpGuide" data-i18n="helpGuide">Yardım</button></span
-      ><span data-i18n="footer.off">Kamera ve mikrofon başta kapalı</span>
+      <span id="mode"></span>
     </footer>
     <dialog id="broadcast">
       <button
@@ -305,6 +290,16 @@
         data-icon="x"
       ></button>
       <h2 data-i18n="cast.title">Yayın aç</h2>
+      <p id="help" role="status" data-i18n="cast.help">Paylaşırken varsa ses seçeneğini aç. Mikrofonunu ayrıca açabilirsin.</p>
+      <button
+        id="display"
+        class="accent"
+        data-icon="cast"
+        data-i18n="cast.display"
+      >Ekran, pencere veya sekme seç</button>
+      <p data-i18n="cast.drm">Netflix gibi platformlarda ekran siyah görünebilir. Bunun yerine “Film seç” ile sekmeleri eşitle.</p>
+      <details id="castOptions">
+        <summary data-i18n="cast.advanced">Kalite ve ses ayarları</summary>
       <label for="quality" data-i18n="cast.quality">Görüntü kalitesi</label>
       <select id="quality">
         <option selected value="1080-60" data-i18n="cast.sharp">1080p · En net görüntü</option>
@@ -318,22 +313,11 @@
         <option value="none" data-i18n="cast.soundNone">Kapalı</option>
       </select>
       <button id="devices" data-i18n="cast.devices">Ses kaynaklarını ve kameraları göster</button>
-      <p id="help" role="status" data-i18n="cast.help">Paylaşırken varsa ses seçeneğini aç. Mikrofonunu ayrıca açabilirsin.</p>
-      <button
-        id="display"
-        class="accent"
-        data-icon="cast"
-        data-i18n="cast.display"
-      >Ekran, pencere veya sekme seç</button>
-      <p data-i18n="cast.drm">Netflix gibi platformlarda ekran siyah görünebilir. Bunun yerine “Film seç” ile sekmeleri eşitle.</p>
       <div id="obs" hidden>
-        <hr />
         <label for="cameraSource" data-i18n="cast.cameraSource">Kamera veya OBS</label
         ><select id="cameraSource"></select
         ><button id="obsStart" data-i18n="cast.obsShare">Kamera görüntüsünü paylaş</button>
       </div>
-      <details id="advancedVideo">
-        <summary data-i18n="cast.advanced">Gelişmiş görüntü ayarları</summary>
       <label for="codec" data-i18n="cast.codec">Video biçimi</label>
       <select id="codec">
         <option selected value="" data-i18n="cast.codecAuto">Otomatik (önerilen)</option>
@@ -427,15 +411,19 @@
       <button id="enqueue" hidden data-i18n="queue.add"></button>
       <ol id="queue" hidden></ol>
       <p id="warning" role="alert"></p>
-      <p data-i18n="picker.note">YouTube, Vimeo ve Twitch videolarını burada izleyebilirsin. Netflix için herkes kendi hesabıyla ayrı bir sekme açar.</p>
-      <div id="catalog"></div>
-      <button id="anySite" data-i18n="picker.any">Diğer platformlar · Sekme eşitleme</button>
+      <p data-i18n="picker.note">YouTube, Vimeo ve Twitch videoları burada açılır.</p>
       <div id="localFile">
-        <hr />
         <button id="fileButton" data-icon="film" data-i18n="picker.file">Cihazından video paylaş</button
         ><input id="file" type="file" accept="video/*" hidden />
         <p data-i18n="picker.fileNote">Dosyayı izlemek için bu sekmeyi açık tut.</p>
       </div>
+      <div id="services">
+        <hr />
+        <h3 data-i18n="picker.services">Netflix, Disney+ ve diğerleri</h3>
+        <p data-i18n="picker.servicesNote"></p>
+        <div id="catalog"><button type="button" id="anySite" data-i18n="picker.any">Başka bir site</button></div>
+      </div>
+      <p id="hostPicks" data-i18n="picker.hostPicks" hidden></p>
     </dialog>
     <dialog id="helpBox">
       <button
@@ -468,7 +456,6 @@
         <dt data-i18n="help.keysTitle">Klavye kısayolları</dt>
         <dd data-i18n="help.keys"></dd>
       </dl>
-      <button id="restartGuide" data-i18n="help.restart">Rehberi yeniden göster</button>
     </dialog>
     <dialog id="share">
       <button
@@ -524,8 +511,17 @@
         <button type="button" id="photo" data-i18n="profile.photo">Fotoğraf seç</button
         ><input id="photoFile" type="file" accept="image/*" hidden />
         <p id="profileNote" role="alert"></p>
+        <div id="joinWith" hidden>
+          <button type="button" id="joinMic" aria-pressed="false" data-icon="mute"></button
+          ><button type="button" id="joinCam" aria-pressed="false" data-icon="off"></button>
+        </div>
         <button class="accent" id="saveProfile" data-i18n="profile.enter">Odaya gir</button>
       </form>
+    </dialog>
+    <dialog id="kickAsk" aria-labelledby="kickName">
+      <h2 id="kickName"></h2>
+      <button id="kickYes" class="accent" data-i18n="peer.kick">Çıkar</button
+      ><button id="kickNo" data-i18n="peer.keep">Vazgeç</button>
     </dialog>
     <dialog id="end">
       <h2 data-i18n="end.left">Odadan ayrıldın</h2>

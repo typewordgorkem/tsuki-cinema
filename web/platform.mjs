@@ -9,45 +9,6 @@ export function platformControls(send, host, toast) {
     countdown,
     linked = false;
   const paired = new Set();
-  let followWindow = null;
-  // The guest prepares a tab in advance; the host's platform choice then opens
-  // in it, because browsers block tabs that open without a click.
-  function mark() {
-    const on = !!followWindow;
-    $("follow").textContent = t(on ? "follow.ready" : "follow.set");
-    $("follow").title = t(on ? "follow.tipOn" : "follow.tipOff");
-    $("follow").setAttribute("aria-pressed", String(on));
-  }
-  mark();
-  setInterval(() => {
-    if (followWindow?.closed) {
-      followWindow = null;
-      mark();
-    }
-  }, 1000);
-  function follow() {
-    const open = followWindow && !followWindow.closed;
-    if (open) {
-      followWindow.close();
-      followWindow = null;
-    } else {
-      followWindow = window.open("about:blank", "_blank");
-      if (!followWindow) {
-        toast(t("platform.noTab"));
-        return;
-      }
-      followWindow.opener = null;
-      const doc = followWindow.document;
-      doc.title = t("platform.tabTitle");
-      doc.body.style.cssText =
-        "background:#12121e;color:#ffd0bf;font:18px system-ui;padding:10vw";
-      doc.body.textContent = t("platform.tabBody");
-      if (key && !$("serviceLink").hidden)
-        followWindow.location.replace($("serviceLink").href);
-    }
-    mark();
-  }
-  $("follow").onclick = follow;
   $("howSync").onclick = () => $("setup").showModal();
   function label() {
     $("platformPanel").dataset.linked = String(linked);
@@ -72,10 +33,14 @@ export function platformControls(send, host, toast) {
   function count() {
     clearInterval(countdown);
     let n = 3;
-    $("count").textContent = String(n);
+    const show = (text) => {
+      $("count").textContent = text;
+      $("platformPanel").dataset.count = n < 0 ? "" : text;
+    };
+    show(String(n));
     countdown = setInterval(() => {
-      $("count").textContent =
-        --n > 0 ? String(n) : t(n === 0 ? "platform.go" : "platform.count");
+      n--;
+      show(n > 0 ? String(n) : t(n === 0 ? "platform.go" : "platform.count"));
       if (n < 0) clearInterval(countdown);
     }, 1000);
   }
@@ -122,7 +87,6 @@ export function platformControls(send, host, toast) {
   });
   // Counting down or not, the idle label follows the language.
   onLang(() => {
-    mark();
     if (key) label();
   });
   return {
@@ -150,16 +114,6 @@ export function platformControls(send, host, toast) {
       $("serviceNote").hidden = !item.note;
       $("serviceLink").hidden = !item.raw;
       $("serviceLink").href = item.raw || "#";
-      if (!Number.isFinite(item.resume) && item.raw && !host && followWindow) {
-        try {
-          if (followWindow.closed) throw Error();
-          followWindow.location.replace(item.raw);
-        } catch {
-          followWindow = null;
-          mark();
-          toast(t("platform.noTab2"));
-        }
-      }
       label();
       window.postMessage(
         { channel: "tsuki-to-tab", check: true },
@@ -171,6 +125,7 @@ export function platformControls(send, host, toast) {
       paired.clear();
       linked = false;
       clearInterval(countdown);
+      $("platformPanel").dataset.count = "";
       $("platformPanel").hidden = true;
       $("count").textContent = t("platform.count");
     },

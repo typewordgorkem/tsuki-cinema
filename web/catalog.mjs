@@ -56,20 +56,17 @@ export function platform(raw) {
 }
 const $ = (id) => document.getElementById(id);
 export function chooser(host, choose) {
-  $("follow").hidden = host;
-  $("catalog").hidden = !host;
+  $("services").hidden = !host;
+  $("hostPicks").hidden = host;
   if (!host) return;
   for (const [label, domain, path, color] of catalog) {
+    // These play in the room from a pasted link.
+    if (["YouTube", "Twitch", "Vimeo"].includes(label)) continue;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = label;
     btn.style.setProperty("--dot", color);
-    btn.onclick = () => {
-      if (["YouTube", "Twitch", "Vimeo"].includes(label)) {
-        $("url").focus();
-        $("url").placeholder = "https://" + domain + "/…";
-      } else choose(platform("https://" + domain + path));
-    };
-    $("catalog").append(btn);
+    btn.onclick = () => choose(platform("https://" + domain + path));
+    $("anySite").before(btn);
   }
 }

@@ -6,11 +6,11 @@ Watch a film or share a game with up to four guests. Video calls, chat and react
 
 ## Start a watch party
 
-1. Open your Tsuki server, choose a nickname and avatar, then click **Invite**. Send the private link to your guests. The homepage creates a separate room each time.
-2. Keep the host tab open. Reloading it closes the room, so the browser asks first and guests need a new invitation. A guest can reload at any time and the share continues. Guests can join with their camera and microphone off.
+1. Open your Tsuki server, choose a nickname and avatar, then click **Invite friends**. Pick **Mic** or **Camera** first if you want them on when you join. Send the private link to your guests. The homepage creates a separate room each time.
+2. Keep the host tab open. Reloading it closes the room, so the browser asks first and guests need a new invitation. A guest can reload at any time and the share continues. A guest’s microphone and camera come back on if they were on before the reload.
 3. Click **Choose a film**, paste a link and select **Watch together**. If the browser blocks playback with sound, click play once in that browser.
 
-Click **?** for help or to restart the guide. Use the header to change the language and theme. Tsuki remembers those choices and your profile in this browser. Hover over a participant or tap their tile to set their volume.
+Click **?** for help. Use the header to change the language and theme. Tsuki remembers those choices and your profile in this browser. Hover over a participant or tap their tile to set their volume.
 
 ## Choose a video
 
@@ -31,11 +31,11 @@ For direct links, the host can add SRT or WebVTT captions up to 600 KB. For a lo
 
 ### Arrange your view
 
-Start a movie to expand the stage. Open chat or the participants panel to make room alongside it on desktop. Drag the camera strip to a corner, press its move button to cycle corners, or resize it with the slider. Your layout stays on your device. On a narrow screen, open Participants to scroll through cameras below the movie.
+Start a movie to expand the stage. Open chat, or choose **More → Show cameras beside the film**, to make room alongside it on desktop. Point at the cameras to move them to another corner or resize them. Your layout stays on your device. On a narrow screen, cameras sit below the movie.
 
-Use the speaker button to adjust each person separately from the movie, even in full screen. The settings affect only what you hear, and this tab remembers them. The slider also drives YouTube, Vimeo and Twitch players. A file, screen or stream that someone shares can go up to 200%. Adjust a film in a linked tab from that tab. Some phones only allow the device volume buttons for videos that play directly.
+Use **Sound** to adjust each person separately from the movie, even in full screen. The settings affect only what you hear, and this tab remembers them. The slider also drives YouTube, Vimeo and Twitch players. A file, screen or stream that someone shares can go up to 200%. Adjust a film in a linked tab from that tab. Some phones only allow the device volume buttons for videos that play directly.
 
-Use Tsuki’s full-screen button to keep the room controls and cameras available. The controls disappear after three seconds without movement. Cameras stay in view.
+Use **Full screen** to keep the room controls and cameras available. If someone’s camera is on, a player’s own full-screen button opens this view too. The controls disappear after three seconds without movement. Cameras stay in view.
 
 | Key | Action |
 | --- | --- |
@@ -50,7 +50,7 @@ Click the room first if the embedded player has keyboard focus.
 
 ## Link the tabs
 
-For a service that requires its own player, everyone should open the same episode and pause. Guests can use **Set up film tab** in advance to receive the host's selection. Without the extension, click **Start countdown** and press play at zero.
+For a service that requires its own player, everyone should open the same episode and pause. Without the extension, click **Start countdown** and press play at zero.
 
 For automatic sync, each viewer should do the following in desktop Chrome.
 
@@ -62,7 +62,7 @@ The extension sends playback commands. Each viewer still needs their own access 
 
 ## Share a screen with sound
 
-Select **Start streaming → Choose a screen, window or tab**. Enable audio in the browser picker if offered. Check the stream bar for the sound status. Your microphone is a separate control. Protected content may appear black in screen capture.
+Select **Share screen → Choose a screen, window or tab**. Quality and sound sources are under **Quality and sound settings**. Enable audio in the browser picker if offered. Check the stream bar for the sound status. Your microphone is a separate control. Protected content may appear black in screen capture.
 
 If the browser sends a silent screen, click **Add audio → Show audio sources** on the stream bar. Select a loopback input and confirm. This works during a broadcast without restarting video or running OBS. The browser may ask for microphone permission to list and open audio inputs.
 

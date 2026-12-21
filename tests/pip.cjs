@@ -34,6 +34,7 @@ const { chromium } = require("playwright"),
     await h.click("#cam");
     await g.click("#cam");
     await h.waitForSelector("#people .peer video.show");
+    await h.click("#more");
     await h.click("#float");
     const pip = () => documentPictureInPicture.window?.document;
     await h.waitForFunction(
@@ -72,6 +73,7 @@ const { chromium } = require("playwright"),
       await h.evaluate(() => document.querySelector(".peer video").volume),
       0.35,
     );
+    await h.click("#more");
     await h.click("#float");
     await h.waitForFunction(() => !documentPictureInPicture.window, null, {
       polling: 250,

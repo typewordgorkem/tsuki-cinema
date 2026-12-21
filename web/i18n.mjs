@@ -21,12 +21,11 @@ const D = {
   ],
   "mix.mute": ["Videonun sesini kapat", "Mute video"],
   "mix.unmute": ["Videonun sesini aç", "Unmute video"],
-  "file.toggle": ["Oynat / Duraklat", "Play / Pause"],
   "file.left": [
     "Dosyayı paylaşan kişi ayrıldı. Dosya artık oynatılamıyor.",
     "The person sharing the file left, so it can no longer play.",
   ],
-  "layout.panel": ["Katılımcılar", "Participants"],
+  "layout.panel": ["Kameraları yanda göster", "Show cameras beside the film"],
   "layout.hide": ["Kameraları gizle", "Hide cameras"],
   "layout.move": [
     "Sürükle veya başka bir köşeye taşı",
@@ -98,76 +97,30 @@ const D = {
   "mode.local": ["Özel oda", "Private room"],
   "mode.direct": ["Doğrudan bağlantı", "Direct connection"],
 
-  "follow.set": ["Film sekmesi hazırla", "Set up film tab"],
-  "follow.ready": ["✓ Film sekmesi hazır", "✓ Film tab ready"],
-  "follow.tipOn": ["Kapatmak için tıkla", "Click to close it"],
-  "follow.tipOff": [
-    "Ev sahibinin seçtiği platform bu sekmede açılır.",
-    "The service your host picks will open in this tab.",
-  ],
   invite: ["Davet et", "Invite"],
 
-  "guide.aria": ["Başlangıç rehberi", "Getting started guide"],
-  "guide.prev": ["Önceki adım", "Previous step"],
-  "guide.skip": ["Rehberi kapat", "Close the guide"],
   "guide.host": ["Ev sahibi", "Host"],
   "guide.guest": ["Davetli", "Guest"],
   "guide.permHelp": ["İzin yardımı", "Permission help"],
-  "guide.close": ["Kapat", "Close"],
-  "guide.skipStep": ["Atla", "Skip"],
   "guide.retry": ["Yeniden dene", "Try again"],
   "guide.granted": ["İzin verildi", "Permission granted"],
   "guide.grantedBody": [
     "Şimdi yeniden deneyebilirsin.",
     "You can try again now.",
   ],
-  "guide.s1.host": ["Odan hazır", "Your room is ready"],
-  "guide.s1.hostBody": [
-    "Oda bağlantını en fazla dört arkadaşınla paylaş. Bu sekmeyi açık tut.",
-    "Share the link with up to four friends. Keep this tab open.",
-  ],
-  "guide.s2": ["Konuşmak ister misin?", "Want to talk?"],
-  "guide.s2Body": [
-    "Mikrofonunu aç. Yankı olursa kulaklık tak.",
-    "Turn on your mic. If you hear an echo, use headphones.",
-  ],
-  "guide.s2Cta": ["Mikrofonu aç", "Turn on mic"],
-  "guide.s3": ["Kameranı ayarla", "Set up your camera"],
-  "guide.s3Body": [
-    "İstersen kameran kapalı da kalabilir.",
-    "You can leave your camera off if you like.",
-  ],
-  "guide.s3Cta": ["Kamerayı aç", "Turn on camera"],
-  "guide.s4.platform": ["Birlikte başlatın", "Start together"],
-  "guide.s4.platformBody": [
-    "Herkes aynı filmi açıp duraklatsın. Eklentin yoksa geri sayımı kullan.",
-    "Everyone opens the same film and pauses it. No extension? Use the countdown.",
-  ],
-  "guide.s4.host": ["Ne izlemek istersin?", "What do you want to watch?"],
-  "guide.s4.hostBody": [
-    "Video bağlantısını yapıştır ya da bir platform seç. Ekranını paylaşmak için “Yayın aç”a dokun.",
-    "Paste a video link or pick a service. To share your screen, choose Start streaming.",
-  ],
-  "guide.s4.guest": ["Odaya katıldın", "You’re in"],
-  "guide.s4.guestBody": [
-    "Bir video seçebilir ya da arkadaşının seçmesini bekleyebilirsin.",
-    "Pick a video or wait for a friend to choose one.",
-  ],
-  "guide.gotIt": ["Anladım", "Got it"],
 
   "platform.small": ["AYRI SEKMEDE İZLE", "WATCH IN ANOTHER TAB"],
-  "platform.about": [
-    "Filmi kendi hesabınla ayrı bir sekmede aç. Kameranı ve mikrofonunu buradan yönetebilirsin.",
-    "Open the film in another tab with your own account. Your camera and mic controls stay here.",
-  ],
   "platform.open": ["Platformu aç ↗", "Open service ↗"],
   "platform.count": ["Geri sayımı başlat", "Start countdown"],
   "platform.go": ["Oynat!", "Play!"],
-  "platform.setup": ["Tsuki Sync nasıl kurulur?", "How to set up Tsuki Sync"],
+  "platform.setup": [
+    "İsteğe bağlı: otomatik eşitleme",
+    "Optional: automatic sync",
+  ],
   "platform.other": ["Diğer platform", "Other service"],
   "platform.noAddon": [
-    "Eklentin yoksa geri sayım bitince oynat.",
-    "Without the extension, press play when the countdown ends.",
+    "İstersen eklentiyle oynatma kendiliğinden eşitlenir.",
+    "With the extension, playback stays in sync by itself.",
   ],
   "platform.you": ["Sekmen bağlı", "Your tab is connected"],
   "platform.youWait": ["Film sekmeni bağla", "Connect your film tab"],
@@ -181,24 +134,11 @@ const D = {
     "Film sekmesinde oynat düğmesine bas.",
     "Press play in the film tab.",
   ],
-  "platform.noTab": [
-    "Tarayıcı yeni sekmeyi engelledi. Bu site için açılır pencerelere izin verip yeniden dene.",
-    "Your browser blocked the new tab. Allow pop-ups for this site and try again.",
-  ],
-  "platform.noTab2": [
-    "Film için “Platformu aç” düğmesine bas.",
-    "Choose Open service to open the film.",
-  ],
-  "platform.tabTitle": ["Tsuki · Film sekmesi", "Tsuki · Film tab"],
-  "platform.tabBody": [
-    "Tsuki odasına dönebilirsin. Ev sahibi bir platform seçince burada açılacak.",
-    "You can go back to Tsuki. The service your host picks will open here.",
-  ],
 
   "welcome.a": ["Bu gece ne", "What shall we"],
   "welcome.b": ["izliyoruz?", "watch tonight?"],
   "film.choose": ["Film seç", "Choose a film"],
-  "stream.stop": ["Yayını durdur", "Stop streaming"],
+  "stream.stop": ["Paylaşımı durdur", "Stop sharing"],
   unlock: ["İzlemeye başla", "Start watching"],
   "stream.obsWait": ["Yayın bekleniyor…", "Waiting for the stream…"],
   "stream.obs": ["Canlı yayın", "Live stream"],
@@ -228,10 +168,7 @@ const D = {
   "mic.off": ["Mikrofonu kapat", "Turn off mic"],
   "cam.on": ["Kamerayı aç", "Turn on camera"],
   "cam.off": ["Kamerayı kapat", "Turn off camera"],
-  float: [
-    "Kameraları küçük pencerede göster",
-    "Show cameras in a small window",
-  ],
+  float: ["Kameraları ayrı pencerede göster", "Show cameras in a small window"],
   "yt.ended": ["Video bitti", "The video has ended"],
   "subs.toggle": ["Altyazıyı göster veya gizle", "Show or hide subtitles"],
   "subs.earlier": [
@@ -262,9 +199,8 @@ const D = {
   "react.label": ["Tepki {e}", "Reaction {e}"],
   chat: ["Sohbet", "Chat"],
   exit: ["Odadan ayrıl", "Leave the room"],
-  "cast.open": ["Yayın aç", "Start streaming"],
-  wide: ["Tam ekran", "Fullscreen"],
-  profileBtn: ["Profil", "Profile"],
+  "cast.open": ["Ekran paylaş", "Share screen"],
+  wide: ["Tam ekran", "Full screen"],
   helpGuide: ["Yardım", "Help"],
   info: ["Yardım", "Help"],
   "help.title": ["Tsuki nasıl kullanılır?", "How Tsuki works"],
@@ -274,42 +210,35 @@ const D = {
   ],
   "help.avTitle": ["Mikrofon ve kamera", "Microphone and camera"],
   "help.av": [
-    "Alttaki düğmelerle kameranı ve mikrofonunu açıp kapat. Yankı olursa kulaklık tak.",
-    "Use the buttons below to control your mic and camera. If you hear an echo, try headphones.",
+    "Alttaki düğmelerle mikrofonunu ve kameranı aç veya kapat. Yankı olursa kulaklık tak.",
+    "Use the buttons below to turn your mic and camera on or off. If you hear an echo, try headphones.",
   ],
   "help.mix": [
-    "Hoparlör simgesinden videoyu ve her kişiyi ayrı ayrı ayarla. Biri dosya veya ekran paylaşıyorsa sesi iki katına kadar açabilirsin. Bu ayarlar yalnızca sende geçerli.",
-    "Open Audio controls to adjust the video and each person separately. When someone shares a file or screen, you can turn it up to twice as loud. Only you hear these changes.",
+    "“Ses” düğmesinden videoyu ve her kişiyi ayrı ayrı ayarla. Biri dosya veya ekran paylaşıyorsa sesi iki katına kadar açabilirsin. Bu ayarlar yalnızca sende geçerli.",
+    "Open Sound to adjust the video and each person separately. When someone shares a file or screen, you can turn it up to twice as loud. Only you hear these changes.",
   ],
   "help.view": [
-    "Kameraları da görmek için Tsuki’nin tam ekran düğmesine bas. Katılımcılar düğmesiyle kamera panelini açabilirsin.",
-    "Use Tsuki’s full-screen button to keep cameras in view. Open Participants to bring up the camera panel.",
+    "Tam ekranda kameralar da görünür. Kameraları filmin yanına almak için “Daha fazla”yı aç.",
+    "Cameras stay in view in full screen. To move them beside the film, open More.",
   ],
   "help.film": [
     "Herkes videoyu duraklatabilir, sarabilir ve sıraya yeni video ekleyebilir. Filmi değiştirmek için ev sahibinin onayı gerekir.",
     "Anyone can pause, seek or add to the queue. Guests need the host’s approval to replace the current film.",
   ],
-  "help.castTitle": ["Yayın aç", "Start streaming"],
+  "help.castTitle": ["Ekran paylaş", "Share screen"],
   "help.cast": [
     "Paylaşım penceresinde ses seçeneği çıkarsa aç. Yayında ses yoksa “Ses ekle”ye bas.",
     "If the sharing window has an audio option, turn it on. No sound? Choose Add audio.",
   ],
   "help.float": [
-    "Tarayıcın destekliyorsa başka sekmelerde de kameraları küçük bir pencerede görebilirsin.",
-    "If your browser supports it, keep cameras in view while you use other tabs.",
+    "“Daha fazla” menüsünden açılır. Başka sekmedeyken de kameraları görürsün.",
+    "Open it from More to keep seeing cameras while you use other tabs.",
   ],
   "help.keysTitle": ["Klavye kısayolları", "Keyboard shortcuts"],
   "help.keys": [
     "Boşluk veya K oynatır ya da duraklatır. ←/→ ile 5, J/L ile 10 saniye sar. M video sesini, C altyazıyı, F tam ekranı açıp kapatır.",
     "Space or K to play or pause. Skip 5 seconds with ←/→ or 10 seconds with J/L. M toggles video sound, C subtitles and F full screen.",
   ],
-  "help.restart": ["Rehberi yeniden göster", "Show the guide again"],
-  "guide.tab": ["Film sekmesini hazırla", "Prepare the film tab"],
-  "guide.tabBody": [
-    "Film için ayrı bir sekme aç. Odayı burada açık tut.",
-    "Open the film in another tab. Keep this room open.",
-  ],
-  "footer.off": ["Kamera ve mikrofon başta kapalı", "Camera and mic start off"],
 
   "toast.copied": ["Davet bağlantısı kopyalandı", "Invite link copied"],
   "toast.media": [
@@ -332,7 +261,7 @@ const D = {
   "end.left": ["Odadan ayrıldın", "You left the room"],
   "end.new": ["Yeni oda aç", "Open a new room"],
 
-  "cast.title": ["Yayın aç", "Start streaming"],
+  "cast.title": ["Ekranını paylaş", "Share your screen"],
   "cast.quality": ["Görüntü kalitesi", "Video quality"],
   "cast.unsupported": [
     "Bu tarayıcı ekran paylaşımını desteklemiyor. Bilgisayarda dene.",
@@ -359,7 +288,7 @@ const D = {
     "If voices lag, turn off your camera. Whoever is streaming can also try 360p. The actual delay may be a little higher.",
   ],
   "cast.eco": ["720p · Daha az veri", "720p · Uses less data"],
-  "cast.advanced": ["Gelişmiş görüntü ayarları", "Advanced video settings"],
+  "cast.advanced": ["Kalite ve ses ayarları", "Quality and sound settings"],
   "cast.codec": ["Video biçimi", "Video format"],
   "cast.codecAuto": ["Otomatik (önerilen)", "Automatic (recommended)"],
   "cast.codecAV1": ["AV1", "AV1"],
@@ -441,8 +370,8 @@ const D = {
   "cast.obsCopied": ["OBS adresi kopyalandı", "OBS address copied"],
 
   "setup.intro": [
-    "Birlikte izlemek için herkes kendi Chrome tarayıcısına Tsuki Sync’i kursun.",
-    "Each viewer needs to install Tsuki Sync in Chrome.",
+    "Geri sayım çoğu zaman yeterli. Oynatma kendiliğinden eşitlensin istersen herkes Chrome’a bu eklentiyi kursun.",
+    "The countdown is usually enough. To keep playback in sync automatically, everyone installs this Chrome extension.",
   ],
   "setup.download": ["Eklentiyi indir", "Download the extension"],
   "setup.unzip": [
@@ -481,11 +410,11 @@ const D = {
   ],
   "picker.watch": ["Birlikte izle", "Watch together"],
   "picker.note": [
-    "YouTube, Vimeo ve Twitch videolarını burada izleyebilirsin. Netflix için herkes kendi hesabıyla ayrı bir sekme açar.",
-    "Watch YouTube, Vimeo and Twitch here. For Netflix, each person signs in to their own account in a separate tab.",
+    "YouTube, Vimeo ve Twitch videoları burada açılır.",
+    "YouTube, Vimeo and Twitch videos play right here.",
   ],
-  "picker.any": ["Listede olmayan bir platform", "A service not listed here"],
-  "picker.file": ["Cihazından video paylaş", "Share a video from your device"],
+  "picker.any": ["Başka bir site", "Another site"],
+  "picker.file": ["Cihazından video aç", "Open a video from your device"],
   "picker.fileNote": [
     "Film bitene kadar bu sekmeyi kapatma.",
     "Keep this tab open until the film ends.",
@@ -624,6 +553,67 @@ const D = {
     "Click the icon left of the address bar → Site settings → {device} → Allow. Then try again.",
   ],
 
+  "cap.mic": ["Mikrofon", "Mic"],
+  "cap.cam": ["Kamera", "Camera"],
+  "cap.react": ["Tepki", "React"],
+  "cap.mix": ["Ses", "Sound"],
+  "cap.exit": ["Ayrıl", "Leave"],
+  "cap.more": ["Daha fazla", "More"],
+  "wide.exit": ["Küçült", "Exit full screen"],
+  "file.play": ["Oynat", "Play"],
+  "file.pause": ["Duraklat", "Pause"],
+  "welcome.invite": ["Arkadaşını davet et", "Invite friends"],
+  "lead.invite": [
+    "Önce davet bağlantısını gönder. Arkadaşların gelince filmi birlikte seçersiniz.",
+    "Send the invite link first. Once your friends are here, pick a film together.",
+  ],
+  "lead.pick": [
+    "YouTube bağlantısı yapıştır ya da cihazındaki bir videoyu aç.",
+    "Paste a YouTube link or open a video from your device.",
+  ],
+  "lead.wait": [
+    "Ev sahibi odadaysa birazdan bağlanacaksın.",
+    "If the host is in the room, you’ll be connected shortly.",
+  ],
+  "join.mic.off": ["Mikrofon kapalı", "Mic off"],
+  "join.mic.on": ["Mikrofon açık", "Mic on"],
+  "join.cam.off": ["Kamera kapalı", "Camera off"],
+  "join.cam.on": ["Kamera açık", "Camera on"],
+  "toast.back": [
+    "Mikrofonun ve kameran yeniden açıldı.",
+    "Your mic and camera are back on.",
+  ],
+  "toast.back.mic": ["Mikrofonun yeniden açıldı.", "Your mic is back on."],
+  "toast.back.cam": ["Kameran yeniden açıldı.", "Your camera is back on."],
+  "chat.reloaded": [
+    "Sayfa yenilendiği için önceki mesajlar silindi.",
+    "Earlier messages were cleared when the page reloaded.",
+  ],
+  "peer.keep": ["Vazgeç", "Cancel"],
+  "picker.services": [
+    "Netflix, Disney+ ve diğerleri",
+    "Netflix, Disney+ and others",
+  ],
+  "picker.servicesNote": [
+    "Herkes filmi kendi hesabıyla ayrı sekmede açar, birlikte başlatırsınız.",
+    "Everyone opens the film in their own account and tab. You start it together.",
+  ],
+  "picker.hostPicks": [
+    "Netflix gibi platformları ev sahibi seçer.",
+    "The host picks services like Netflix.",
+  ],
+  "platform.s1": [
+    "Platformu aç, filmi bul ve duraklat.",
+    "Open the service, find the film and pause it.",
+  ],
+  "platform.s2": [
+    "Herkes hazır olunca buraya dönüp geri sayımı başlat.",
+    "When everyone is ready, come back and start the countdown.",
+  ],
+  "platform.s3": [
+    "Sayım bitince filmi oynat.",
+    "Press play when the countdown ends.",
+  ],
   "region.note": [
     "Bu platforma Türkiye’den erişim sınırlı olabilir. Herkesin erişebildiğini kontrol et.",
     "Access from Türkiye may be limited. Check that everyone can open this service.",

@@ -215,7 +215,7 @@ const { chromium, webkit } = require("playwright"),
       }
       // White-on-dark controls over the film stay readable in light theme.
       await h.evaluate(() => document.documentElement.classList.add("light"));
-      for (const id of ["later", "addSound", "accept", "deny"])
+      for (const id of ["later", "addSound", "deny"])
         assert.equal(
           await h.evaluate(
             (id) =>

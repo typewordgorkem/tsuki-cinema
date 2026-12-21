@@ -55,9 +55,9 @@ const height = Number(process.env.HEIGHT || 1080);
     const g = await open(url);
     await g.waitForSelector("body.online");
     await h.click("#cast");
+    await h.locator("#castOptions").evaluate((d) => (d.open = true));
     await h.selectOption("#quality", height + "-60");
     if (process.env.CODEC) {
-      await h.click("#advancedVideo summary");
       await h.selectOption("#codec", process.env.CODEC);
     }
     await h.click("#display");

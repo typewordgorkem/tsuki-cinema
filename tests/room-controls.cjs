@@ -197,11 +197,32 @@ async function mix(page, voice, film) {
       "Independent file and voice levels passed in fullscreen in both profiles",
     );
 
+    // The player's own full screen hands over to the one with cameras.
+    await guest.bringToFront();
+    await guest.evaluate(() =>
+      document.addEventListener(
+        "click",
+        () => document.querySelector("#film").requestFullscreen(),
+        { once: true },
+      ),
+    );
+    await guest.click("#status");
+    await guest.waitForFunction(
+      () => document.fullscreenElement === document.querySelector("main"),
+    );
+    await reachable(guest, ".peer:has(video.show)");
+    await guest.click("#wide");
+    await guest.waitForFunction(() => !document.fullscreenElement);
+
     // Full screen clears the controls from a still room, never the cameras.
     await fullscreen(guest, true);
     await guest.click("#mic");
     await guest.click("#mic");
+    const top = () =>
+      guest.locator(".peer").evaluate((el) => el.getBoundingClientRect().top);
+    const awake = await top();
     await guest.waitForSelector("main.idle", { timeout: 6000 });
+    assert(Math.abs((await top()) - awake) < 3, "Cameras jumped");
     assert(await guest.locator("nav").isHidden());
     await reachable(guest, ".peer:has(video.show)");
     const { height } = guest.viewportSize();
@@ -267,8 +288,9 @@ async function mix(page, voice, film) {
       await guest.waitForSelector("body.online");
       await guest.click("#own");
       await boosted();
-      await guest.click("#cam");
-      await guest.click("#mic");
+      // The camera and microphone come back by themselves.
+      for (const id of ["#cam", "#mic"])
+        await guest.waitForSelector(id + '[aria-pressed="true"]');
       await host.waitForFunction(
         () => document.querySelector(".peer .volume").value === "10",
       );
@@ -421,6 +443,8 @@ async function mix(page, voice, film) {
         [0.17, 1, 1, 0.45],
       );
       await host.click("#mixClose");
+      await host.click("#more");
+      await host.waitForSelector("#menu[style]");
       await reachable(host, "#participants");
       await host.click("#participants");
       await host.waitForSelector(".peer video.show");
@@ -428,6 +452,8 @@ async function mix(page, voice, film) {
       await host.click("#talk");
       await reachable(host, "#chatText");
       await host.click("#chatClose");
+      await host.click("#more");
+      await host.waitForSelector("#menu[style]");
       await host.click("#participants");
       await fullscreen(host, false);
     }

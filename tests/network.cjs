@@ -170,6 +170,7 @@ const { execFileSync } = require("node:child_process");
     );
     await h.click("#cam");
     await h.click("#cast");
+    await h.locator("#castOptions").evaluate((d) => (d.open = true));
     if (process.env.QUALITY)
       await h.selectOption("#quality", process.env.QUALITY);
     await h.click("#display");

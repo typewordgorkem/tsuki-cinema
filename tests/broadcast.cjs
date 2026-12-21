@@ -64,6 +64,7 @@ const { chromium } = require("playwright"),
       });
     });
     await p.click("#cast");
+    await p.locator("#castOptions").evaluate((d) => (d.open = true));
     await p.click("#devices");
     await p.waitForSelector("#obsStart");
     await p.selectOption("#sound", "a");
@@ -89,8 +90,9 @@ const { chromium } = require("playwright"),
       () => test.display.getVideoTracks()[0].readyState === "ended",
     );
     await p.click("#cast");
+    await p.locator("#castOptions").evaluate((d) => (d.open = true));
     await p.selectOption("#quality", "360-15");
-    await p.click("#advancedVideo summary");
+
     for (const [flags, preferred, expected] of [
       [{ stall: true }, "", ""],
       [{ throws: true }, "", ""],
@@ -130,6 +132,7 @@ const { chromium } = require("playwright"),
         ),
       );
       await p.click("#cast");
+      await p.locator("#castOptions").evaluate((d) => (d.open = true));
     }
     assert.deepEqual(errors, []);
     console.log(

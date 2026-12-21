@@ -4,7 +4,7 @@ import { platform, platformControls } from "./platform.mjs";
 import { source, token, valid, correct, cues } from "./core.mjs";
 import { embed } from "./embeds.mjs";
 import { relay } from "./mode.mjs";
-import { t } from "./i18n.mjs";
+import { t, label } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 let api;
 function youtube() {
@@ -369,6 +369,11 @@ export function createPlayer({
     send({ subs, key: item.key });
     toast(t("subs.added"));
   };
+  // Tells viewers of a shared file what their play button would do.
+  function filePaused() {
+    if (owns && item?.kind === "file")
+      send({ filePaused: video.paused, key: item.key });
+  }
   function fileCommand(action) {
     if (item?.kind !== "file" || owns) return;
     send({ fileCommand: item.key, action, to: item.from });
@@ -721,13 +726,21 @@ export function createPlayer({
         attach();
       }
       loaded();
-      if (advance) play();
+      // Opening a file means wanting to watch it, unless it returns paused.
+      if (advance || (file && !Number.isFinite(item.resume))) play();
+      filePaused();
     };
     video.onended = () => {
       if (file && !host) send({ to: "host", fileEnded: item.key });
       else finish();
     };
-    video.onplay = video.onpause = video.onseeked = () => publish();
+    video.onplay =
+      video.onpause =
+      video.onseeked =
+        () => {
+          publish();
+          filePaused();
+        };
     video.onwaiting = () => loading(true);
     video.onplaying = () => {
       ended.hidden = true;
@@ -838,7 +851,7 @@ export function createPlayer({
   $("choose").onclick = $("change").onclick = () => {
     $("warning").textContent = "";
     $("url").value = "";
-    $("enqueue").hidden = false;
+    $("enqueue").hidden = !item;
     showQueue();
     $("picker").showModal();
   };
@@ -857,7 +870,6 @@ export function createPlayer({
     if (desc.raw) window.open(desc.raw, "_blank", "noopener,noreferrer");
   }
   chooser(host, selectPlatform);
-  $("anySite").hidden = !host;
   $("anySite").onclick = () =>
     selectPlatform({
       kind: "platform",
@@ -952,6 +964,7 @@ export function createPlayer({
         if (subs) send({ subs, key: item.key });
         attach();
         publish();
+        filePaused();
       }
     },
     offline() {
@@ -1033,6 +1046,12 @@ export function createPlayer({
       }
       if (!item) return;
       if (item.kind === "file") {
+        if (
+          typeof m.filePaused === "boolean" &&
+          m.key === item.key &&
+          from === item.from
+        )
+          label($("toggleFile"), m.filePaused ? "file.play" : "file.pause");
         if (host && m.fileEnded === item.key && from === item.from) finish();
         if (owns && ready && m.fileCommand === item.key) {
           if (m.action === "toggle") video.paused ? play() : video.pause();

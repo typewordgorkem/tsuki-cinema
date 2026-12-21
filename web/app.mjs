@@ -35,7 +35,7 @@ const mode = () =>
 mode();
 $("address").value = location.href.split("#")[0] + "#" + secret;
 $("invite").hidden = !host;
-$("invite").onclick = () => $("share").showModal();
+$("invite").onclick = $("friends").onclick = () => $("share").showModal();
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("address").value);
@@ -43,7 +43,9 @@ $("copy").onclick = async () => {
     toast(t("toast.copied"));
   } catch {
     $("address").select();
-    if (document.execCommand("copy")) toast(t("toast.copied"));
+    if (!document.execCommand("copy")) return;
+    $("share").close();
+    toast(t("toast.copied"));
   }
 };
 document
@@ -141,6 +143,30 @@ function draw(i, track) {
   } else $("myMic").hidden = active;
   mesh.update(i, track);
   state();
+  remember();
+}
+// A reloaded guest gets back what was on in this tab, in this room only.
+function remember() {
+  try {
+    sessionStorage.setItem(
+      "tsuki-av",
+      JSON.stringify([secret, ...devices.map(Boolean)]),
+    );
+  } catch {}
+}
+async function restore() {
+  let before = [];
+  try {
+    before = JSON.parse(sessionStorage.getItem("tsuki-av")) || [];
+  } catch {}
+  const [room, ...on] = before;
+  if (room !== secret) return remember();
+  label($("chatEmpty"), "chat.reloaded");
+  for (const [i, key] of ["cam", "mic"].entries())
+    if (on[i]) await $(key).onclick();
+  const back = ["cam", "mic"].filter((_, i) => on[i] && devices[i]);
+  if (back.length)
+    toast(t("toast.back" + (back.length > 1 ? "" : "." + back[0])));
 }
 for (const [i, key] of ["cam", "mic"].entries())
   $(key).onclick = async () => {
@@ -176,12 +202,8 @@ for (const [i, key] of ["cam", "mic"].entries())
       tour.done(key);
     } catch (err) {
       tour.blocked(key, err);
-      // The guide with the instructions is outside the full-screen view.
-      toast(
-        document.fullscreenElement
-          ? permission(key, err)
-          : t(i ? "mic.fail" : "cam.fail"),
-      );
+      // The panel with the instructions is outside the full-screen view.
+      if (document.fullscreenElement) toast(permission(key, err));
     } finally {
       $(key).disabled = false;
     }
@@ -195,6 +217,11 @@ function refresh() {
   document.body.dataset.people = String(n + 1);
   if (n) status("status.people", { n: n + 1 });
   else status(host ? "status.invite" : "status.host");
+  // The welcome screen names the one thing to do next.
+  $("friends").hidden = !host || n > 0;
+  $("friends").classList.toggle("accent", !n);
+  $("choose").classList.toggle("accent", !host || n > 0);
+  label($("lead"), n ? "lead.pick" : host ? "lead.invite" : "lead.wait");
 }
 function drop(id) {
   const p = peers.get(id);
@@ -222,8 +249,13 @@ function join(id, initiator, iceServers) {
   p.voice = voiceControl(p);
   kick.hidden = !host;
   kick.onclick = () => {
-    const name = title(p);
-    if (confirm(t("peer.kickAsk", { name }))) room.remove(id);
+    // The browser's own confirm() would leave full screen.
+    $("kickName").textContent = t("peer.kickAsk", { name: title(p) });
+    $("kickYes").onclick = () => {
+      $("kickAsk").close();
+      room.remove(id);
+    };
+    $("kickAsk").showModal();
   };
   p.rtc = media(
     initiator,
@@ -271,7 +303,11 @@ window.addEventListener("beforeunload", (e) => {
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
+$("kickNo").onclick = () => $("kickAsk").close();
 $("exit").onclick = () => {
+  try {
+    sessionStorage.removeItem("tsuki-av");
+  } catch {}
   leave();
   $("end").showModal();
 };
@@ -286,12 +322,45 @@ const you = profiles(host, (me) => {
   self();
   send({ profile: me });
 });
+// The microphone and camera start only once "Join" is pressed.
+if (!you.ready) {
+  const wish = { mic: false, cam: false };
+  const show = () => {
+    for (const [id, key] of [
+      ["joinMic", "mic"],
+      ["joinCam", "cam"],
+    ]) {
+      const on = wish[key];
+      $(id).setAttribute("aria-pressed", String(on));
+      label($(id), "join." + key + (on ? ".on" : ".off"));
+      icon($(id), on ? key : key === "mic" ? "mute" : "off");
+      $(id).onclick = () => {
+        wish[key] = !on;
+        show();
+      };
+    }
+  };
+  show();
+  $("joinWith").hidden = false;
+  $("profileForm").addEventListener(
+    "submit",
+    () => {
+      for (const key of ["mic", "cam"]) if (wish[key]) $(key).click();
+    },
+    { once: true },
+  );
+  $("profile").addEventListener("close", () => ($("joinWith").hidden = true), {
+    once: true,
+  });
+}
 function self() {
   paint($("ownAvatar"), you.me);
   $("ownName").textContent = t("own", { name: you.me.name });
 }
 self();
-const tour = guide(host);
+const tour = guide();
+refresh();
+restore();
 onLang(() => {
   mode();
   names();
@@ -328,7 +397,6 @@ room = await connect(secret, host, {
   },
   join(id, initiator, iceServers) {
     clearTimeout(hint);
-    if (host) tour.done("invite");
     join(id, initiator, iceServers);
   },
   leave: drop,
@@ -376,7 +444,8 @@ room = await connect(secret, host, {
           (o) => o === p || o.profile?.name !== p.profile.name,
         ),
       );
-      if (first) toast(t("peer.joined", { name: title(p) }));
+      // The host was here first, so for a guest they never "join".
+      if (first && from !== "host") toast(t("peer.joined", { name: title(p) }));
     }
     const name = title(p);
     emote.receive(m, name, from);

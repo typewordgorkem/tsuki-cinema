@@ -44,6 +44,7 @@ const { chromium } = require("playwright");
     await h.click("#share .close");
     await h.waitForSelector("body.online");
     await h.click("#cast");
+    await h.locator("#castOptions").evaluate((d) => (d.open = true));
     if (process.env.HEIGHT)
       await h.selectOption("#quality", process.env.HEIGHT + "-60");
     await h.selectOption("#sound", "none");

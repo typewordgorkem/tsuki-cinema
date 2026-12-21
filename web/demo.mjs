@@ -8,6 +8,7 @@ const $ = (id) => document.getElementById(id);
 for (const id of [
   "guide",
   "invite",
+  "lead",
   "mic",
   "cam",
   "cast",
@@ -24,7 +25,6 @@ $("ownName").textContent = "Luna";
 $("waiting").querySelector("span").removeAttribute("data-i18n");
 $("waiting").querySelector("span").textContent = "Deniz";
 document.body.classList.add("online");
-document.querySelector("footer").replaceChildren($("mode"));
 label($("mode"), "demo.note");
 label($("chatEmpty"), "demo.note");
 label($("change"), "demo.list");

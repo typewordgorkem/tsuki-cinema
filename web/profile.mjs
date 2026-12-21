@@ -85,7 +85,7 @@ export function profiles(host, changed) {
     }
   };
   function show() {
-    $("nick").value = me.name;
+    $("nick").value = me.name === fallback ? "" : me.name;
     $("profileNote").textContent = "";
     select(me.avatar);
     dialog.showModal();

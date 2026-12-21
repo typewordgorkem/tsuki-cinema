@@ -117,9 +117,17 @@ const { chromium } = require("playwright"),
     await Promise.all(rest.map((p) => seen(p, 3)));
     assert.equal(await h.locator("#shareVolume").isVisible(), false);
 
-    h.once("dialog", (d) => d.accept());
-    await h.locator(".peer").first().hover();
-    await h.locator(".peer .kick").first().click();
+    // Removing someone keeps the host in full screen, and can be called off.
+    await h.bringToFront();
+    await h.click("#wide");
+    await h.waitForFunction(() => document.fullscreenElement);
+    for (const answer of ["#kickNo", "#kickYes"]) {
+      await h.locator(".peer").first().hover();
+      await h.locator(".peer .kick").first().click();
+      await h.click(answer);
+    }
+    assert(await h.evaluate(() => !!document.fullscreenElement));
+    await h.click("#wide");
     const out = rest.slice(1);
     const gone = await Promise.any(
       out.map((p) => p.waitForSelector("#end[open]").then(() => p)),

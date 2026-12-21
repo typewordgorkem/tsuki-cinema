@@ -24,29 +24,42 @@ const { chromium } = require("playwright"),
     }
     const base = process.env.BASE || "http://127.0.0.1:8374/";
     await h.goto(base);
-    await h.waitForSelector("#guideAction");
-    assert.match(await h.innerText("#progress"), /Ev sahibi/);
-    assert.equal(await h.innerText("#instruction"), "Odan hazır");
-    await h.click("#guideAction");
+    // Alone, the host is told to invite; with company, to pick a film.
+    await h.waitForSelector("#friends.accent");
+    assert.match(await h.innerText("#lead"), /davet bağlantısını/);
+    await h.click("#friends");
     const link = await h.inputValue("#address");
     await h.click("#share .close");
+    // A newcomer chooses the microphone before joining, and it stays off
+    // until they press Join.
+    const c = await b.newContext({ locale: "tr-TR" });
+    const k = await c.newPage();
+    await k.goto(link);
+    await k.click("#joinMic");
+    assert.equal(await k.innerText("#joinMic"), "Mikrofon açık");
+    assert.equal(await k.getAttribute("#mic", "aria-pressed"), null);
+    await k.click("#saveProfile");
+    await k.waitForSelector("#mic[aria-pressed=true]");
+    assert.notEqual(await k.getAttribute("#cam", "aria-pressed"), "true");
+    await k.waitForSelector("body.online");
+    // Reloading keeps the microphone on and explains the empty chat.
+    await k.reload();
+    await k.waitForSelector("#mic[aria-pressed=true]");
+    await k.waitForSelector("#notice:has-text('yeniden açıldı')");
+    await k.click("#talk");
+    assert.match(await k.innerText("#chatEmpty"), /yenilendiği/);
+    await h.waitForSelector("#choose.accent");
+    assert(await h.isHidden("#friends"));
     await g.goto(link);
     await g.waitForSelector("body.online");
-    // Once someone joined, the host is asked about the microphone next.
-    await h.waitForFunction(
-      () =>
-        document.getElementById("instruction").textContent ===
-        "Konuşmak ister misin?",
-    );
-    // A guest starts with the microphone, not with platform setup.
-    assert.match(await g.innerText("#progress"), /Davetli/);
-    assert.equal(await g.innerText("#instruction"), "Konuşmak ister misin?");
+    assert(await g.isHidden("#guide"));
+    // A blocked microphone is explained, and Try again works.
     await g.evaluate(() => {
       navigator.mediaDevices.getUserMedia = async () => {
         throw new DOMException("Denied", "NotAllowedError");
       };
     });
-    await g.click("#guideAction");
+    await g.click("#mic");
     await g.waitForFunction(() =>
       document.getElementById("explain").textContent.includes("Site ayarları"),
     );
@@ -54,47 +67,13 @@ const { chromium } = require("playwright"),
       delete navigator.mediaDevices.getUserMedia;
     });
     await g.click("#guideAction");
-    await g.waitForFunction(
-      () =>
-        document.getElementById("mic").getAttribute("aria-pressed") === "true",
-    );
-    // The microphone is on, so the camera comes next; skipping it sticks.
-    await g.waitForFunction(
-      () =>
-        document.getElementById("instruction").textContent ===
-        "Kameranı ayarla",
-    );
-    await g.click("#mic");
-    assert.equal(await g.innerText("#instruction"), "Kameranı ayarla");
-    await g.click("#forward");
-    await g.waitForFunction(
-      () =>
-        document.getElementById("instruction").textContent === "Odaya katıldın",
-    );
-    await g.click("#skip");
+    await g.waitForSelector("#mic[aria-pressed=true]");
     assert(await g.isHidden("#guide"));
-    // Help is one click away and can bring the guide back.
-    await g.click("#info");
+    await g.click("#more");
+    await g.click("#helpGuide");
     assert(await g.isVisible("#helpBox"));
-    await g.click("#restartGuide");
-    assert(await g.isVisible("#guide"));
-    // A browser that already allows both devices is never asked again.
-    const c = await b.newContext({
-      locale: "tr-TR",
-      permissions: ["microphone", "camera"],
-    });
-    await c.addInitScript(() =>
-      localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
-    );
-    const k = await c.newPage();
-    await k.goto(link);
-    await k.waitForSelector("body.online");
-    await k.waitForFunction(
-      () =>
-        document.getElementById("instruction").textContent === "Odaya katıldın",
-    );
     console.log(
-      "Live guide, permissions, denied microphone, help and retry passed",
+      "Next step, join choices, reload, denied microphone and help passed",
     );
   } finally {
     await b.close();

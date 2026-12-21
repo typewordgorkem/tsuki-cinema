@@ -1542,11 +1542,13 @@ dialog h3 {
 #approval p {
   color: #eee;
 }
+#approval button:not(.accent) {
+  color: #fc9;
+}
 #approval button {
   display: inline-flex;
   margin: 4px 8px 0 0;
   padding: 10px 16px;
-  color: #fc9;
 }
 .demoRow {
   display: flex;
@@ -2444,31 +2446,12 @@ main:fullscreen {
   align-content: center;
 }
 @media (max-width: 990px) {
-  html[data-tsuki="room"] nav #cast,
-  html[data-tsuki="room"] nav #change {
-    font-size: 0;
-    gap: 0;
-    width: 40px;
-    padding: 0;
-  }
-  html[data-tsuki="room"] nav :is(#change, #cast) svg {
-    display: block;
-  }
-  html[data-tsuki="room"] nav .right {
-    gap: 4px;
-  }
   #mix {
     width: 40px;
     height: 40px;
   }
 }
 @media (max-width: 680px) and (orientation: portrait) {
-  html[data-tsuki="room"] nav #change {
-    font-size: 13px;
-    gap: 5px;
-    width: auto;
-    padding: 0 5px;
-  }
   #mixer {
     grid-area: auto;
     position: fixed;
@@ -2486,12 +2469,6 @@ main:fullscreen {
   }
   html[data-tsuki="room"] nav .tools {
     gap: 4px;
-  }
-  html[data-tsuki="room"]
-    nav
-    :is(#mix, #participants, #wide, #change, #cast, .tools button) {
-    width: clamp(30px, 6.4vw, 42px);
-    height: 36px;
   }
   html[data-tsuki="room"]
     main:has(#welcome[hidden]):not(.noTiles):has(.tile video.show):has(
@@ -2593,7 +2570,10 @@ main.idle {
 :is(main:fullscreen, body.expanded main).idle {
   padding: 0;
 }
-main.idle :is(nav, #cameraTools, #fileControls, #streamBar, #subTools, #subs) {
+main.idle #cameraTools {
+  visibility: hidden;
+}
+main.idle :is(nav, #fileControls, #streamBar, #subTools, #subs) {
   display: none;
 }
 /* Catches the pointer that an embedded player would keep to itself. */
@@ -2613,7 +2593,7 @@ main.idle:has(iframe)::after {
 /* Controls that sit on a dark surface in both themes. */
 .light
   :is(#subTools, #streamBar, #approval)
-  button:not([aria-pressed="true"], #stop) {
+  button:not([aria-pressed="true"], #stop, .accent) {
   background: #2f303d;
   color: #fff;
 }
@@ -2635,12 +2615,18 @@ main.idle:has(iframe)::after {
     background: #1d1e25;
     color: #eee;
   }
-  > nav :is(button, #wide):not([aria-pressed="true"], [aria-expanded="true"]) {
+  > nav
+    :is(button, #wide):not(
+      [aria-pressed="true"],
+      [aria-expanded="true"],
+      #exit
+    ) {
     background: #2f303d;
     color: #fff;
   }
   > nav #exit {
     background: #742639;
+    color: #ffc2c2;
   }
 }
 
@@ -2694,4 +2680,300 @@ main:has(:is(#subTools, #subs):not([hidden])) #dock[data-corner="3"] {
   html[data-tsuki="room"] main:has(.tile video.show) #dock .tile {
     height: auto !important;
   }
+}
+
+/* The toolbar: every icon carries its name. */
+html:root nav {
+  gap: 8px;
+  .left,
+  .tools,
+  .right {
+    display: flex;
+    gap: 4px;
+  }
+  .left {
+    justify-self: start;
+  }
+  :is(.left, .tools, .right) > button {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: auto;
+    min-width: 68px;
+    height: 54px;
+    padding: 0 8px;
+    font-size: 11.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    border: 0;
+    position: relative;
+  }
+  :is(.left, .tools, .right) > button[data-cap]::after {
+    content: attr(data-cap);
+  }
+  :is(.left, .tools, .right) > button > svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    margin: 0;
+  }
+  :is(.left, .tools, .right)
+    > button:not(:hover, [aria-pressed="true"], [aria-expanded="true"], #exit) {
+    background: none;
+    color: inherit;
+  }
+  #unread {
+    top: 0;
+    right: 12px;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+#menu {
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  border: var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: inherit;
+}
+html:root #menu button {
+  display: flex;
+  width: 100%;
+  height: 44px;
+  gap: 12px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  color: inherit;
+  text-decoration: none;
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+/* Shown once it has been placed above its button. */
+#menu:not([style]) {
+  opacity: 0;
+}
+html:root #menu button:is(:hover, :focus-visible) {
+  background: #8883;
+}
+html:root #menu button[aria-pressed="true"] {
+  background: #ffe0d8;
+  color: #211722;
+}
+#menu svg {
+  width: 19px;
+}
+@media (max-width: 960px) {
+  html:root nav :is(.left, .tools, .right) > button {
+    min-width: 52px;
+    padding: 0 4px;
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  html:root:not([data-tsuki="demo"]) nav {
+    grid-template-columns: 1fr 1fr;
+    .tools {
+      grid-row: 1;
+      grid-column: 1 / -1;
+      justify-content: space-between;
+    }
+    .left,
+    .right {
+      width: 100%;
+    }
+    :is(.left, .right) > button {
+      flex: 1;
+    }
+    .tools > button {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+}
+/* A sideways phone has no height to spare for names. */
+@media (orientation: landscape) and (max-height: 520px) {
+  html:root nav :is(.left, .tools, .right) > button {
+    min-width: 0;
+    width: clamp(36px, 7vw, 52px);
+    height: 38px;
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+/* The welcome screen says what to do next. */
+#welcome #lead {
+  max-width: 400px;
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #e6e0ea;
+}
+.light #welcome #lead {
+  color: #33415a;
+}
+#welcome .start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+html:root body > header #invite {
+  width: auto;
+  height: 40px;
+  padding: 0 16px;
+  gap: 8px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+html:root #welcome .start button {
+  height: 46px;
+}
+#more svg {
+  stroke-width: 3.4;
+}
+#welcome button:not(.accent) {
+  background: #20202ccc;
+  color: #fff;
+}
+#platformPanel ol {
+  margin: 0 0 18px;
+  padding-left: 1.3em;
+  color: inherit;
+  line-height: 1.8;
+}
+#joinWith {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+#joinWith button {
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+#kickAsk button {
+  margin-right: 8px;
+}
+
+/* Camera size and place matter only while cameras float over a film. */
+main:has(#welcome:not([hidden])) #cameraTools {
+  display: none;
+}
+@media (hover: hover) {
+  main:not(.pinned):has(#chat[hidden])
+    #dock:not(:hover, :focus-within)
+    #cameraTools {
+    opacity: 0;
+  }
+}
+#services h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+#catalog {
+  display: flex;
+  flex-wrap: wrap;
+  max-height: none;
+  margin: 10px 0 0;
+}
+html:root #catalog button {
+  width: auto;
+  height: 36px;
+  margin: 0;
+}
+#catalog #anySite:before {
+  display: none;
+}
+html[data-tsuki="room"] body > footer {
+  display: none;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #welcome #lead {
+    max-width: 17em;
+  }
+  html:root nav :is(#change, #cast) {
+    font-size: 10.5px;
+  }
+}
+@media (max-width: 680px) and (min-height: 700px) and (orientation: portrait) {
+  html[data-tsuki="room"] main #stage:has(#welcome:not([hidden])) {
+    aspect-ratio: 1;
+  }
+}
+
+/* Cameras stay put while the full-screen controls come and go. */
+:is(main:fullscreen, body.expanded main) {
+  align-content: start !important;
+}
+@media (min-width: 681px) {
+  html:root main.idle:not(.pinned):has(#chat[hidden]) #dock[data-corner="0"] {
+    top: 20px !important;
+  }
+}
+#cameraTools span {
+  display: flex;
+  flex: none;
+  margin-left: 6px;
+}
+#cameraTools span svg {
+  width: 17px;
+}
+/* Beside the chat, small tiles share one or two short rows. */
+@media (min-width: 681px) {
+  #dock:has(#chat:not([hidden])) #people {
+    flex: none;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)) !important;
+    grid-auto-rows: 88px !important;
+  }
+  #dock:has(#chat:not([hidden])) .tile {
+    min-width: 0;
+    height: auto;
+    aspect-ratio: auto;
+  }
+  #dock:has(#chat:not([hidden])) .tile > span {
+    left: auto;
+  }
+  #dock:has(#chat:not([hidden])) #ownEdit {
+    display: none;
+  }
+}
+/* On phones messages appear below the header, not on its buttons. */
+@media (max-width: 680px) and (orientation: portrait) {
+  main:not(:fullscreen) #notice {
+    top: 92px;
+    bottom: auto;
+  }
+}
+/* A countdown everyone can read from the sofa. */
+#platformPanel[data-count]:not([data-count=""])::after {
+  content: attr(data-count);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  background: #0b0c12d9;
+  color: #ffd0bf;
+  font-size: clamp(60px, 16vw, 200px);
+  font-weight: 700;
+  pointer-events: none;
+}
+/* Text fields' padding would hold the knob short of the end. */
+.volume {
+  padding: 0;
+}
+html:root #serviceLink {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 0 18px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  text-decoration: none;
 }

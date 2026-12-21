@@ -1,4 +1,5 @@
 // Camera placement is local, even while the room changes sources.
+import { t, onLang } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 const main = document.querySelector("main"),
   dock = $("dock"),
@@ -29,7 +30,7 @@ $("participants").onclick = () => pin(!main.classList.contains("pinned"));
 $("hideTiles").onclick = () => {
   pin(false);
   main.classList.add("noTiles");
-  $("participants").focus();
+  $("more").focus();
 };
 handle.onpointerdown = (e) => {
   drag = [e.clientX, e.clientY];
@@ -69,6 +70,32 @@ $("wide").onclick = async () => {
   }
 };
 
+// A player's own full screen would leave the cameras behind, so hand over to
+// ours. When nobody's camera is on there is nothing to lose.
+const withCameras = () => document.querySelector("#people video.show");
+document.addEventListener("fullscreenchange", async () => {
+  const el = document.fullscreenElement;
+  if (!el || el === main || !$("stage").contains(el) || !withCameras()) return;
+  await document.exitFullscreen();
+  if (!document.body.classList.contains("expanded")) $("wide").click();
+});
+// iPhones can only fill the screen with the bare video; fill the page instead.
+$("film").addEventListener("webkitbeginfullscreen", () => {
+  if (!withCameras()) return;
+  $("film").webkitExitFullscreen();
+  document.body.classList.add("expanded");
+});
+
+const menu = $("menu");
+menu.addEventListener("click", () => menu.hidePopover());
+menu.addEventListener("toggle", (e) => {
+  if (e.newState !== "open") return menu.removeAttribute("style");
+  const r = $("more").getBoundingClientRect();
+  menu.style.left =
+    Math.max(8, Math.min(r.right, innerWidth - 8) - menu.offsetWidth) + "px";
+  menu.style.top = Math.max(8, r.top - menu.offsetHeight - 12) + "px";
+});
+
 // A button pressed with the pointer lets go of the keyboard afterwards, so
 // Space, K, M and F keep working on the film. Keyboard users keep their focus.
 document.addEventListener("click", (e) => {
@@ -84,14 +111,21 @@ document.addEventListener("pointerup", (e) => {
 const busy =
   ":has(#welcome:not([hidden]), #platformPanel:not([hidden]), #ended:not([hidden]), #unlock:not([hidden]), #approval:not([hidden]), #chat:not([hidden]), #mixer:not([hidden]))";
 let resting, seen, tabbing;
+const filled = () =>
+  document.fullscreenElement === main ||
+  document.body.classList.contains("expanded");
+function names() {
+  const text = t(filled() ? "wide.exit" : "wide");
+  $("wide").dataset.cap = $("wide").title = text;
+  $("wide").setAttribute("aria-label", text);
+}
+onLang(names);
 function wake() {
+  names();
   seen = null;
   main.classList.remove("idle");
   clearTimeout(resting);
-  if (
-    document.fullscreenElement === main ||
-    document.body.classList.contains("expanded")
-  )
+  if (filled())
     // Movement inside an embedded player is invisible here, so wait longer.
     resting = setTimeout(
       rest,

@@ -49,6 +49,16 @@ The sender reduced picture quality to protect speech. The second run reported 18
 | Ask for a share while the host has a dialog open | The request could not be clicked and expired | Accept the request from inside the open dialog. |
 | Fill the room with five cameras on | The fifth camera was cut off | Check that every tile is reachable at 1280×720, 390×844 and 844×390. |
 
+## Simpler controls follow-up
+
+| Reproduction | Impact | Check |
+|---|---|---|
+| Open a room for the first time | Nine toolbar icons had no names, and the guide repeated buttons already on the page | `guide.cjs` checks that the welcome screen offers the next step: invite first, then pick a film. |
+| Join with the microphone on | It took a separate step after joining | Choose it in the profile dialog and check that it stays off until Join. |
+| Reload as a guest with devices on | Microphone, camera and chat disappeared without a word | Check that both devices return and the empty chat explains itself. |
+| Remove a guest in full screen | The browser’s confirmation closed full screen | Cancel, then confirm, and check that full screen stays on. |
+| Use the player’s own full-screen button | Cameras stayed behind | Request full screen on the video and check that the room takes over. |
+
 The congestion guard now waits for three late answers in a row instead of one. In two runs at 650 kbit/s the longest voice delay was 584 and 600 ms, against 487 to 602 ms in three runs without the change.
 
 These are browser sessions with generated media. They do not certify a physical phone, a particular graphics card or an internet path.

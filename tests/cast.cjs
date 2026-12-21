@@ -41,6 +41,7 @@ const { chromium } = require("playwright"),
     await h.click("#mic");
     await h.click("#cam");
     await h.click("#cast");
+    await h.locator("#castOptions").evaluate((d) => (d.open = true));
     await h.click("#display");
     await g.waitForFunction(() =>
       [".peer video", "#film"].every((id) => {
@@ -73,6 +74,7 @@ const { chromium } = require("playwright"),
       ),
     );
     await h.click("#cast");
+    await h.locator("#castOptions").evaluate((d) => (d.open = true));
     await h.evaluate(() => {
       navigator.mediaDevices.getDisplayMedia = () =>
         navigator.mediaDevices.getUserMedia({ video: true });
@@ -94,6 +96,7 @@ const { chromium } = require("playwright"),
     await h.click("#stop");
     await g.waitForSelector("#welcome");
     await h.click("#cast");
+    await h.locator("#castOptions").evaluate((d) => (d.open = true));
     await h.click("#devices");
     await h.waitForSelector("#obsStart");
     await h.selectOption("#sound", { index: 2 });

@@ -61,6 +61,8 @@ export function broadcast({ player, toast, link, studio }) {
     display.disabled = active || !supported;
   }
   busy(false);
+  // Phones can’t share a screen, so they don’t offer it.
+  $("cast").hidden = !supported;
   $("cast").onclick = () => {
     label($("help"), supported ? "cast.help" : "cast.unsupported");
     player.requestScreen();
