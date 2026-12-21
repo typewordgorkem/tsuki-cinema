@@ -46,6 +46,7 @@ jobs:
           node tests/broadcast.cjs
           node tests/cast.cjs
           node tests/group.cjs
+          node tests/recover.cjs
           node tests/ui.cjs
           node tests/platform.cjs
           node tests/guide.cjs

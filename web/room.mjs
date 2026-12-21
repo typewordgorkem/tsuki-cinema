@@ -84,8 +84,9 @@ export async function connect(secret, host, events, options = {}) {
   function setup(c) {
     // A removed visitor keeps this session id until the page is reloaded.
     if (host && removed.has(c.peer)) return refuse(c, { removed: true });
-    if (host && guests.size + pending.size >= seats)
-      return refuse(c, { busy: true });
+    // A returning guest may arrive before the old connection times out.
+    const taken = guests.size - Number(guests.has(c.peer)) + pending.size;
+    if (host && taken >= seats) return refuse(c, { busy: true });
     pending.add(c);
     let verified = false,
       disconnected,
@@ -177,7 +178,7 @@ export async function connect(secret, host, events, options = {}) {
       ice = c.peerConnection.getConfiguration().iceServers;
       if (host) {
         // Newcomers learn the room first; existing members then call them.
-        c.send({ peers: [...guests.keys()] });
+        c.send({ peers: [...guests.keys()].filter((k) => k !== c.peer) });
         send({ joined: c.peer });
         guests.set(c.peer, c);
         events.join(c.peer, true, ice);
@@ -189,7 +190,8 @@ export async function connect(secret, host, events, options = {}) {
     });
   }
   function dial() {
-    if (!closed && !host && !pending.size && !link)
+    // connect() returns nothing while signaling is down; "open" dials again.
+    if (!closed && !host && !pending.size && !link && !peer.disconnected)
       setup(peer.connect(id, { reliable: true, serialization: "json" }));
   }
   peer.on("open", () => {
@@ -303,13 +305,16 @@ export function media(host, send, remote, fail, iceServers) {
   // A saturated uplink can delay getStats RTT updates for seconds.
   // Measure the age of the oldest unanswered control message as well.
   let bestProbe = Infinity,
+    late = 0,
     congestedUntil = 0;
   const pendingProbes = new Set();
   const probeTimer = setInterval(() => {
     if (!tracks[2] || pc.connectionState !== "connected") return;
     const now = performance.now();
     const oldest = pendingProbes.values().next().value;
-    if (now - oldest > Math.min(bestProbe, 300) + 60) {
+    // One late answer is often just a busy tab, not a full uplink.
+    late = now - oldest > Math.min(bestProbe, 300) + 60 ? late + 1 : 0;
+    if (late >= 3) {
       congestedUntil = now + 5000;
       if (cap > 210000) {
         budget = videoBudget(210000);
@@ -348,7 +353,7 @@ export function media(host, send, remote, fail, iceServers) {
     if (!sender?.track) return;
     const config = sender.getParameters();
     if (!config.encodings?.length) return;
-    const { codec, ...rest } = limits;
+    const { codecs = [], ...rest } = limits;
     Object.assign(config.encodings[0], rest, {
       maxBitrate: Math.min(rest.maxBitrate, cap),
     });
@@ -356,13 +361,14 @@ export function media(host, send, remote, fail, iceServers) {
       config.encodings[0].maxFramerate = Math.min(rest.maxFramerate, 15);
     }
     // Pick among the codecs both sides agreed on, without renegotiating.
-    const match = codec
-      ? config.codecs?.find(
-          (c) =>
-            c.mimeType.toLowerCase() === "video/" + codec.toLowerCase() &&
-            !/profile-id=[12]|packetization-mode=0/.test(c.sdpFmtpLine || ""),
-        )
-      : null;
+    // A guest without the first choice gets the next one the sender likes.
+    let match;
+    for (const codec of codecs)
+      match ||= config.codecs?.find(
+        (c) =>
+          c.mimeType.toLowerCase() === "video/" + codec.toLowerCase() &&
+          !/profile-id=[12]|packetization-mode=0/.test(c.sdpFmtpLine || ""),
+      );
     if (match) config.encodings[0].codec = match;
     else delete config.encodings[0].codec;
     config.degradationPreference =

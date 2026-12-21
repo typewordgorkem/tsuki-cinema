@@ -102,8 +102,11 @@ const { chromium } = require("playwright"),
       const v = document.getElementById("film");
       return v.videoWidth > 0 && v.currentTime > 0;
     });
+    // The share waits for a guest who left or is reloading the page.
     await g.click("#exit");
-    await h.waitForSelector("#welcome");
+    await h.waitForSelector("body:not(.online)");
+    await h.waitForTimeout(500);
+    assert(await h.locator("#welcome").isHidden());
     console.log(
       "Dual video and audio, capture release, alternate input and disconnect passed",
     );

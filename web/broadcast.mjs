@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id);
 // Keep the browser default if none of the probes gives a useful answer.
 async function hardware(width, height, framerate, bitrate, formats) {
   const api = navigator.mediaCapabilities;
-  if (!api?.encodingInfo) return "";
+  if (!api?.encodingInfo) return [];
   const probes = ["AV1", "H264", "VP9", "VP8"]
     .filter((name) => !formats || formats.has(name))
     .map(async (name) => {
@@ -32,7 +32,7 @@ async function hardware(width, height, framerate, bitrate, formats) {
         timer = setTimeout(() => resolve([]), 400);
       }),
     ]);
-    return result.find(Boolean) || "";
+    return result.filter(Boolean);
   } finally {
     clearTimeout(timer);
   }
@@ -254,7 +254,8 @@ export function broadcast({ player, toast, link, studio }) {
       } else {
         stream = await navigator.mediaDevices.getDisplayMedia({
           video: size,
-          audio: include,
+          // Without this, a whole screen sends friends their own voices back.
+          audio: include && { restrictOwnAudio: true },
           systemAudio: include ? "include" : "exclude",
           windowAudio: include ? "window" : "exclude",
           selfBrowserSurface: "exclude",
@@ -282,26 +283,32 @@ export function broadcast({ player, toast, link, studio }) {
       const hasSound = () =>
         stream.getAudioTracks().some((t) => t.readyState === "live");
       const fallback = preferred && formats && !formats.has(preferred);
-      const codec =
+      const codecs =
         preferred && !fallback
-          ? preferred
+          ? [preferred]
           : await hardware(width, height, fps, maxBitrate, formats);
       if (!active()) return release(stream);
+      stream.limits = { codecs, maxFramerate: fps, maxBitrate };
       player.screen(stream);
       request.stream = null;
       picker.close();
       if (player.stream !== stream) return release(stream);
-      link()?.setLimits({ codec, maxFramerate: fps, maxBitrate });
       if (!hasSound() && selected !== "none") toast(t("cast.noSound"));
       else if (fallback) toast(t("cast.codecFallback"));
+      let sounded = hasSound(),
+        strained = 0;
       async function stats() {
         if (player.stream !== stream) return;
         $("addSound").hidden = hasSound();
+        if (sounded && !hasSound()) toast(t("cast.soundLost"));
+        sounded = hasSound();
         let report;
         try {
           report = await link()?.metrics();
         } catch {}
         if (player.stream !== stream) return;
+        strained = report?.qualityLimitationReason === "cpu" ? strained + 1 : 0;
+        if (strained === 4 && height > 720) toast(t("cast.strained"));
         const quality = report?.frameHeight
           ? report.frameHeight +
             "p · " +

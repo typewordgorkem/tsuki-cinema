@@ -43,7 +43,8 @@ const { chromium } = require("playwright"),
         return {
           supported: true,
           powerEfficient:
-            video.contentType === "video/" + test.codec || test.slow,
+            (test.codec || "").includes(video.contentType.slice(6)) ||
+            test.slow,
           smooth: !(test.slow && video.contentType === "video/AV1"),
         };
       };
@@ -53,11 +54,12 @@ const { chromium } = require("playwright"),
         cancelScreen() {},
         screen(stream) {
           this.stream = stream;
+          test.limits.push(stream.limits);
         },
       };
       broadcast({
         player: test.player,
-        link: () => ({ setLimits: (limits) => test.limits.push(limits) }),
+        link: () => null,
         toast: (m) => test.notices.push(m),
       });
     });
@@ -93,7 +95,9 @@ const { chromium } = require("playwright"),
       [{ stall: true }, "", ""],
       [{ throws: true }, "", ""],
       [{ codec: "AV1" }, "", "AV1"],
-      [{ slow: true }, "", "H264"],
+      // Guests without AV1 get H264, so both stay in the list.
+      [{ codec: "AV1 H264" }, "", "AV1,H264"],
+      [{ slow: true }, "", "H264,VP8"],
       [{ codec: "H264" }, "VP9", "H264"],
       [{ codec: "" }, "", ""],
       [{ codec: "AV1" }, "VP8", "VP8"],
@@ -118,7 +122,7 @@ const { chromium } = require("playwright"),
         return { limits, opts, probes };
       });
       assert.equal(result.limits.length, count + 1);
-      assert.equal(result.limits.at(-1).codec, expected);
+      assert.equal(result.limits.at(-1).codecs.join(), expected);
       assert.equal(result.opts.systemAudio, "include");
       assert(
         result.probes.every(

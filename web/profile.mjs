@@ -48,6 +48,10 @@ export function profiles(host, changed) {
   try {
     saved = JSON.parse(localStorage.getItem(key));
   } catch {}
+  // Earlier versions saved the default name, which then followed people
+  // into rooms where they had another role.
+  if (["Ev sahibi", "Host", "Davetli", "Guest"].includes(saved?.name))
+    saved.name = "";
   let me = saved
     ? profile(saved, fallback)
     : { name: fallback, avatar: Math.floor(Math.random() * faces.length) };
@@ -88,7 +92,8 @@ export function profiles(host, changed) {
   }
   function store() {
     try {
-      localStorage.setItem(key, JSON.stringify(me));
+      const name = me.name === fallback ? "" : me.name;
+      localStorage.setItem(key, JSON.stringify({ ...me, name }));
     } catch {}
   }
   $("profileForm").onsubmit = (e) => {

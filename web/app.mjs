@@ -162,7 +162,11 @@ for (const [i, key] of ["cam", "mic"].entries())
         track.stop();
         return;
       }
-      track.onended = () => draw(i, null);
+      // Fires only when the device goes away, not for our own stop().
+      track.onended = () => {
+        draw(i, null);
+        toast(t(i ? "mic.lost" : "cam.lost"));
+      };
       draw(i, track);
       tour.done(key);
     } catch (err) {
@@ -248,6 +252,10 @@ function leave() {
   status("status.left");
 }
 window.addEventListener("pagehide", leave);
+// Reloading the host's tab closes the room for everyone.
+window.addEventListener("beforeunload", (e) => {
+  if (host && peers.size && !ended) e.preventDefault();
+});
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
@@ -302,7 +310,9 @@ const hint = setTimeout(() => {
 }, 14000);
 room = await connect(secret, host, {
   ready() {
-    if (!peers.size) status(host ? "status.invite" : "status.joining");
+    // A short signaling outage leaves its error behind while people talk on.
+    if (peers.size) refresh();
+    else status(host ? "status.invite" : "status.joining");
   },
   join(id, initiator, iceServers) {
     clearTimeout(hint);

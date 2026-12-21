@@ -243,6 +243,11 @@ const D = {
     "Mikrofon açılamadı. Tarayıcı izinlerini kontrol et.",
     "Couldn't turn on the microphone. Check your browser permissions.",
   ],
+  "mic.lost": [
+    "Mikrofonun bağlantısı kesildi. Seni duyamıyorlar.",
+    "Your microphone disconnected. Others can’t hear you.",
+  ],
+  "cam.lost": ["Kameranın bağlantısı kesildi.", "Your camera disconnected."],
   "cam.fail": [
     "Kamera açılamadı. Tarayıcı izinlerini kontrol et.",
     "Couldn't turn on the camera. Check your browser permissions.",
@@ -391,6 +396,14 @@ const D = {
   "cast.noSound": [
     "Yayın sessiz başladı. “Ses ekle” ile bir kaynak seçebilirsin.",
     "The stream started without sound. Choose Add audio to pick a source.",
+  ],
+  "cast.soundLost": [
+    "Yayının sesi kesildi. “Ses ekle”ye basarak yeniden ekleyebilirsin.",
+    "The stream lost its sound. Choose Add audio to bring it back.",
+  ],
+  "cast.strained": [
+    "Bilgisayarın bu kalitede zorlanıyor. Yayını 720p ile yeniden açmayı dene.",
+    "Your computer is struggling at this quality. Try sharing again at 720p.",
   ],
   "cast.drm": [
     "Netflix gibi platformlarda ekran siyah görünebilir. Bunun yerine “Film seç” ile sekmeleri eşitle.",

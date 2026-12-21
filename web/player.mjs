@@ -542,6 +542,7 @@ export function createPlayer({
   }
   function attach() {
     if (!sharing) return;
+    if (sharing.limits) link()?.setLimits(sharing.limits);
     link()?.update(2, sharing.getVideoTracks()[0]);
     link()?.update(3, sharing.getAudioTracks()[0]);
   }
@@ -730,7 +731,12 @@ export function createPlayer({
   function schedule(r) {
     cancel();
     request = r;
-    deadline = setTimeout(() => cancel(), 60000);
+    expire(60000);
+  }
+  // The host answers first, so the guest hears why a request ended.
+  function expire(ms) {
+    clearTimeout(deadline);
+    deadline = setTimeout(() => cancel(), host ? ms : ms + 5000);
   }
   function propose(kind, raw, file) {
     if (request) return toast(t("request.wait"));
@@ -745,6 +751,7 @@ export function createPlayer({
     card.hidden = true;
     if (desc.kind === "screen") {
       request.allowed = true;
+      expire(120000);
       send({ to: from, grant: key });
     } else {
       cancel(false);
@@ -891,7 +898,7 @@ export function createPlayer({
       start({ kind: "studio", key: token(), path: studio }, true);
     },
     get stream() {
-      return sharing || request?.stream;
+      return request?.stream || sharing;
     },
     remote: view,
     left(id) {
@@ -919,7 +926,7 @@ export function createPlayer({
       if (!host) {
         saved = null;
         reset();
-      } else if (shared()) stop();
+      }
     },
     close() {
       cancel(false);
@@ -954,6 +961,7 @@ export function createPlayer({
         }
         if (request && m.grant === request.key) {
           request.allowed = true;
+          expire(120000);
           $("broadcast").showModal();
         }
       }
