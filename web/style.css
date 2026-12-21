@@ -54,6 +54,8 @@ input {
   height: 46px;
 }
 button {
+  appearance: none;
+  color: inherit;
   cursor: pointer;
   gap: 10px;
   background: #24242f;
@@ -1664,7 +1666,8 @@ body:has(#guide:not([hidden])) main #stage {
 }
 #welcome h1 {
   font: 680 clamp(46px, 5.4vw, 98px)/1.02 system-ui;
-  letter-spacing: -0.063em;
+  letter-spacing: -0.035em;
+  word-spacing: 0.055em;
 }
 #welcome em {
   font:
@@ -1879,7 +1882,8 @@ main.noTiles:has(#chat[hidden]) #dock {
     aspect-ratio: 1.36;
   }
   #welcome h1 {
-    font-size: 10vw;
+    font-size: min(9.4vw, 56px);
+    line-height: 1.08;
   }
   #dock {
     grid-row: 2;
@@ -1892,11 +1896,18 @@ main.noTiles:has(#chat[hidden]) #dock {
     display: grid;
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: min(65vw, calc(var(--camera) * 0.85));
+    grid-auto-columns: calc((100% - 8px) / 2);
     height: clamp(108px, calc(var(--camera) * 0.62), 190px);
     grid-auto-rows: 100%;
     flex: none;
     overflow: auto;
+  }
+  #people .tile {
+    min-width: 0;
+  }
+  main.pinned #dock #people,
+  body[data-people] main.pinned #dock #people {
+    grid-auto-columns: min(85%, max(calc((100% - 8px) / 2), var(--camera)));
   }
   #dock #chat {
     flex: none;
@@ -2074,6 +2085,213 @@ main:fullscreen #stage,
     max-width: 55vw;
   }
 }
-#fileControls{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:3;white-space:nowrap}
-#fileControls button{padding:0 9px;height:34px;font-size:13px}
-#shareVolume{right:50%;transform:translateX(50%)}
+#fileControls {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  z-index: 3;
+  white-space: nowrap;
+}
+#fileControls button {
+  padding: 0 9px;
+  height: 34px;
+  font-size: 13px;
+}
+#shareVolume {
+  right: 50%;
+  transform: translateX(50%);
+}
+
+/* On phones the preview has just five actions. Keep them in a single row. */
+@media (max-width: 840px), (max-height: 520px) {
+  [data-tsuki="demo"] body > header {
+    height: 64px;
+    padding: 0;
+    gap: 8px;
+  }
+  [data-tsuki="demo"] .brand {
+    font-size: 21px;
+    margin: 0;
+  }
+  [data-tsuki="demo"] #status {
+    position: static;
+    margin: 0 auto 0 2px;
+    padding: 4px 9px;
+    border: var(--border);
+    border-radius: 20px;
+    font-size: 12px;
+  }
+  [data-tsuki="demo"] #status::before {
+    margin-right: 5px;
+  }
+  [data-tsuki="demo"] nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 7px;
+  }
+  [data-tsuki="demo"] nav :is(.right, .tools) {
+    display: contents;
+  }
+  [data-tsuki="demo"] nav :is(button, #participants, #wide) {
+    flex: none;
+    height: 44px;
+    width: 44px;
+    padding: 0;
+    color: inherit;
+  }
+  [data-tsuki="demo"] nav #change {
+    font-size: 14px;
+    gap: 6px;
+    width: auto;
+    padding: 0 10px;
+    background: var(--well);
+  }
+  [data-tsuki="demo"] #change svg {
+    display: block;
+  }
+  [data-tsuki="demo"]
+    nav
+    button:is([aria-pressed="true"], [aria-expanded="true"]) {
+    color: #23150e;
+  }
+  [data-tsuki="demo"] footer #mode {
+    display: block;
+    text-align: center;
+    width: 100%;
+    line-height: 1.5;
+  }
+  [data-tsuki="demo"] footer {
+    padding: 14px 0 max(14px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 560px) {
+  #chatText,
+  dialog input:not([type="range"]),
+  dialog select {
+    font-size: 16px;
+  }
+  #choose {
+    height: 44px;
+    flex: none;
+  }
+  body > header button:not(.accent) {
+    height: 38px;
+    width: 38px;
+  }
+  nav .tools button,
+  #participants,
+  #wide {
+    height: 42px;
+    width: 42px;
+  }
+  #welcome {
+    background-position: center;
+  }
+}
+@media (max-width: 360px) {
+  [data-tsuki="demo"] nav #change {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+  [data-tsuki="demo"] nav {
+    padding: 5px;
+  }
+  [data-tsuki="demo"] nav :is(button, #participants, #wide) {
+    width: 40px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  [data-tsuki="demo"] body > header {
+    height: 44px;
+  }
+  [data-tsuki="demo"] nav {
+    padding: 3px 10px;
+    justify-content: center;
+    gap: clamp(10px, 4vw, 36px);
+  }
+  main #dock,
+  main.pinned #dock {
+    grid-row: 1;
+    grid-column: 2;
+    min-height: 100%;
+    height: 0;
+  }
+  main nav {
+    grid-row: 2;
+  }
+  main #dock #people,
+  body[data-people] main #dock #people {
+    flex: 1;
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: minmax(86px, 1fr);
+  }
+  main #dock #chat {
+    flex: 1;
+    height: auto;
+  }
+  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #dock {
+    display: none;
+  }
+  main #stage:has(#welcome:not([hidden])) {
+    aspect-ratio: auto;
+  }
+  main #stage,
+  body:has(#guide[hidden]) main #stage {
+    height: calc(100svh - 110px);
+  }
+  [data-tsuki="demo"] body footer {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  :lang(en) #welcome h1 {
+    font-size: min(8vw, 46px);
+  }
+  #welcome h1 {
+    text-shadow: 0 2px 12px #0b0f2180;
+  }
+  #stage #welcome {
+    background-image:
+      linear-gradient(90deg, #0b0f21e6, #171a3199 51%, transparent 77%),
+      url(harbor.svg);
+  }
+}
+@media (max-width: 560px) {
+  #follow {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  :lang(en) #welcome h1 {
+    font-size: min(8vh, 5vw);
+  }
+  main.pinned,
+  main:has(#chat:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(190px, 28%);
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  #notice {
+    bottom: auto;
+    top: max(10px, env(safe-area-inset-top));
+    max-width: 92vw;
+    overflow-wrap: anywhere;
+  }
+  main:fullscreen #stage,
+  body.expanded main #stage {
+    height: calc(100dvh - 150px);
+  }
+  main:fullscreen:is(.pinned, :has(#chat:not([hidden]))) #stage,
+  body.expanded main:is(.pinned, :has(#chat:not([hidden]))) #stage {
+    height: auto;
+  }
+}
+[data-tsuki="demo"] body.expanded > :is(header, footer) {
+  display: none;
+}

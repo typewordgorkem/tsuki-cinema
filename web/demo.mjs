@@ -26,6 +26,7 @@ $("waiting").querySelector("span").textContent = "Deniz";
 document.body.classList.add("online");
 document.querySelector("footer").replaceChildren($("mode"));
 label($("mode"), "demo.note");
+label($("change"), "demo.list");
 const noSend = () => {};
 chat(noSend, noSend);
 reactions(noSend);
@@ -39,10 +40,6 @@ picker.replaceChildren(
   picker.querySelector("h2"),
 );
 picker.querySelector(".close").onclick = () => picker.close();
-$("wide").onclick = () =>
-  document.fullscreenElement
-    ? document.exitFullscreen()
-    : document.querySelector("main").requestFullscreen?.();
 function play(i) {
   picker.close();
   $("welcome").hidden = true;

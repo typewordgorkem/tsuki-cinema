@@ -40,6 +40,8 @@ jobs:
           kill -0 "$relay_pid" || { cat "$RUNNER_TEMP/turn.log"; exit 1; }
           ./scripts/site.sh
           node tests/demo.cjs
+          node tests/mobile.cjs
+          WEBKIT=1 node tests/mobile.cjs
           npm run test:rtc
           node tests/cast.cjs
           node tests/group.cjs

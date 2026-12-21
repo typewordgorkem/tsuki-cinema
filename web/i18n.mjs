@@ -10,6 +10,7 @@ const D = {
   "layout.hide": ["Kameraları gizle", "Hide cameras"],
   "layout.move": ["Sürükle veya köşe değiştir", "Drag or switch corners"],
   "layout.size": ["Kamera boyutu", "Camera size"],
+  "demo.list": ["Sıra", "Queue"],
   "demo.note": [
     "Örnek oda · Mesajlar yalnızca burada görünür",
     "Preview room · Messages stay on this device",

@@ -54,3 +54,16 @@ handle.onclick = (e) => {
     position();
   }
 };
+
+$("wide").onclick = async () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  if (document.body.classList.contains("expanded")) {
+    document.body.classList.remove("expanded");
+    return;
+  }
+  try {
+    await main.requestFullscreen();
+  } catch {
+    document.body.classList.toggle("expanded");
+  }
+};

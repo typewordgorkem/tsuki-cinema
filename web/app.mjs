@@ -47,15 +47,6 @@ $("copy").onclick = async () => {
 document
   .querySelectorAll(".close")
   .forEach((el) => (el.onclick = () => el.closest("dialog").close()));
-$("wide").onclick = async () => {
-  if (document.fullscreenElement) return document.exitFullscreen();
-  const main = document.querySelector("main");
-  try {
-    await main.requestFullscreen();
-  } catch {
-    document.body.classList.toggle("expanded");
-  }
-};
 let room,
   ended = false,
   player,
