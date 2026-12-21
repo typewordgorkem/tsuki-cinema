@@ -47,6 +47,7 @@ export function platformControls(send, host, toast) {
   $("follow").onclick = follow;
   $("howSync").onclick = () => $("setup").showModal();
   function label() {
+    $("platformPanel").dataset.linked = String(linked);
     const others = paired.size
       ? t("platform.more", { n: paired.size })
       : t("platform.moreWait");

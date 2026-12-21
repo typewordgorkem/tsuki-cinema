@@ -56,20 +56,20 @@ const D = {
   ],
   "guide.s2": ["Sesini paylaş", "Share your voice"],
   "guide.s2Body": [
-    "Mikrofon düğmesine bas ve tarayıcı sorunca İzin ver’i seç. Kulaklık yankıyı önler.",
-    "Press the microphone button and choose Allow when the browser asks. Headphones prevent echo.",
+    "İstersen mikrofonunu aç. Kulaklık yankıyı önler.",
+    "Turn on your mic if you want to talk. Headphones prevent echo.",
   ],
   "guide.s2Cta": ["Mikrofonu aç", "Turn on mic"],
   "guide.s3": ["Kameranı ayarla", "Set up your camera"],
   "guide.s3Body": [
-    "Kamera düğmesine basıp İzin ver’i seç. Kendi görüntün aynalı görünür. Kamera ve mikrofon isteğe bağlıdır.",
-    "Press the camera button and choose Allow. Your own video appears mirrored. Camera and mic are optional.",
+    "Kameranı açabilir veya bu adımı atlayabilirsin.",
+    "Turn on your camera or skip this step.",
   ],
   "guide.s3Cta": ["Kamerayı aç", "Turn on camera"],
   "guide.s4.platform": ["Aynı bölümü aç", "Open the same episode"],
   "guide.s4.platformBody": [
-    "Herkes platformda kendi hesabıyla giriş yapsın, aynı bölümü açıp başa alsın ve duraklatsın. Eklenti kullanmıyorsan Birlikte say’a bas.",
-    "Everyone signs in with their own account, opens the same episode, rewinds to the start and pauses. Without the extension, press Count down together.",
+    "Aynı bölümü açıp duraklatın. Tsuki Sync kullanmıyorsanız geri sayımla başlayın.",
+    "Pause on the same episode. Use the countdown if you don’t have Tsuki Sync.",
   ],
   "guide.s4.host": ["Ne izlemek istersin?", "What do you want to watch?"],
   "guide.s4.hostBody": [
@@ -199,13 +199,13 @@ const D = {
     "Turn them on and off with the buttons below. The browser asks for permission once. Headphones prevent echo.",
   ],
   "help.film": [
-    "YouTube, Vimeo, Twitch ya da MP4/WebM bağlantısı burada oynar ve herkeste aynı anda ilerler. Netflix gibi servisler gömülmeye izin vermez; kendi sekmesinde açılır, Tsuki Sync eklentisi oynatmayı eşitler.",
-    "YouTube, Vimeo, Twitch and MP4/WebM links play here and stay in step for everyone. Services like Netflix don’t allow embedding; they open in their own tab and the Tsuki Sync extension keeps playback in step.",
+    "Video bağlantısını yapıştır. Sonraki video için Film seç → Sıraya ekle’yi kullan. Netflix gibi servislerde herkes kendi sekmesini Tsuki Sync ile bağlayabilir.",
+    "Paste a video link. For the next video, use Choose a film → Add to queue. For services like Netflix, each viewer can link their own tab with Tsuki Sync.",
   ],
   "help.castTitle": ["Yayın aç", "Start streaming"],
   "help.cast": [
-    "Bir sekme, pencere ya da tüm ekranı paylaş. Sekme paylaşımı sesini her zaman taşır. Oyunlar için OBS en az yükle en iyi görüntüyü verir.",
-    "Share a tab, a window or the whole screen. A shared tab always carries its sound. For games, OBS gives the best picture at the lowest load.",
+    "Paylaşım penceresinde varsa ses seçeneğini aç. Ses gelmezse yayın çubuğundan Ses ekle’yi seç.",
+    "Enable audio in the share dialog when available. If the stream is silent, choose Add audio on the stream bar.",
   ],
   "help.float": [
     "Başka sekmeye geçince kameralar ve mikrofon düğmesi küçük, hep üstte duran bir pencerede kalır.",

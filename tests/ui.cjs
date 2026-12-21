@@ -169,11 +169,20 @@ const { chromium, webkit } = require("playwright"),
     await h.click("#theme");
     for (const [width, height] of [
       [1350, 820],
+      [320, 668],
       [390, 844],
+      [600, 900],
       [844, 390],
     ]) {
       await h.setViewportSize({ width, height });
       assert(await h.evaluate(() => document.body.scrollWidth <= innerWidth));
+      assert(
+        await h.evaluate(() => {
+          const nav = document.querySelector("nav");
+          return nav.scrollWidth <= nav.clientWidth;
+        }),
+        "Controls clipped at " + width,
+      );
       if (process.env.SHOTS)
         await h.screenshot({ path: process.env.SHOTS + width + ".png" });
     }

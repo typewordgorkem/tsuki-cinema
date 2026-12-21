@@ -1329,13 +1329,129 @@ dialog h3 {
   max-width: calc(100% - 24px);
   color: #fff;
 }
-#addSound, #streamBar #stop {
+#addSound,
+#streamBar #stop {
   padding: 0 10px;
   height: 38px;
   flex-shrink: 0;
 }
-#enqueue { margin-top: 8px; }
-#queue { padding: 0; }
-#queue li { display: flex; gap: 12px; align-items: center; margin-top: 8px; }
-#queue span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#queue button { margin-left: auto; width: auto; height: 34px; }
+#enqueue {
+  margin-top: 8px;
+}
+#queue {
+  padding: 0;
+}
+#queue li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 8px;
+}
+#queue span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#queue button {
+  margin-left: auto;
+  width: auto;
+  height: 34px;
+}
+
+/* Keep the controls in view on laptops and use spare height on taller screens. */
+@media (min-width: 841px) and (min-height: 521px) {
+  body:not(.expanded) {
+    max-width: max(980px, calc((100svh - 204px) * 2.31 + 10vw));
+  }
+  body:not(.expanded):has(#guide:not([hidden])) {
+    max-width: max(980px, calc((100svh - 290px) * 2.31 + 10vw));
+  }
+  body > header {
+    height: clamp(76px, 10svh, 104px);
+  }
+  #stage:has(#welcome:not([hidden])) {
+    min-height: min(57svh, 60vw);
+  }
+}
+@media (max-width: 680px) {
+  body > header {
+    gap: 6px;
+  }
+  body > header button {
+    white-space: nowrap;
+  }
+  #lang,
+  #theme,
+  #info {
+    width: 36px;
+    flex: none;
+  }
+  .brand {
+    gap: 0;
+  }
+  .brand img {
+    margin-right: 3px;
+  }
+  #welcome {
+    padding: 7%;
+  }
+  nav {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 10px;
+  }
+  .tools {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-content: space-evenly;
+    gap: 4px;
+  }
+  #change,
+  #cast {
+    font-size: 13px;
+    gap: 6px;
+    width: auto;
+    height: 40px;
+    padding: 0 9px;
+  }
+  #wide {
+    width: 40px;
+  }
+  .right {
+    gap: 6px;
+  }
+  #ended div {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  #stage:has(#welcome:not([hidden])),
+  #stage:has(#platformPanel:not([hidden])) {
+    aspect-ratio: 5 / 4;
+  }
+  #welcome h1 {
+    font-size: 10vw;
+    margin: 0.35em 0 0.55em;
+  }
+  #welcome button {
+    height: 40px;
+  }
+  #follow {
+    max-width: 32vw;
+    white-space: normal;
+  }
+}
+@media (max-width: 370px) {
+  .brand {
+    font-size: 0;
+  }
+  #cast,
+  #change {
+    padding: 0 5px;
+  }
+  #cast svg,
+  #change svg {
+    display: none;
+  }
+}

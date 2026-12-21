@@ -63,6 +63,8 @@ const { chromium } = require("playwright"),
         document.getElementById("instruction").textContent ===
         "Kameranı ayarla",
     );
+    await g.click("#mic");
+    assert.equal(await g.innerText("#instruction"), "Kameranı ayarla");
     await g.click("#forward");
     await g.waitForFunction(
       () =>

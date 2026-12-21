@@ -30,6 +30,7 @@ export function guide(host) {
       } catch {}
     })(),
     allowed = { mic: false, cam: false };
+  let checking = 2;
   let skipped = new Set(),
     off = false,
     copied = false,
@@ -49,6 +50,9 @@ export function guide(host) {
     const online = document.body.classList.contains("online"),
       playing = $("welcome").hidden,
       platform = !$("platformPanel").hidden;
+    if (playing && (!platform || $("platformPanel").dataset.linked === "true"))
+      return;
+    if (checking && !(host && !online && !copied)) return;
     return [
       host &&
         !online &&
@@ -62,9 +66,11 @@ export function guide(host) {
         "guide.s4.platformBody",
         "platform.count",
       ],
-      !on("mic") &&
+      !platform &&
+        !on("mic") &&
         !allowed.mic && ["mic", "guide.s2", "guide.s2Body", "guide.s2Cta"],
-      !on("cam") &&
+      !platform &&
+        !on("cam") &&
         !allowed.cam && ["cam", "guide.s3", "guide.s3Body", "guide.s3Cta"],
       host &&
         !playing && [
@@ -102,8 +108,7 @@ export function guide(host) {
     if (cta) $("guideAction").textContent = t(cta);
     $("guideAction").onclick = () => {
       issue = null;
-      // These open something; the step is done once it was pressed.
-      if (id === "count" || id === "choose") skipped.add(id);
+
       focus.click();
       render();
     };
@@ -141,9 +146,9 @@ export function guide(host) {
     ["mic", "microphone"],
     ["cam", "camera"],
   ])
-    navigator.permissions
-      ?.query({ name })
+    Promise.resolve(navigator.permissions?.query({ name }))
       .then((s) => {
+        if (!s) return;
         const read = () => {
           allowed[id] = s.state === "granted";
           if (allowed[id] && issue?.id === id) issue = { id, granted: true };
@@ -152,24 +157,36 @@ export function guide(host) {
         s.onchange = read;
         read();
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        checking--;
+        render();
+      });
   const watch = new MutationObserver(() => queueMicrotask(render));
   watch.observe(document.body, {
     attributes: true,
     attributeFilter: ["class"],
   });
   for (const id of ["welcome", "platformPanel"])
-    watch.observe($(id), { attributes: true, attributeFilter: ["hidden"] });
+    watch.observe($(id), {
+      attributes: true,
+      attributeFilter: ["hidden", "data-linked"],
+    });
   for (const id of ["mic", "cam", "follow"])
     watch.observe($(id), {
       attributes: true,
       attributeFilter: ["aria-pressed"],
     });
+  $("count").addEventListener("click", () => {
+    skipped.add("count");
+    render();
+  });
   $("copy").addEventListener("click", () => {
     copied = true;
     render();
   });
   function done(id) {
+    if (id === "mic" || id === "cam") allowed[id] = true;
     if (issue?.id === id) issue = null;
     render();
   }
