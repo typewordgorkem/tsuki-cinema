@@ -25,7 +25,47 @@ const { chromium } = require("playwright");
             audio: true,
             video: true,
           });
-          let count = 0;
+          let count = 0,
+            offerer,
+            receiver;
+          const Native = window.RTCPeerConnection;
+          window.RTCPeerConnection = class extends Native {
+            addTransceiver(...args) {
+              offerer = this;
+              return super.addTransceiver(...args);
+            }
+            setRemoteDescription(desc) {
+              if (desc.type === "offer") receiver = this;
+              return super.setRemoteDescription(desc);
+            }
+          };
+          async function recover() {
+            const original =
+              offerer.localDescription.sdp.match(/a=ice-ufrag:(.*)/)[1];
+            Object.defineProperty(receiver, "connectionState", {
+              value: "failed",
+              configurable: true,
+            });
+            receiver.dispatchEvent(new Event("connectionstatechange"));
+            delete receiver.connectionState;
+            for (let n = 0; n < 90; n++) {
+              await new Promise((done) => setTimeout(done, 100));
+              if (
+                !offerer.localDescription.sdp.includes(
+                  "a=ice-ufrag:" + original,
+                ) &&
+                offerer.signalingState === "stable" &&
+                receiver.connectionState === "connected" &&
+                receiver
+                  .getReceivers()
+                  .some((r) => r.track.kind === "audio" && !r.track.muted)
+              )
+                return resolve(
+                  "Camera, audio and media-only ICE restart passed",
+                );
+            }
+            reject(Error("ICE credentials did not rotate or audio was lost"));
+          }
           async function open(host) {
             let rtc;
             const conn = await connect(secret, host, {
@@ -42,7 +82,7 @@ const { chromium } = require("playwright");
                     for (const t of s.getTracks())
                       t.onunmute = () => {
                         console.log(t.kind, host);
-                        if (++count === 4) resolve("camera and audio OK");
+                        if (++count === 4) recover().catch(reject);
                       };
                   },
                   reject,

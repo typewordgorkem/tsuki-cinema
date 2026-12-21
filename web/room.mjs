@@ -227,9 +227,43 @@ export function media(host, send, remote, fail, iceServers) {
   pc.onicecandidate = (e) => {
     if (e.candidate) send({ ice: e.candidate.toJSON() });
   };
-  pc.onconnectionstatechange = () => {
-    if (pc.connectionState === "failed") fail();
-  };
+  // Only the original offerer renegotiates. A brief route change can
+  // recover by itself, so let disconnected settle before gathering ICE again.
+  let recovery,
+    attempts = 0,
+    lastRestart = 0;
+  function restart() {
+    if (pc.signalingState === "closed" || Date.now() - lastRestart < 1500)
+      return;
+    if (attempts >= 3) return fail();
+    clearTimeout(recovery);
+    lastRestart = Date.now();
+    attempts++;
+    if (!host) send({ restart: true });
+    else if (pc.signalingState === "stable") {
+      pc.restartIce();
+      describe().catch(fail);
+    }
+    recovery = setTimeout(checkRoute, 6000);
+  }
+  function checkRoute() {
+    clearTimeout(recovery);
+    if (pc.connectionState === "closed") return;
+    if (pc.connectionState === "connected") {
+      attempts = 0;
+      return;
+    }
+    if (
+      pc.connectionState === "failed" ||
+      pc.connectionState === "disconnected" ||
+      attempts
+    )
+      recovery = setTimeout(
+        restart,
+        pc.connectionState === "failed" ? 1600 : 3000,
+      );
+  }
+  pc.onconnectionstatechange = checkRoute;
   pc.ontrack = (e) => {
     const index = pc.getTransceivers().indexOf(e.transceiver) >> 1;
     if (index === 0 && "jitterBufferTarget" in e.receiver) {
@@ -351,6 +385,7 @@ export function media(host, send, remote, fail, iceServers) {
           };
     },
     async handle(m) {
+      if (m.restart === true && host) return restart();
       if (m.ice) {
         if (pc.remoteDescription) await pc.addIceCandidate(m.ice);
         else candidates.push(m.ice);
@@ -366,6 +401,7 @@ export function media(host, send, remote, fail, iceServers) {
       sync();
     },
     close() {
+      clearTimeout(recovery);
       clearInterval(monitor);
       pc.close();
     },

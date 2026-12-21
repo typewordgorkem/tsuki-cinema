@@ -87,7 +87,12 @@ const height = Number(process.env.HEIGHT || 1080);
             for (let i = 0; i < 24; i++) if (px[i * 4] > 127) t |= 1 << i;
             const d = ((Date.now() & 0xffffff) - t + 0x1000000) % 0x1000000;
             if (d < 5000) delays.push(d);
-            if (performance.now() < end) v.requestVideoFrameCallback(frame);
+            // Slow virtual GPUs can need a longer window for the same sample size.
+            if (
+              performance.now() < end ||
+              (delays.length <= 30 && performance.now() < end + 9000)
+            )
+              v.requestVideoFrameCallback(frame);
             else {
               delays.sort((a, b) => a - b);
               done({

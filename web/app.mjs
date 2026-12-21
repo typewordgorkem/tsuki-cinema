@@ -322,7 +322,7 @@ room = await connect(secret, host, {
   message(m, from) {
     const p = peers.get(from);
     if (!p) return;
-    if (m.sdp || m.ice)
+    if (m.sdp || m.ice || m.restart)
       p.rtc.handle(m).catch(() => toast(t("toast.mediaLost")));
     if (Array.isArray(m.av)) {
       if (m.av[1] && p.video.paused)
