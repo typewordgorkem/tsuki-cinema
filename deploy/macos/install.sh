@@ -3,7 +3,7 @@
 # container next to a MediaMTX container that relays OBS streams, and the TURN
 # relay runs as a launchd agent. All start again after a reboot once the user
 # is logged in. Run it again to update.
-#   PUBLIC_IP=203.0.113.7 LAN_IP=192.168.1.146 deploy/macos/install.sh
+#   PUBLIC_IP=203.0.113.7 LAN_IP=192.168.50.10 deploy/macos/install.sh
 set -eu
 export PATH=/usr/local/bin:/opt/homebrew/bin:$PATH
 : "${PUBLIC_IP:?router public IPv4}"
@@ -29,7 +29,7 @@ docker run -d --name tsuki-media --restart unless-stopped --network tsuki \
   bluenviron/mediamtx:1.22.1@sha256:6f34ff2cb70de9822abf090b51e9a99cebf90f763b764e2364931df9cc27219a \
   >/dev/null
 
-docker build -q -t tsuki-cinema "$repo" >/dev/null
+docker build -q --build-arg TSUKI_BUILD="$(git -C "$repo" rev-parse --short=12 HEAD || echo dev)" -t tsuki-cinema "$repo" >/dev/null
 docker rm -f tsuki >/dev/null 2>&1 || true
 docker run -d --name tsuki --restart unless-stopped --network tsuki \
   -p "$LAN_IP:8374:8374" \

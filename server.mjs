@@ -9,6 +9,7 @@ const server = createServer(app);
 app.disable("x-powered-by");
 app.use((req, res, next) => {
   res.set({
+    "Cache-Control": "no-cache",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(self), microphone=(self)",
@@ -36,7 +37,9 @@ app.get("/web/mode.mjs", (_, res) => {
       "export const local=true; export const relay=" +
         JSON.stringify(relay) +
         "; export const live=" +
-        !!MEDIA_URL,
+        !!MEDIA_URL +
+        "; export const revision=" +
+        JSON.stringify(process.env.TSUKI_BUILD || "dev"),
     );
 });
 // OBS publishes over WHIP and viewers play over WHEP through a MediaMTX

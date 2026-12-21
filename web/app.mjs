@@ -8,7 +8,7 @@ import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
 import { floating } from "./pip.mjs";
-import { local, live } from "./mode.mjs";
+import { local, live, revision as build } from "./mode.mjs";
 import { t, onLang, label, apply } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 import { icon } from "./icons.mjs";
@@ -61,7 +61,6 @@ let room,
   player,
   limits;
 const devices = [null, null];
-// Pages builds live in v/<commit>/; a long-open tab can meet a newer guest.
 // Guests estimate the host's clock so sync messages can be aged precisely.
 let offset = 0,
   best = Infinity;
@@ -95,7 +94,6 @@ function showNetwork() {
 setInterval(showNetwork, 1000);
 for (const id of ["info", "helpGuide"])
   $(id).addEventListener("click", () => queueMicrotask(showNetwork));
-const build = document.baseURI.match(/\/v\/(\w+)\//)?.[1] || "dev";
 let warned = false;
 const peers = new Map();
 const send = (m) => room?.send(m);
