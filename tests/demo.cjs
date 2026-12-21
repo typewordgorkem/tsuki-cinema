@@ -39,7 +39,20 @@ const { chromium } = require("playwright"),
     await page.waitForFunction(
       () => document.querySelector("#film").currentTime > 0,
     );
+    const width = async () =>
+      (await page.locator("#stage").boundingBox()).width;
+    const full = await width();
+    await page.focus("#moveTiles");
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator("#dock").getAttribute("data-corner"), "1");
+    await page.fill("#tileSize", "240");
+    assert.equal((await page.locator("#dock").boundingBox()).width, 240);
+    await page.click("#participants");
+    assert((await width()) < full);
+    await page.click("#participants");
+    assert.equal(await width(), full);
     await page.click("#talk");
+    assert((await width()) < full);
     await page.fill("#chatText", "sample");
     await page.press("#chatText", "Enter");
     await page.waitForSelector("#messages li");

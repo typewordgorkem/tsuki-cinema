@@ -1,6 +1,10 @@
 // Every user-facing string lives here as [Turkish, English].
 // Static HTML uses data-i18n / data-i18n-attr; script code calls t().
 const D = {
+ "layout.panel":["Katılımcı paneli","Participants"],
+ "layout.hide":["Kameraları gizle","Hide cameras"],
+ "layout.move":["Sürükle veya köşe değiştir","Drag or switch corners"],
+ "layout.size":["Kamera boyutu","Camera size"],
  "demo.note":["Örnek oda · Mesajlar yalnızca burada görünür","Preview room · Messages stay on this device"],
  "demo.queue":["Sıradakiler","Up next"],
  "demo.empty":["Sıra boş","Queue is empty"],

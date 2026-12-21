@@ -11,7 +11,7 @@ display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px}
 #tiles{display:grid;gap:8px;min-height:0;grid-auto-rows:minmax(0,1fr);
 grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
 .tile{aspect-ratio:auto;min-height:0}.tools{justify-content:center}
-.avatar{height:min(72px,40%);font-size:min(38px,8vh);margin:0}`;
+#tiles:has(.tile:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}#tiles .tile{border-radius:14px}.avatar{height:min(72px,40%);font-size:min(38px,8vh);margin:0}`;
 
 export function floating(toast) {
   const button = $("float"),

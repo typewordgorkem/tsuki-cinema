@@ -26,7 +26,7 @@ export function chat(send, toast) {
     last = new Map();
   let unread = 0,
     rung = 0;
-  const shown = () => panel.matches(":popover-open");
+  const shown = () => !panel.hidden;
   function badge() {
     $("unread").hidden = !unread;
     $("unread").textContent = unread > 9 ? "9+" : String(unread);
@@ -44,15 +44,21 @@ export function chat(send, toast) {
     $("messages").scrollTop = $("messages").scrollHeight;
   }
   function open() {
-    panel.showPopover();
+    panel.hidden = false;
+    $("talk").setAttribute("aria-expanded", "true");
     unread = 0;
     badge();
     $("chatText").focus();
   }
-  $("talk").onclick = () => (shown() ? panel.hidePopover() : open());
-  $("chatClose").onclick = () => panel.hidePopover();
+  function closeChat() {
+    panel.hidden = true;
+    $("talk").setAttribute("aria-expanded", "false");
+    $("talk").focus();
+  }
+  $("talk").onclick = () => (shown() ? closeChat() : open());
+  $("chatClose").onclick = () => closeChat();
   panel.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") panel.hidePopover();
+    if (e.key === "Escape") closeChat();
   });
   $("chatForm").onsubmit = (e) => {
     e.preventDefault();

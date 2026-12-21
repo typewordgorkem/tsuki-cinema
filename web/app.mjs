@@ -1,3 +1,4 @@
+import "./layout.mjs";
 import { guide } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";

@@ -1012,7 +1012,7 @@ footer > span:nth-child(2) {
   color: inherit;
   flex-direction: column;
 }
-#chat:popover-open {
+#chat:not([hidden]) {
   display: flex;
 }
 #chat header {
@@ -1501,5 +1501,576 @@ dialog h3 {
     max-width: 88px;
   }
 }
-#approval { position:fixed; z-index:100; top:15%; left:50%; transform:translateX(-50%); width:min(90vw,380px); background:#231e25;color:white;padding:18px;border:1px solid #fc9;border-radius:20px;overflow-wrap:anywhere } #approval p {max-height:25vh;overflow:auto} #approval button{padding:10px;color:#fc9}
-.demoRow {display:flex;gap:8px;margin-block:10px}.demoRow button {flex:1;padding:4px;font-size:13px}
+#approval {
+  position: fixed;
+  z-index: 100;
+  top: 15%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(90vw, 380px);
+  background: #231e25;
+  color: white;
+  padding: 18px;
+  border: 1px solid #fc9;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+}
+#approval p {
+  max-height: 25vh;
+  overflow: auto;
+}
+#approval button {
+  padding: 10px;
+  color: #fc9;
+}
+.demoRow {
+  display: flex;
+  gap: 8px;
+  margin-block: 10px;
+}
+.demoRow button {
+  flex: 1;
+  padding: 4px;
+  font-size: 13px;
+}
+
+/* Screening room */
+:root {
+  --peach: #ffaf88;
+  --surface: #1d1e25;
+  --well: #14151b;
+  --border: 1px solid #ffffff1c;
+  background: #101116;
+}
+:root.light {
+  --surface: #fff;
+  --well: #f4f1ed;
+  --border: 1px solid #25180819;
+  background: #f7f5f1;
+}
+body:has(main),
+.light body:has(main) {
+  background: none;
+  padding: 0 clamp(10px, 3vw, 64px);
+  max-width: 1880px;
+}
+.brand {
+  font-size: 26px;
+  font-weight: 760;
+  letter-spacing: -1.4px;
+}
+body > header {
+  height: clamp(72px, 10svh, 102px);
+  gap: 12px;
+}
+body > header button:not(.accent) {
+  background: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+#status {
+  margin-right: 12px;
+}
+button,
+input,
+select,
+.tools button,
+#wide,
+#participants {
+  border-radius: 12px;
+}
+.accent,
+.light .accent {
+  background: #ffaf88;
+  color: #28180f;
+  font-weight: 650;
+}
+#guide,
+nav,
+dialog,
+#chat,
+.light :is(nav, dialog, #chat) {
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: none;
+}
+#guide {
+  border-left: 3px solid #ffaf88;
+}
+dialog {
+  max-height: 90dvh;
+  padding: clamp(18px, 3vw, 36px);
+  box-shadow: 0 20px 90px #0006;
+}
+dialog::backdrop {
+  background: #070811b8;
+  backdrop-filter: blur(7px);
+}
+dialog h2 {
+  letter-spacing: -0.04em;
+  font-size: 26px;
+  margin: 0 38px 20px 0;
+}
+dialog :is(input:not([type="range"]), select),
+#queue li,
+.light dialog select {
+  background: var(--well);
+  color: inherit;
+}
+#queue {
+  padding: 0;
+  max-height: 24vh;
+  overflow: auto;
+}
+#queue li {
+  padding: 8px 12px;
+  border-radius: 10px;
+  margin-block: 5px;
+}
+#faces button {
+  border-radius: 50%;
+}
+main {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) clamp(
+      252px,
+      calc(var(--camera) + 80px),
+      30vw
+    );
+  gap: 14px;
+  grid-template-rows: auto auto;
+}
+main #stage {
+  height: clamp(390px, calc(100svh - 214px), 69vw);
+  aspect-ratio: auto;
+  min-height: 0;
+  border-radius: 22px;
+  background: #08090d;
+}
+body:has(#guide:not([hidden])) main #stage {
+  height: clamp(365px, calc(100svh - 306px), 58vw);
+  min-height: 0;
+}
+#stage #welcome {
+  color: white;
+  background:
+    linear-gradient(90deg, #0b0f21ed, #18182d5c 54%, transparent 81%),
+    url(harbor.svg) center/cover;
+}
+#welcome small {
+  color: #ffc099;
+}
+#welcome h1 {
+  font: 680 clamp(46px, 5.4vw, 98px)/1.02 system-ui;
+  letter-spacing: -0.063em;
+}
+#welcome em {
+  font:
+    italic 1.1em/1 Georgia,
+    serif;
+  color: #ffd1b3;
+}
+#choose {
+  padding: 0 24px;
+  height: 50px;
+}
+#dock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  min-width: 0;
+  height: 0;
+  min-height: 100%;
+  grid-column: 2;
+  grid-row: 1;
+}
+#cameraTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: var(--border);
+  border-radius: 14px;
+  padding: 3px;
+}
+#cameraTools button {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: inherit;
+}
+#moveTiles {
+  touch-action: none;
+  cursor: move;
+}
+#tileSize {
+  min-width: 0;
+  flex: 1;
+  width: 0;
+  height: 26px;
+  accent-color: #f99c76;
+  padding: 0;
+}
+#people,
+body[data-people] #people {
+  flex: 1;
+  gap: 8px;
+  grid-auto-rows: minmax(100px, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  overflow: auto;
+}
+#people .tile {
+  border-radius: 17px;
+  min-height: 0;
+}
+#people #own {
+  background: linear-gradient(140deg, #294250, #1c2536);
+}
+#people .tile:not(#own) {
+  background: linear-gradient(145deg, #523944, #2c2232);
+}
+.light #people #own {
+  background: linear-gradient(135deg, #d8ede6, #bed7e1);
+}
+.light #people .tile:not(#own) {
+  background: linear-gradient(135deg, #ffe6ce, #ecc9c0);
+}
+#participants {
+  width: 44px;
+  padding: 0;
+}
+#participants[aria-pressed="true"],
+#talk[aria-expanded="true"] {
+  background: #ffaf88;
+  color: #23150e;
+}
+nav {
+  padding: 10px 14px;
+  overflow: visible;
+}
+nav .tools {
+  gap: 8px;
+}
+main.noTiles:not(:has(#chat:not([hidden]))),
+main:has(#welcome[hidden]):not(.pinned):not(:has(#chat:not([hidden]))) {
+  grid-template-columns: minmax(0, 1fr);
+}
+main.noTiles :is(#people, #cameraTools),
+main.noTiles:has(#chat[hidden]) #dock {
+  display: none;
+}
+#dock #chat {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  flex: 2;
+  min-height: 0;
+  overflow: hidden;
+}
+#chat header {
+  display: flex;
+  padding: 8px 12px;
+}
+#dock:has(#chat:not([hidden])) #people {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(94px, 1fr);
+}
+#dock:has(#chat:not([hidden])) .avatar {
+  height: 44px;
+  font-size: 24px;
+  margin-bottom: 22px;
+}
+#dock:has(#chat:not([hidden])) .tile > span {
+  top: 5px;
+  right: 5px;
+  bottom: auto;
+}
+#dock:has(#chat:not([hidden])) .tile label {
+  left: 5px;
+  bottom: 5px;
+  font-size: 11px;
+  max-width: 94%;
+}
+#chatForm input {
+  min-width: 0;
+}
+@media (min-width: 841px), (orientation: landscape) and (min-width: 681px) {
+  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #dock {
+    position: absolute;
+    z-index: 5;
+    top: 12px;
+    right: 12px;
+    grid-column: 1;
+    min-height: 0;
+    height: auto;
+    max-height: 75%;
+    width: min(var(--camera), 24vw);
+    gap: 4px;
+  }
+  main #dock[data-corner="1"],
+  main #dock[data-corner="3"] {
+    right: auto !important;
+    left: 12px;
+  }
+  main #dock:is([data-corner="2"], [data-corner="3"]) {
+    top: auto !important;
+    bottom: 16%;
+  }
+  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #people {
+    flex: auto;
+    grid-auto-rows: clamp(98px, calc(var(--camera) * 0.6), 180px);
+  }
+  #dock:not(:has(#chat:not([hidden]))) #moveTiles {
+    display: flex;
+  }
+  main:is(.pinned, :has(#welcome:not([hidden]))) #moveTiles,
+  #dock:has(#chat:not([hidden])) #moveTiles {
+    display: none !important;
+  }
+}
+@media (max-width: 840px) {
+  body > header {
+    gap: 6px;
+    height: 68px;
+    padding: 0;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  body > header button:not(.accent) {
+    width: 33px;
+    height: 34px;
+  }
+  nav {
+    padding: 7px;
+  }
+  nav .tools {
+    gap: 4px;
+  }
+  nav .tools button,
+  #participants,
+  #wide {
+    width: 36px;
+    height: 38px;
+  }
+  #status {
+    margin: 0;
+  }
+}
+@media (max-width: 840px) and (orientation: portrait), (max-width: 680px) {
+  main,
+  main.pinned {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+  main #stage,
+  body:has(#guide:not([hidden])) main #stage {
+    height: auto;
+    aspect-ratio: 16/9;
+  }
+  main #stage:has(#welcome:not([hidden])) {
+    aspect-ratio: 1.36;
+  }
+  #welcome h1 {
+    font-size: 10vw;
+  }
+  #dock {
+    grid-row: 2;
+    grid-column: 1;
+    height: auto;
+    min-height: 0;
+  }
+  #dock #people,
+  body[data-people] #dock #people {
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(65vw, calc(var(--camera) * 0.85));
+    height: clamp(108px, calc(var(--camera) * 0.62), 190px);
+    grid-auto-rows: 100%;
+    flex: none;
+    overflow: auto;
+  }
+  #dock #chat {
+    flex: none;
+    height: clamp(190px, 34dvh, 360px);
+  }
+  #dock:has(#chat:not([hidden])) :is(#people, #cameraTools),
+  #moveTiles,
+  main:not(.pinned) #cameraTools {
+    display: none !important;
+  }
+  main:has(#welcome[hidden]):not(.pinned):has(#chat[hidden]) #dock {
+    display: none;
+  }
+  #participants {
+    width: 36px;
+  }
+  nav {
+    grid-row: 3;
+  }
+  #change,
+  #cast {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  #status {
+    top: 56px;
+  }
+}
+@media (max-width: 560px) {
+  body > header {
+    height: 84px;
+    padding-bottom: 26px;
+  }
+  .brand img {
+    width: 29px;
+  }
+  #choose {
+    height: 40px;
+    padding: 0 16px;
+  }
+}
+@media (max-width: 370px) {
+  .brand {
+    font-size: 0;
+  }
+  .right {
+    gap: 3px;
+  }
+  #invite {
+    padding: 0 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body:not(.expanded) > header,
+  body:not(.expanded) > footer {
+    display: flex;
+    height: 46px;
+    padding: 0;
+  }
+  #guide:not([hidden]) {
+    display: flex;
+  }
+  main {
+    max-width: none;
+    gap: 6px;
+    grid-template-columns: 1fr minmax(170px, 25%);
+  }
+  main #stage,
+  body:has(#guide:not([hidden])) main #stage {
+    height: calc(100svh - 112px);
+    min-height: 180px;
+  }
+  #welcome h1 {
+    font-size: 9vh;
+  }
+  #dock #people {
+    height: auto;
+    grid-auto-flow: row;
+    grid-auto-rows: minmax(95px, 1fr);
+  }
+  #cameraTools {
+    display: none;
+  }
+  #dock:has(#chat:not([hidden])) #people {
+    display: none;
+  }
+  nav .tools button,
+  #wide,
+  #participants {
+    height: 34px;
+    width: 34px;
+  }
+  nav {
+    padding: 3px;
+  }
+  #cast,
+  #change {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+    width: 39px;
+    height: 36px;
+  }
+}
+#streamBar {
+  right: 50%;
+  transform: translateX(50%);
+  width: max-content;
+  max-width: 94%;
+}
+#cameraTools input[type="range"] {
+  height: 24px;
+  margin: 0;
+}
+#dock:has(#chat:not([hidden])) #ownEdit {
+  left: 4px;
+  right: auto;
+  top: 4px;
+}
+#dock:has(#chat:not([hidden])) .peerTools {
+  z-index: 2;
+}
+main:fullscreen #stage,
+.expanded main #stage {
+  height: calc(100dvh - 124px);
+}
+@media (min-width: 841px) {
+  body:not(.expanded):has(main) {
+    max-width: 1880px;
+  }
+  main:has(#streamBar:not([hidden]))
+    #dock:is([data-corner="0"], [data-corner="1"]) {
+    top: 64px;
+    max-height: calc(100% - 145px);
+  }
+}
+@media (max-width: 840px) and (orientation: portrait) {
+  body main #stage:has(#welcome:not([hidden])) {
+    aspect-ratio: 1.4;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body:has(#guide:not([hidden])) main #stage {
+    height: calc(100svh - 196px);
+  }
+  #guide:not([hidden]) {
+    margin-bottom: 4px;
+    flex-direction: row;
+    align-items: center;
+    padding: 5px 10px;
+  }
+  #guide .actions {
+    width: auto;
+  }
+  #guide p {
+    margin: 2px 0;
+  }
+  #choose {
+    height: 34px;
+  }
+  body > header button.accent {
+    height: 36px;
+  }
+}
+#notice {
+  pointer-events: none;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #choose {
+    flex: none;
+  }
+  #notice {
+    bottom: auto;
+    top: 8px;
+    max-width: 55vw;
+  }
+}

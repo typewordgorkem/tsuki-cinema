@@ -149,6 +149,12 @@
           İzlemeye başla
         </button>
       </section>
+      <div id="dock">
+      <div id="cameraTools">
+        <button id="moveTiles" data-i18n-attr="title:layout.move;aria-label:layout.move">✥</button>
+        <input id="tileSize" type="range" min="130" max="330" value="205" step="5" data-i18n-attr="aria-label:layout.size"/>
+        <button id="hideTiles" data-i18n-attr="title:layout.hide;aria-label:layout.hide">−</button>
+      </div>
       <aside id="people">
         <div class="tile" id="own">
           <div class="avatar" id="ownAvatar">☀</div>
@@ -167,7 +173,41 @@
           <div class="avatar">☾</div>
           <label><i></i><span data-i18n="waiting">Bekleniyor</span></label>
         </div>
-      </aside>
+      </aside>    <section
+      id="chat"
+      hidden
+      aria-label="Sohbet"
+      data-i18n-attr="aria-label:chat"
+    >
+      <header>
+        <h2 data-i18n="chat.title">Sohbet</h2>
+        <button
+          id="chatClose"
+          aria-label="Sohbeti kapat"
+          data-i18n-attr="aria-label:chat.close"
+          data-icon="x"
+        ></button>
+      </header>
+      <ol id="messages" aria-live="polite"></ol>
+      <p id="chatEmpty" data-i18n="chat.empty">
+        Mesajlar yalnızca odadakilere gider ve kaydedilmez.
+      </p>
+      <form id="chatForm">
+        <input
+          id="chatText"
+          maxlength="500"
+          autocomplete="off"
+          placeholder="Mesaj yaz"
+          aria-label="Mesaj"
+          data-i18n-attr="placeholder:chat.hint;aria-label:chat.message"
+        /><button
+          class="accent"
+          aria-label="Gönder"
+          data-i18n-attr="aria-label:chat.send"
+          data-icon="send"
+        ></button>
+      </form>
+    </section></div>
       <template id="peerTile">
         <div class="tile peer" tabindex="0">
           <div class="avatar">☾</div>
@@ -251,7 +291,8 @@
             data-i18n-attr="title:cast.open;aria-label:cast.open"
           >
             Yayın aç</button
-          ><button
+          ><button id="participants" data-icon="group" aria-pressed="false" data-i18n-attr="title:layout.panel;aria-label:layout.panel"></button>
+          <button
             id="wide"
             data-icon="wide"
             title="Tam ekran"
@@ -571,41 +612,7 @@
       aria-label="Tepkiler"
       data-i18n-attr="aria-label:reactions"
     ></div>
-    <section
-      id="chat"
-      popover="manual"
-      aria-label="Sohbet"
-      data-i18n-attr="aria-label:chat"
-    >
-      <header>
-        <h2 data-i18n="chat.title">Sohbet</h2>
-        <button
-          id="chatClose"
-          aria-label="Sohbeti kapat"
-          data-i18n-attr="aria-label:chat.close"
-          data-icon="x"
-        ></button>
-      </header>
-      <ol id="messages" aria-live="polite"></ol>
-      <p id="chatEmpty" data-i18n="chat.empty">
-        Mesajlar yalnızca odadakilere gider ve kaydedilmez.
-      </p>
-      <form id="chatForm">
-        <input
-          id="chatText"
-          maxlength="500"
-          autocomplete="off"
-          placeholder="Mesaj yaz"
-          aria-label="Mesaj"
-          data-i18n-attr="placeholder:chat.hint;aria-label:chat.message"
-        /><button
-          class="accent"
-          aria-label="Gönder"
-          data-i18n-attr="aria-label:chat.send"
-          data-icon="send"
-        ></button>
-      </form>
-    </section>
+
     <div id="notice" role="status" hidden></div>
   </body>
 </html>

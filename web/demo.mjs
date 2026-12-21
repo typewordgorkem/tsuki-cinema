@@ -1,3 +1,4 @@
+import "./layout.mjs";
 import "./icons.mjs";
 import { chat } from "./chat.mjs";
 import { reactions } from "./emote.mjs";

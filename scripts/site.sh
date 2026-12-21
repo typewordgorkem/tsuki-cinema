@@ -5,7 +5,7 @@ head=$(git rev-parse --short=12 HEAD)
 rm -rf "$out"
 mkdir -p "$out/v/$head/web"
 # Only preview dependencies belong on Pages.
-for file in demo.mjs icons.mjs theme.js style.css i18n.mjs core.mjs chat.mjs emote.mjs moon.svg harbor.svg harbor.webm tsuki-sync.zip; do
+for file in demo.mjs layout.mjs icons.mjs theme.js style.css i18n.mjs core.mjs chat.mjs emote.mjs moon.svg harbor.svg harbor.webm tsuki-sync.zip; do
   cp "web/$file" "$out/v/$head/web/"
 done
 cp -R "$out/v/$head/web" "$out/"
