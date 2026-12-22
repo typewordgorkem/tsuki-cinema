@@ -161,7 +161,11 @@ const api = http.createServer((req, res) => {
     await h.waitForSelector("#ended:not([hidden])");
     await h.click("#next");
     await h.fill("#url", "https://video.example/b.webm");
+    assert.equal(await h.innerText("#enqueue"), "Oylamaya ekle");
     await h.click("#enqueue");
+    // With company there is a vote first; anyone may end it.
+    await g.waitForSelector("#ballot button:has-text('b.webm')");
+    await g.click("#nextNow");
     await g.waitForFunction(() =>
       document.querySelector("#film").src.endsWith("b.webm"),
     );

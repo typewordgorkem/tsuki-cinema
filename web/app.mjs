@@ -507,6 +507,7 @@ player = createPlayer({
   link: () => mesh,
   streamOf: (id) => peers.get(id)?.share,
   clock: () => Date.now() + offset,
+  crowd: () => ["host", ...peers.keys()],
   studio,
 });
 broadcast({ player, toast, link: () => mesh, studio: host && studio });

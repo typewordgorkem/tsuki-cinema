@@ -39,6 +39,7 @@ export function createPlayer({
   me,
   streamOf,
   clock,
+  crowd,
   studio,
 }) {
   const video = $("film"),
@@ -175,6 +176,9 @@ export function createPlayer({
     )
       return;
     const s = snapshot();
+    // Once it has ended, YouTube may call itself paused at 0:00. Sent on,
+    // that would wind everyone back to the start.
+    if (yt && !ended.hidden && !s.playing) return;
     // Players pause just before they report the end. Sent on, that pause
     // would stop the others short of their own end and stall the queue. A
     // real pause there (live channels are always at their end) goes out late.
@@ -209,8 +213,13 @@ export function createPlayer({
     if (host) {
       queue.push(entry);
       // Nothing is on after the last film, so the new one starts at once.
-      if (!ended.hidden && queue.length === 1) next();
-      else broadcastQueue();
+      // With company it opens a vote, so the others can suggest something too.
+      if (!ended.hidden && queue.length === 1) {
+        if (crowd().length < 2) return next();
+        count(BALLOT);
+        over();
+      }
+      broadcastQueue();
     } else send({ to: "host", enqueue: raw });
   }
   function broadcastQueue() {
@@ -246,6 +255,14 @@ export function createPlayer({
       queue[queue.indexOf(entry) + step]?.votes.length ?? entry.votes.length;
     while (votes(-1) < entry.votes.length) move(entry, -1);
     while (votes(1) > entry.votes.length) move(entry, 1);
+    // Everyone has chosen, so there is nothing left to wait for.
+    if (
+      due > Date.now() + 1500 &&
+      crowd().every((id) => queue.some((e) => e.votes.includes(id)))
+    ) {
+      count(1500);
+      over();
+    }
     broadcastQueue();
   }
   function showQueue() {
@@ -323,7 +340,8 @@ export function createPlayer({
     showNext();
   }
   // After a film the next one waits a few seconds, so anyone can hold it.
-  const PAUSE = 5000;
+  const PAUSE = 5000,
+    BALLOT = 15000;
   let due = 0,
     counting;
   function next() {
@@ -345,22 +363,65 @@ export function createPlayer({
   }
   let upcoming;
   function showNext() {
-    const entry = !ended.hidden && queue[0];
+    const entry = !ended.hidden && queue[0],
+      voting = !!entry && crowd().length > 1;
     $("upNext").hidden = !entry;
+    showBallot(voting ? queue.slice(0, 8) : []);
     $("nextWait").hidden = !due;
     if (!entry) return;
     if (upcoming !== entry.key) named(entry, $("nextName"));
     upcoming = entry.key;
     $("nextIn").textContent = due
-      ? t("next.in", { n: Math.max(1, Math.ceil((due - Date.now()) / 1000)) })
+      ? t(voting && queue.length > 1 ? "next.vote" : "next.in", {
+          n: Math.max(1, Math.ceil((due - Date.now()) / 1000)),
+        })
       : t("queue.title");
+  }
+  // The queue doubles as the ballot: its votes decide what comes first.
+  let drawn;
+  function showBallot(list) {
+    const state = JSON.stringify(list.map((e) => [e.key, e.votes]));
+    if (state === drawn) return;
+    drawn = state;
+    const box = $("ballot"),
+      { key } = document.activeElement?.dataset ?? {};
+    box.hidden = !list.length;
+    box.replaceChildren();
+    for (const entry of list) {
+      const row = document.createElement("li"),
+        b = document.createElement("button"),
+        art = document.createElement(entry.kind === "youtube" ? "img" : "i"),
+        title = document.createElement("b"),
+        count = document.createElement("span");
+      if (entry.kind === "youtube") {
+        art.src = "https://i.ytimg.com/vi/" + entry.id + "/mqdefault.jpg";
+        art.alt = "";
+      }
+      named(entry, title);
+      count.textContent = "👍 " + entry.votes.length;
+      b.type = "button";
+      b.dataset.key = entry.key;
+      b.setAttribute("aria-pressed", String(entry.votes.includes(self())));
+      b.onclick = () =>
+        host ? vote(entry.key, "host") : send({ to: "host", vote: entry.key });
+      b.append(art, title, count);
+      row.append(b);
+      box.append(row);
+      if (key === entry.key) b.focus();
+    }
   }
   const over = () =>
     send({ over: item.key, due: due && Math.max(1, due - Date.now()) });
   function finish() {
     ended.hidden = false;
+    // Nothing may resume a film that is over: it would start from 0:00.
+    want = false;
+    clearTimeout(stalling);
+    clearTimeout(blocked);
+    unlock.hidden = true;
     if (!host || !item) return showNext();
-    count(queue.length ? PAUSE : 0);
+    const choice = queue.length > 1 && crowd().length > 1;
+    count(queue.length ? (choice ? BALLOT : PAUSE) : 0);
     over();
   }
   // Anyone may start the next video or hold it, as with play and pause.
@@ -708,7 +769,9 @@ export function createPlayer({
     if (speedy(m.rate) && m.rate !== rate && Date.now() - chose > 1500)
       speed(m.rate);
     if (shared() && !owns) return;
-    // Already at the end here; the sender is a moment behind.
+    // Already at the end here; the sender is a moment behind, or an older
+    // version reports its ended player as paused at 0:00.
+    if (yt && !ended.hidden && !m.playing && m.time < 1) return;
     if (!ended.hidden && m.playing && m.time > length() - 1) return;
     // Project the sender's position to now using the shared room clock.
     const age = Number.isFinite(m.at)
@@ -1087,6 +1150,12 @@ export function createPlayer({
     $("warning").textContent = "";
     $("url").value = "";
     $("enqueue").hidden = !item;
+    label(
+      $("enqueue"),
+      item && !ended.hidden && crowd().length > 1
+        ? "next.suggest"
+        : "queue.add",
+    );
     if (find) find.refresh();
     showQueue();
     $("picker").showModal();
@@ -1378,7 +1447,8 @@ export function createPlayer({
         if (subs !== m.subs && subtitles(m.subs)) subs = m.subs;
       if (!host && from === "host" && m.over === item.key) {
         ended.hidden = false;
-        count(m.due > 0 ? Math.min(m.due, PAUSE) : 0);
+        want = false;
+        count(m.due > 0 ? Math.min(m.due, BALLOT) : 0);
       }
       if (m.key === item.key && speedy(m.rate) && m.rate !== rate) {
         chose = Date.now();

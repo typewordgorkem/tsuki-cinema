@@ -293,12 +293,25 @@ const { chromium } = require("playwright"),
       );
     await src("dort");
     assert.equal(await h.evaluate(() => film.playbackRate), 1);
-    // Left alone, the next one starts after the count.
+    // With several in line there is a vote; it closes once everyone has voted.
+    await end(h);
+    await c.waitForSelector("#nextIn:has-text('Kazanan')");
+    await shot(h, "ballot");
+    await shot(c, "ballot-phone");
+    const ballot = (p, name) =>
+      p.click(`#ballot button:has-text("${name}.mp4")`);
+    await ballot(h, "iki");
+    await ballot(g, "iki");
+    await h.waitForSelector("#nextName:has-text('iki.mp4')");
+    await ballot(c, "uc");
+    await src("iki");
+    // Left alone, the last one starts after the count.
     await end(h);
     await h.waitForSelector("#nextIn:has-text('sn sonra')");
     const started = Date.now();
     await src("uc");
     assert(Date.now() - started > 2500, "waited before the next film");
+    await add(h, "bes");
     // Playing the ended film again calls the next one off.
     await end(h);
     await h.waitForSelector("#nextIn:has-text('sn sonra')");

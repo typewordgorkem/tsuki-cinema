@@ -49,6 +49,7 @@ jobs:
           node tests/recover.cjs
           node tests/ui.cjs
           node tests/chat.cjs
+          node tests/ending.cjs
           node tests/platform.cjs
           node tests/guide.cjs
           node tests/pip.cjs

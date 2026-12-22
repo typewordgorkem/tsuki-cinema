@@ -145,6 +145,8 @@ export function floating(toast) {
     for (const id of ["mic", "cam"])
       d.getElementById(id).onclick = () => $(id).click();
     button.setAttribute("aria-pressed", "true");
+    // Each camera shows once: here, until this window closes.
+    document.querySelector("main").classList.add("floated");
     sync();
     timer = setInterval(sync, 500);
     win.addEventListener("resize", arrange);
@@ -152,6 +154,7 @@ export function floating(toast) {
       clearInterval(timer);
       clones.clear();
       win = null;
+      document.querySelector("main").classList.remove("floated");
       button.setAttribute("aria-pressed", "false");
     });
   }

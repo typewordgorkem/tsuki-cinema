@@ -472,6 +472,12 @@ const D = {
   "queue.up": ["Yukarı taşı", "Move up"],
   "queue.down": ["Aşağı taşı", "Move down"],
   "next.in": ["Sıradaki video {n} sn sonra", "Next video in {n} s"],
+  "next.vote": [
+    "Oyunu ver. Kazanan {n} sn sonra başlar",
+    "Vote now. The winner starts in {n} s",
+  ],
+  "next.title": ["Sıradaki video için oy ver", "Vote for the next video"],
+  "next.suggest": ["Oylamaya ekle", "Add to the vote"],
   "next.wait": ["Beklet", "Wait"],
   speed: ["Oynatma hızı", "Playback speed"],
   "speed.changed": [

@@ -1776,12 +1776,12 @@ nav {
 nav .tools {
   gap: 8px;
 }
-main.noTiles:not(:has(#chat:not([hidden]))),
+main:is(.noTiles, .floated):not(:has(#chat:not([hidden]))),
 main:has(#welcome[hidden]):not(.pinned):not(:has(#chat:not([hidden]))) {
   grid-template-columns: minmax(0, 1fr);
 }
-main.noTiles :is(#people, #cameraTools),
-main.noTiles:has(#chat[hidden]) #dock {
+main:is(.noTiles, .floated) :is(#people, #cameraTools),
+main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   display: none;
 }
 #dock #chat {
@@ -2395,15 +2395,15 @@ main:fullscreen {
     gap: 4px;
   }
   html[data-tsuki="room"]
-    main:has(#welcome[hidden]):not(.noTiles):has(.tile video.show):has(
-      #chat[hidden]
-    ) {
+    main:has(#welcome[hidden]):not(.noTiles, .floated):has(
+      .tile video.show
+    ):has(#chat[hidden]) {
     grid-template-columns: minmax(0, 1fr) minmax(148px, 24%);
   }
   html[data-tsuki="room"]
-    main:has(#welcome[hidden]):not(.noTiles):has(.tile video.show):has(
-      #chat[hidden]
-    )
+    main:has(#welcome[hidden]):not(.noTiles, .floated):has(
+      .tile video.show
+    ):has(#chat[hidden])
     #dock {
     display: flex;
     position: static;
@@ -2440,7 +2440,7 @@ main:fullscreen {
   color: white;
 }
 @media (orientation: portrait) {
-  :is(main:fullscreen, body.expanded main):not(.noTiles):has(
+  :is(main:fullscreen, body.expanded main):not(.noTiles, .floated):has(
       #welcome[hidden]
     ):has(.tile video.show):has(#chat[hidden])
     #dock {
@@ -3398,6 +3398,7 @@ main:has(#chat:not([hidden])) {
   /* Nobody to show below: the film takes that room as well. */
   main:has(#chat[hidden]):is(
       .noTiles,
+      .floated,
       :has(#welcome[hidden]):not(.pinned):not(:has(.tile video.show))
     ) {
     grid-template-rows: minmax(0, 1fr) auto;
@@ -3623,4 +3624,45 @@ html:root #peek .avatar {
 /* A short notice above it keeps its place. */
 #notice:not([hidden]) ~ #peek {
   margin-top: 58px;
+}
+
+/* The vote for the next video, on the end screen. */
+#ended {
+  overflow: auto;
+  padding: 12px;
+}
+#ballot {
+  display: grid;
+  gap: 6px;
+  width: min(460px, 86vw);
+  max-height: min(260px, 42svh);
+  overflow: auto;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+}
+html:root #ballot button {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  padding: 4px 12px 4px 4px;
+  font-size: 14px;
+  text-align: left;
+}
+#ballot img,
+#ballot i {
+  width: 76px;
+  height: 43px;
+  margin: 0;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #8883;
+}
+#ballot b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
 }

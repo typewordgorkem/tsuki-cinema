@@ -79,6 +79,11 @@ const { chromium } = require("playwright"),
       assert(tiles[1] - tiles[0] > height * 0.7, "pictures shrank");
       assert(tools[0] >= tiles[1] && tools[1] <= height, "buttons moved");
     }
+    // Each camera shows once: the room gives its place to the film meanwhile.
+    assert(await h.isHidden("#people"));
+    assert(
+      await h.evaluate(() => !document.querySelector(".peer audio").paused),
+    );
     // Volume in the small window moves the room's own slider.
     await h.evaluate((f) => {
       const range = eval(f)().querySelector(".peer .volume");
@@ -95,6 +100,7 @@ const { chromium } = require("playwright"),
     await h.waitForFunction(() => !documentPictureInPicture.window, null, {
       polling: 250,
     });
+    assert(await h.isVisible("#people .peer video.show"));
     console.log("Floating window shows both cameras and works the mic");
   } finally {
     await b.close();
