@@ -49,6 +49,7 @@ jobs:
           node tests/recover.cjs
           node tests/ui.cjs
           node tests/chat.cjs
+          node tests/effects.cjs
           node tests/ending.cjs
           node tests/platform.cjs
           node tests/guide.cjs
@@ -61,6 +62,8 @@ jobs:
             MOVIE=/tmp/movie.webm node tests/play.cjs
             MOVIE=/tmp/movie.webm node tests/search.cjs
             MOVIE=/tmp/movie.webm node tests/together.cjs
+            MOVIE=/tmp/movie.webm node tests/views.cjs
+            MOVIE=/tmp/movie.webm node tests/board.cjs
             MOVIE=/tmp/movie.webm node tests/access.cjs
             MOVIE=/tmp/movie.webm node tests/layout.cjs
             MOVIE=/tmp/movie.webm node tests/edge.cjs

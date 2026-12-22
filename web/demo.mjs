@@ -18,6 +18,8 @@ for (const id of [
   "helpGuide",
   "openGear",
   "duckRow",
+  "drawOpen",
+  "drawHide",
   "info",
   "myMic",
 ])

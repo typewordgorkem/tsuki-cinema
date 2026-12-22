@@ -1,6 +1,7 @@
 // Which camera and microphone to use, and a place to try them out before
 // anyone sees or hears them. Index 0 is the camera, 1 the microphone.
 import { permission } from "./guide.mjs";
+import { dress, choose, current, usable } from "./effects.mjs";
 const $ = (id) => document.getElementById(id);
 const store = "tsuki-devices",
   names = ["cam", "mic"];
@@ -8,6 +9,8 @@ let chosen = [];
 try {
   chosen = JSON.parse(localStorage.getItem(store)) || [];
 } catch {}
+// Says why the camera's look was given up; the room shows it as a notice.
+let lost = () => {};
 // A device that is no longer plugged in falls back to the usual one.
 export async function capture(i, usual = !chosen[i]) {
   const device = !usual && { deviceId: { exact: String(chosen[i]) } };
@@ -38,7 +41,8 @@ export async function capture(i, usual = !chosen[i]) {
         throw err;
     });
   if (!stream) return capture(i, true);
-  return stream.getTracks()[0];
+  const track = stream.getTracks()[0];
+  return i ? track : dress(track, lost);
 }
 let context;
 document.addEventListener("click", () => context?.resume().catch(() => {}));
@@ -64,7 +68,7 @@ export function meter(track) {
   };
 }
 // live(i) is the track already on in the room; swap(i) reopens it.
-export function gear({ live, swap }) {
+export function gear({ live, swap, note }) {
   const box = $("gear"),
     selects = [$("gearCam"), $("gearMic")],
     tracks = [null, null],
@@ -115,6 +119,19 @@ export function gear({ live, swap }) {
       if (live(i)) await swap(i);
       show(i);
     };
+  const look = $("gearLook");
+  for (const o of look.options) o.disabled = !usable(o.value);
+  look.value = current();
+  look.onchange = async () => {
+    choose(look.value);
+    if (live(0)) await swap(0);
+    show(0);
+  };
+  lost = (key) => {
+    look.value = current();
+    if (box.open) show(0);
+    note(key);
+  };
   box.addEventListener("close", () => {
     clearInterval(timer);
     for (const i of [0, 1]) {

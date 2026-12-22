@@ -10,6 +10,7 @@ import { commands } from "./commands.mjs";
 import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
+import { board } from "./board.mjs";
 import { floating } from "./pip.mjs";
 import { local, live, revision as build } from "./mode.mjs";
 import { t, onLang, label, apply } from "./i18n.mjs";
@@ -308,6 +309,7 @@ for (const [i, key] of ["cam", "mic"].entries())
     }
   };
 gear({
+  note: (key) => toast(t(key)),
   live: (i) => devices[i],
   async swap(i) {
     const key = ["cam", "mic"][i];
@@ -397,6 +399,7 @@ function join(id, initiator, iceServers) {
   // The room hears about a newcomer only after the profile is chosen.
   if (you.ready) send({ profile: you.me, to: id });
   talk.greet(id);
+  notes.greet(id);
   player?.online();
 }
 function clear() {
@@ -539,6 +542,12 @@ const talk = chat(
   () => you.me,
   (text) => run(text),
 );
+const notes = board({
+  send,
+  host,
+  toast,
+  self: () => (host ? "host" : room?.self),
+});
 // The host keeps one unguessable stream path, so OBS is set up only once;
 // guests learn it when the host starts the stream.
 let obs = host && localStorage.getItem("tsuki-obs");
@@ -645,6 +654,7 @@ room = await connect(secret, host, {
     const name = title(p);
     emote.receive(m, name, from);
     talk.receive(m, name, from, p.profile?.avatar);
+    notes.receive(m, name, from);
     player?.receive(m, from, name);
   },
   offline() {

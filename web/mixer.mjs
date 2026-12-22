@@ -145,7 +145,8 @@ export function duck(on) {
   if (part === goal) return;
   // Pick up what the player's own slider was set to before moving it.
   if (part === 1) observe();
-  const next = part + (goal - part) * 0.45;
+  // Quick to make way for a voice, slow to come back.
+  const next = part + (goal - part) * (goal < part ? 0.4 : 0.15);
   part = Math.abs(goal - next) < 0.03 ? goal : next;
   if (usable && !level.muted) sound();
 }

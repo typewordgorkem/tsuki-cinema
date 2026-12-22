@@ -163,6 +163,11 @@ const { chromium } = require("playwright"),
     await h.waitForSelector('.tile.speaking:has-text("Can")');
     await g.waitForFunction(() => document.querySelector("#film").volume < 0.6);
     await c.waitForSelector("#own.speaking", { state: "attached" });
+    // It comes back gradually, never in a jump.
+    await h.evaluate(() => {
+      window.levels = [];
+      film.addEventListener("volumechange", () => levels.push(film.volume));
+    });
     await c.click("#mic");
     for (const p of [h, g])
       await p.waitForFunction(
@@ -170,6 +175,9 @@ const { chromium } = require("playwright"),
           document.querySelector("#film").volume === 1 &&
           !document.querySelector(".tile.speaking"),
       );
+    const levels = await h.evaluate(() => window.levels);
+    assert(levels.length >= 6, String(levels));
+    levels.reduce((a, b) => (assert(b - a < 0.15, String(levels)), b));
     // The setting itself never moved, and it can be turned off.
     await g.click("#mix");
     assert.equal(await g.inputValue("#shareVolume"), "100");

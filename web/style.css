@@ -3721,3 +3721,338 @@ html:root #share #lockForm button {
 #tally:empty {
   display: none;
 }
+
+/* Arrangements of the cameras. */
+#menu #views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: min(330px, 100vw - 40px);
+  padding: 8px 14px 10px;
+}
+#views > span {
+  flex: 100%;
+  font-size: 13px;
+  color: var(--dim);
+}
+html:root #menu #views button {
+  width: auto;
+  height: 34px;
+  padding: 0 12px;
+  border: var(--border);
+  border-radius: 10px;
+  font-size: 13px;
+}
+#views label {
+  flex: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+#views input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  accent-color: #e37e52;
+}
+main.viewGrid:has(#welcome[hidden]) {
+  --side: clamp(300px, 46vw * var(--zoom, 1), 64vw);
+}
+@media (orientation: landscape) and (min-width: 681px) {
+  main.viewGrid:has(#welcome[hidden]):has(#chat[hidden]) #people {
+    grid-template-columns: repeat(auto-fit, minmax(max(200px, 34%), 1fr));
+  }
+}
+@media (min-width: 681px) and (min-height: 521px) {
+  html:root main.pinned.viewTop:not(.floated, .mini):has(#welcome[hidden]) {
+    --row: clamp(72px, 15svh * var(--zoom, 1), 34svh);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--row) minmax(0, 1fr) auto;
+    #dock {
+      display: contents;
+    }
+    #cameraTools {
+      display: none;
+    }
+    #people:not(#main) {
+      grid-area: 1 / 1 / 2 / -1;
+      display: flex;
+      flex-direction: row;
+      justify-content: safe center;
+      height: var(--row);
+      overflow: auto hidden;
+    }
+    .tile:not(#main) {
+      flex: 0 1 calc(var(--row) * 1.6);
+      width: auto;
+      min-width: 110px;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    .avatar {
+      height: min(64px, 50%);
+      margin: 0;
+      font-size: 28px;
+    }
+    #stage {
+      grid-area: 2 / 1;
+    }
+    #chat {
+      height: 100%;
+    }
+    nav {
+      grid-area: 3 / 1 / 4 / -1;
+    }
+    #mixer {
+      grid-area: 2 / 1 / 3 / -1;
+    }
+    #overChat {
+      grid-area: 2 / 1 / 3 / 2;
+    }
+  }
+  @media (orientation: landscape) {
+    html:root
+      main.pinned.viewTop:not(.floated, .mini):has(#welcome[hidden]):has(
+        #chat:not([hidden])
+      ) {
+      grid-template-columns: minmax(0, 1fr) var(--side);
+      #chat {
+        grid-area: 2 / 2;
+      }
+    }
+  }
+  @media (orientation: portrait) {
+    html:root
+      main.pinned.viewTop:not(.floated, .mini):has(#welcome[hidden]):has(
+        #chat:not([hidden])
+      ) {
+      grid-template-rows: var(--row) auto minmax(0, 1fr) auto;
+      #chat {
+        grid-area: 3 / 1;
+      }
+      nav {
+        grid-area: 4 / 1 / 5 / -1;
+      }
+    }
+    html:root
+      main.pinned.viewTop:not(.floated, .mini):has(#chat[hidden])
+      #stage {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    main #dock #people {
+      max-height: calc(100% * min(1, var(--zoom, 1)));
+    }
+  }
+}
+/* The film shrinks to a corner and the people take its place. */
+#miniBar {
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 4px 0 12px;
+  background: #101019e6;
+  color: #fff;
+  font-size: 12px;
+  cursor: move;
+  touch-action: none;
+}
+html:root #miniBar button {
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+}
+html:root main.mini:has(#welcome[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  #stage:not(#main) {
+    position: fixed;
+    z-index: 30;
+    right: calc(var(--pad) + 6px);
+    bottom: 110px;
+    width: clamp(260px, 27vw, 560px);
+    height: auto;
+    aspect-ratio: 16/10;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px #000a;
+  }
+  #stage > :is(#film, #youtube) {
+    top: 30px;
+    height: calc(100% - 30px);
+  }
+  #dock:not(#main, #main) {
+    display: flex;
+    position: static;
+    grid-area: 1 / 1;
+    width: auto;
+    height: 0;
+    min-height: 100%;
+    max-height: none !important;
+  }
+  #people:not(#main, #main) {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    grid-auto-rows: minmax(90px, 1fr);
+  }
+  .tile:not(#main, #main) {
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+  }
+  #cameraTools {
+    display: none;
+  }
+  nav {
+    grid-area: 2 / 1;
+  }
+}
+
+:is(.mini, .drawing) :is(#subTools, #subs) {
+  display: none !important;
+}
+/* Drawings and notes. */
+#board {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.boarded:not(.mini) #board {
+  display: block;
+}
+html:root main.boarded:not(.mini) #stage > :is(#film, #youtube) {
+  position: absolute;
+  inset: 0;
+  width: var(--inset);
+  height: auto;
+  aspect-ratio: 16/9;
+  margin: auto;
+}
+.drawing #board {
+  pointer-events: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+.drawing #board.text {
+  cursor: text;
+}
+#board polyline {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 2px #000c);
+}
+#board foreignObject > div {
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: #101019d9;
+  font-size: 26px;
+  line-height: 1.3;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+#board input {
+  width: 100%;
+  height: 56px;
+  margin: 0;
+  padding: 0 12px;
+  border: 2px solid #ffad86;
+  border-radius: 10px;
+  background: #101019;
+  color: #fff;
+  font-size: 26px;
+}
+#boardBar {
+  position: absolute;
+  z-index: 6;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 5px;
+  border-radius: 14px;
+  background: #17171ff2;
+  color: #fff;
+  translate: -50%;
+}
+#boardBar[hidden],
+.mini #boardBar {
+  display: none;
+}
+html:root #boardBar button {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: #fff;
+  font-size: 13px;
+}
+html:root #boardBar button[aria-pressed="true"] {
+  background: #ffad86;
+  color: #24140c;
+}
+html:root #boardBar button:disabled {
+  opacity: 0.4;
+}
+#boardBar label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: #fff;
+  font-size: 13px;
+}
+#boardBar label input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #ffad86;
+}
+#drawColors {
+  display: flex;
+}
+html:root #boardBar #drawColors button {
+  width: 30px;
+  min-width: 0;
+  padding: 0;
+  background: none;
+}
+#drawColors button::before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--ink);
+}
+html:root #boardBar #drawColors button[aria-pressed="true"]::before {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

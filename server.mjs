@@ -142,6 +142,11 @@ if (process.env.YOUTUBE_KEY) {
 }
 for (const dir of ["web", "vendor"])
   app.use("/" + dir, express.static(root + dir));
+// The background blur's model is loaded only by people who turn it on.
+app.use(
+  "/vendor/segment",
+  express.static(root + "node_modules/@mediapipe/selfie_segmentation"),
+);
 app.get("/", (_, res) => res.sendFile(root + "index.html"));
 app.use(
   "/signal",

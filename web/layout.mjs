@@ -51,18 +51,107 @@ new MutationObserver(fit).observe($("people"), {
   attributeFilter: ["class", "hidden"],
 });
 position();
-size.oninput = position;
-function pin(value) {
-  main.classList.toggle("pinned", value);
-  main.classList.remove("noTiles");
-  $("participants").setAttribute("aria-pressed", String(value));
+// The slider in the menu works in every arrangement, the one on the cameras
+// is closer at hand while they lie over the film.
+const both = [size, $("viewSize")];
+both[1].value = size.value;
+for (const slider of both)
+  slider.oninput = () => {
+    for (const other of both) other.value = slider.value;
+    position();
+  };
+// Where the cameras are while something plays. "pinned" keeps them off the
+// film; a row above it and the wide grid build on that.
+const views = {
+  over: ["viewOver", []],
+  top: ["viewTop", ["pinned", "viewTop"]],
+  side: ["participants", ["pinned"]],
+  grid: ["viewGrid", ["pinned", "viewGrid"]],
+  hidden: ["viewHidden", ["noTiles"]],
+};
+let view;
+function arrange(next) {
+  view = Object.hasOwn(views, next) ? next : "over";
+  main.classList.remove("pinned", "viewTop", "viewGrid", "noTiles");
+  main.classList.add(...views[view][1]);
+  for (const [name, [id]] of Object.entries(views))
+    $(id).setAttribute("aria-pressed", String(name === view));
+  try {
+    localStorage.setItem("tsuki-view", view);
+  } catch {}
 }
-$("participants").onclick = () => pin(!main.classList.contains("pinned"));
+for (const [name, [id]] of Object.entries(views))
+  $(id).onclick = () => arrange(view === name ? "over" : name);
+let kept;
+try {
+  kept = localStorage.getItem("tsuki-view");
+} catch {}
+arrange(kept);
 $("hideTiles").onclick = () => {
-  pin(false);
-  main.classList.add("noTiles");
+  arrange("hidden");
   $("more").focus();
 };
+
+// The film in a small window. A video element can leave the page; an embedded
+// player would start over if it moved, so it shrinks inside the page instead.
+const film = $("film"),
+  stage = $("stage"),
+  bar = $("miniBar");
+const leaves = () =>
+  !film.hidden && film.videoWidth > 0 && document.pictureInPictureEnabled;
+let moved = [0, 0];
+function mini(on) {
+  main.classList.toggle("mini", on);
+  bar.hidden = !on;
+  moved = [0, 0];
+  stage.style.translate = "";
+  $("pop").setAttribute("aria-pressed", String(on));
+}
+$("pop").onclick = async () => {
+  if (main.classList.contains("mini")) return mini(false);
+  if (document.pictureInPictureElement === film)
+    return document.exitPictureInPicture();
+  if (leaves())
+    try {
+      return await film.requestPictureInPicture();
+    } catch {}
+  mini(true);
+};
+for (const type of ["enterpictureinpicture", "leavepictureinpicture"])
+  film.addEventListener(type, () =>
+    $("pop").setAttribute("aria-pressed", String(type[0] === "e")),
+  );
+$("miniClose").onclick = () => mini(false);
+const nothing = () => !$("welcome").hidden || !$("platformPanel").hidden;
+for (const id of ["welcome", "platformPanel"])
+  new MutationObserver(() => {
+    $("pop").hidden = nothing();
+    if (!nothing()) return;
+    mini(false);
+    if (document.pictureInPictureElement === film)
+      document.exitPictureInPicture().catch(() => {});
+  }).observe($(id), { attributeFilter: ["hidden"] });
+let held;
+bar.onpointerdown = (e) => {
+  if (e.target.closest("button")) return;
+  held = [e.clientX - moved[0], e.clientY - moved[1]];
+  bar.setPointerCapture(e.pointerId);
+};
+bar.onpointermove = (e) => {
+  if (!held) return;
+  const next = [e.clientX - held[0], e.clientY - held[1]],
+    box = stage.getBoundingClientRect();
+  // It stays within the window.
+  moved = next.map((to, i) => {
+    const [start, length, room] = i
+      ? [box.top, box.height, innerHeight]
+      : [box.left, box.width, innerWidth];
+    const home = start - moved[i];
+    return Math.max(-home, Math.min(room - length - home, to));
+  });
+  stage.style.translate = moved.map((v) => v + "px").join(" ");
+};
+bar.onpointerup = bar.onpointercancel = () => (held = null);
 handle.onpointerdown = (e) => {
   drag = [e.clientX, e.clientY];
   handle.setPointerCapture(e.pointerId);
