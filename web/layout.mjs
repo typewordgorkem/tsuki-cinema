@@ -117,7 +117,11 @@ $("film").addEventListener("webkitbeginfullscreen", () => {
 
 const menu = $("menu");
 // First, so a dialog opened from here hands the focus back to "More".
-menu.addEventListener("click", () => menu.hidePopover(), true);
+menu.addEventListener(
+  "click",
+  (e) => e.target.closest("button") && menu.hidePopover(),
+  true,
+);
 const trays = () => {
   for (const id of ["menu", "reactions"])
     if ($(id).matches(":popover-open")) $(id).hidePopover();

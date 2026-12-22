@@ -26,7 +26,31 @@ export function chat(send, toast) {
     last = new Map();
   let unread = 0,
     rung = 0;
-  const shown = () => !panel.hidden;
+  // In full screen the chat lies over the film instead of beside it. The
+  // same list and text field move there, so nothing typed or read is lost.
+  const over = $("overChat"),
+    parts = ["messages", "chatEmpty", "chatForm"].map($);
+  const wide = matchMedia("(orientation: landscape)");
+  let on = false;
+  const shown = () => on;
+  function place() {
+    const film =
+        !!document.querySelector("main:fullscreen, body.expanded main") &&
+        $("welcome").hidden &&
+        wide.matches,
+      home = film ? over : panel,
+      typing = document.activeElement === $("chatText");
+    if (parts[0].parentElement !== home) home.append(...parts);
+    over.hidden = !on || !film;
+    panel.hidden = !on || film;
+    if (on) end();
+    if (on && typing) $("chatText").focus();
+  }
+  const watch = new MutationObserver(place);
+  watch.observe(document.body, { attributeFilter: ["class"] });
+  watch.observe($("welcome"), { attributeFilter: ["hidden"] });
+  document.addEventListener("fullscreenchange", place);
+  wide.addEventListener("change", place);
   function badge() {
     $("unread").hidden = !unread;
     $("unread").textContent = unread > 9 ? "9+" : String(unread);
@@ -59,7 +83,8 @@ export function chat(send, toast) {
   // Turning a phone or opening its keyboard keeps the newest message in view.
   new ResizeObserver(() => atEnd && end()).observe($("messages"));
   function open() {
-    panel.hidden = false;
+    on = true;
+    place();
     $("talk").setAttribute("aria-expanded", "true");
     unread = 0;
     badge();
@@ -67,7 +92,8 @@ export function chat(send, toast) {
     $("chatText").focus();
   }
   function closeChat() {
-    panel.hidden = true;
+    on = false;
+    place();
     $("talk").setAttribute("aria-expanded", "false");
     $("talk").focus();
   }

@@ -454,7 +454,7 @@ async function mix(page, voice, film) {
       await reachable(host, "#talk");
       await host.click("#talk");
       await reachable(host, "#chatText");
-      await host.click("#chatClose");
+      await host.click("#talk");
       await host.click("#more");
       await host.waitForSelector("#menu[style]");
       await host.click("#participants");
