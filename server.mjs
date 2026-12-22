@@ -38,6 +38,8 @@ app.get("/web/mode.mjs", (_, res) => {
         JSON.stringify(relay) +
         "; export const live=" +
         !!MEDIA_URL +
+        "; export const search=" +
+        !!process.env.YOUTUBE_KEY +
         "; export const revision=" +
         JSON.stringify(process.env.TSUKI_BUILD || "dev"),
     );
@@ -78,6 +80,64 @@ if (process.env.MEDIA_URL) {
       }
     },
   );
+}
+// YouTube allows 100 searches a day for free, so answers are kept for a day.
+if (process.env.YOUTUBE_KEY) {
+  const found = new Map(),
+    day = 86400000,
+    api = process.env.YOUTUBE_API || "https://www.googleapis.com/youtube/v3";
+  const plain = (s) =>
+    s.replace(
+      /&(amp|lt|gt|quot|#39);/g,
+      (_, c) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[c],
+    );
+  app.get("/youtube/search", async (req, res) => {
+    const q =
+      typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+    if (!q) return res.sendStatus(400);
+    // Other sites may not spend this room's searches.
+    if (!["same-origin", undefined].includes(req.headers["sec-fetch-site"]))
+      return res.sendStatus(403);
+    const key = q.toLowerCase(),
+      old = found.get(key);
+    if (old && Date.now() - old.at < day) return res.json(old.list);
+    try {
+      const r = await fetch(
+        api +
+          "/search?" +
+          new URLSearchParams({
+            part: "snippet",
+            type: "video",
+            videoEmbeddable: "true",
+            maxResults: "12",
+            q,
+          }),
+        {
+          headers: { "X-Goog-Api-Key": process.env.YOUTUBE_KEY },
+          signal: AbortSignal.timeout(8000),
+        },
+      );
+      if (!r.ok) {
+        const reason = (await r.json().catch(() => null))?.error?.errors?.[0]
+          ?.reason;
+        console.error("YouTube search", r.status, reason);
+        const full = r.status === 429 || /quota|limit/i.test(reason);
+        return res.sendStatus(full ? 429 : 502);
+      }
+      const list = (await r.json()).items
+        .filter((v) => /^[\w-]{11}$/.test(v.id?.videoId))
+        .map((v) => ({
+          id: v.id.videoId,
+          title: plain(v.snippet.title),
+          channel: plain(v.snippet.channelTitle),
+        }));
+      found.set(key, { at: Date.now(), list });
+      if (found.size > 300) found.delete(found.keys().next().value);
+      res.json(list);
+    } catch {
+      res.sendStatus(502);
+    }
+  });
 }
 for (const dir of ["web", "vendor"])
   app.use("/" + dir, express.static(root + dir));

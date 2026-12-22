@@ -33,17 +33,26 @@ export function platform(raw) {
     return;
   }
   if (u.protocol !== "https:" || u.username || u.password || u.port) return;
-  const site = catalog.find(([, domain]) =>
-    [domain, domain.replace(/^www\./, "")].includes(u.hostname),
+  const site = catalog.find(([label, domain]) =>
+    [
+      domain,
+      domain.replace(/^www\./, ""),
+      ...(label === "HBO Max" ? ["play.hbomax.com"] : []),
+    ].includes(u.hostname),
   );
   if (!site) return;
-  const [label, domain, home, , note] = site;
+  const [label, main, home, , note] = site;
+  const domain = u.hostname.startsWith("play.") ? u.hostname : main;
   let path = home;
   if (label === "Netflix") {
     path =
       u.pathname.match(
         /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:watch|title)\/\d+\/?$/i,
-      )?.[0] || home;
+      )?.[0] ||
+      // The browse page names the open title only in its address.
+      (/^\d+$/.test(u.searchParams.get("jbv"))
+        ? "/title/" + u.searchParams.get("jbv")
+        : home);
   } else if (label === "YouTube" && u.pathname !== "/") return;
   // Title pages carry over; account pages and query strings never do.
   else if (u.pathname !== "/" && !personal.test(u.pathname)) path = u.pathname;

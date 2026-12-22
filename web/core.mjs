@@ -25,11 +25,11 @@ export function source(raw) {
   const url = new URL(raw);
   if (url.protocol !== "https:" || url.username || url.password)
     throw Error(t("picker.badUrl"));
-  const domain = url.hostname.replace(/^(www|m)\./, "");
+  const domain = url.hostname.replace(/^(www|m|music|gaming)\./, "");
   if (["youtube.com", "youtu.be", "youtube-nocookie.com"].includes(domain)) {
     const id =
       domain === "youtu.be"
-        ? url.pathname.slice(1)
+        ? url.pathname.split("/")[1]
         : url.searchParams.get("v") ||
           url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
     if (!/^[\w-]{11}$/.test(id)) throw Error(t("picker.badYoutube"));
@@ -61,7 +61,7 @@ export function cues(text) {
       .split(":")
       .reduce((a, n) => a * 60 + Number(n), 0);
   const out = [];
-  for (const block of text.replace(/\r/g, "").split(/\n{2,}/)) {
+  for (const block of text.replace(/\r/g, "").split(/\n\s*\n/)) {
     const lines = block.split("\n"),
       i = lines.findIndex((l) => l.includes("-->")),
       m = lines[i]?.match(/([\d:]+[.,]\d+)\s*-->\s*([\d:]+[.,]\d+)/);

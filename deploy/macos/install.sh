@@ -29,13 +29,16 @@ docker run -d --name tsuki-media --restart unless-stopped --network tsuki \
   bluenviron/mediamtx:1.22.1@sha256:6f34ff2cb70de9822abf090b51e9a99cebf90f763b764e2364931df9cc27219a \
   >/dev/null
 
+# Optional: a YouTube Data API key in this file turns on search in the room.
+set --
+[ -s "$conf/youtube-key" ] && set -- -e YOUTUBE_KEY="$(cat "$conf/youtube-key")"
 docker build -q --build-arg TSUKI_BUILD="$(git -C "$repo" rev-parse --short=12 HEAD || echo dev)" -t tsuki-cinema "$repo" >/dev/null
 docker rm -f tsuki >/dev/null 2>&1 || true
 docker run -d --name tsuki --restart unless-stopped --network tsuki \
   -p "$LAN_IP:8374:8374" \
   -e TURN_URL="turn:$PUBLIC_IP:3478,turn:$PUBLIC_IP:3478?transport=tcp" \
   -e TURN_SECRET="$(cat "$conf/turn-secret")" \
-  -e MEDIA_URL=http://tsuki-media:8889 \
+  -e MEDIA_URL=http://tsuki-media:8889 "$@" \
   tsuki-cinema >/dev/null
 
 docker run --rm -v "$repo/deploy/macos/turn:/src" -w /src \
