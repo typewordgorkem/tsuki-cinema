@@ -53,7 +53,7 @@ export async function connect(secret, host, events, options = {}) {
         ...(relay ? { config: relay } : {}),
       }
     : {};
-  const peer = new Peer(host ? id : undefined, { ...config, ...options });
+  let peer;
   const guests = new Map(),
     pending = new Set(),
     removed = new Set();
@@ -247,25 +247,39 @@ export async function connect(secret, host, events, options = {}) {
     if (!closed && !host && !pending.size && !link && !peer.disconnected)
       setup(peer.connect(id, { reliable: true, serialization: "json" }));
   }
-  peer.on("open", () => {
-    events.ready();
-    dial();
-  });
-  peer.on("connection", (c) => (host ? setup(c) : c.close()));
-  peer.on("error", (e) => {
-    if (e.type === "peer-unavailable") {
-      for (const c of pending) c.close();
-      pending.clear();
-      events.offline();
-      again();
-    } else events.error(e.type);
-  });
-  peer.on("disconnected", () => {
-    if (!closed)
-      setTimeout(() => {
-        if (!closed && !peer.destroyed && peer.disconnected) peer.reconnect();
-      }, 3500);
-  });
+  function register(tries = 0) {
+    if (closed) return;
+    const mine = (peer = new Peer(host ? id : undefined, {
+      ...config,
+      ...options,
+    }));
+    mine.on("open", () => {
+      events.ready();
+      dial();
+    });
+    mine.on("connection", (c) => (host ? setup(c) : c.close()));
+    mine.on("error", (e) => {
+      if (e.type === "peer-unavailable") {
+        for (const c of pending) c.close();
+        pending.clear();
+        events.offline();
+        again();
+      } else if (e.type === "unavailable-id") {
+        // The room keeps its address, and after a reload the server may still
+        // hold it for the page that just closed.
+        mine.destroy();
+        if (tries > 3) events.error(e.type);
+        setTimeout(register, tries > 3 ? 4000 : 700, tries + 1);
+      } else events.error(e.type);
+    });
+    mine.on("disconnected", () => {
+      if (!closed)
+        setTimeout(() => {
+          if (!closed && !mine.destroyed && mine.disconnected) mine.reconnect();
+        }, 3500);
+    });
+  }
+  register();
   return {
     send,
     get self() {
@@ -350,6 +364,7 @@ export function media(host, send, remote, fail, iceServers) {
     streams[index].addTrack(e.track);
     remote(index, streams[index]);
   };
+  let heardAt;
   let limits = { maxBitrate: 16000000, maxFramerate: 60 };
   let budget = videoBudget(),
     cap = 900000,
@@ -466,6 +481,16 @@ export function media(host, send, remote, fail, iceServers) {
   return {
     network() {
       return stats;
+    },
+    // How loud this person is, read from the packets that carry their voice.
+    // The last value stays behind when their microphone goes off.
+    level() {
+      const packet = pc
+        .getTransceivers()[1]
+        ?.receiver.getSynchronizationSources?.()[0];
+      if (!packet || packet.timestamp === heardAt) return 0;
+      heardAt = packet.timestamp;
+      return packet.audioLevel || 0;
     },
     update(i, track) {
       if (i === 2 && !track) {

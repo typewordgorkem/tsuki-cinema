@@ -67,12 +67,16 @@ function output(video) {
     gain?.disconnect();
     node = gain = source = null;
   }
-  function set(percent) {
+  // "stay" keeps the gain in place while a film above 100% is turned down.
+  function set(percent, stay) {
     const value = percent / 100;
     if (adjustable) video.volume = Math.min(1, value);
     const track = video.srcObject?.getAudioTracks()[0];
     // Without a track yet, attach() asks again once it arrives.
-    if (!track || value === 1 || (value < 1 && (adjustable || !value))) {
+    if (
+      !track ||
+      (!stay && (value === 1 || (value < 1 && (adjustable || !value))))
+    ) {
       clear();
       video.muted = !adjustable && value === 0;
       return true;
@@ -122,6 +126,29 @@ const limit = () => (mode === "stream" ? 200 : 100);
 const fixed = () => !adjustable && mode !== "stream";
 const shown = () => (fixed() ? 100 : Math.min(level.value, limit()));
 const muted = () => level.muted || shown() === 0;
+// While a friend talks the film plays at a part of its own volume.
+const QUIET = 0.35;
+let ducking = localStorage.getItem("tsuki-duck") !== "off",
+  part = 1;
+const loud = () => Math.round(shown() * part);
+const settled = () => Math.min(100, loud());
+$("duck").checked = ducking;
+$("duck").onchange = () => {
+  ducking = $("duck").checked;
+  try {
+    localStorage.setItem("tsuki-duck", ducking ? "on" : "off");
+  } catch {}
+};
+export function duck(on) {
+  const usable = ["movie", "stream", "embed"].includes(mode) && !fixed(),
+    goal = on && ducking && usable && !muted() ? QUIET : 1;
+  if (part === goal) return;
+  // Pick up what the player's own slider was set to before moving it.
+  if (part === 1) observe();
+  const next = part + (goal - part) * 0.45;
+  part = Math.abs(goal - next) < 0.03 ? goal : next;
+  if (usable && !level.muted) sound();
+}
 function refresh() {
   const usable = ["movie", "stream", "embed"].includes(mode);
   $("mixEmpty").hidden = !!mode || voices.size > 0;
@@ -134,16 +161,25 @@ function refresh() {
   $("filmLevel").textContent = slider.value + "%";
 }
 let changed = 0;
+// Sends the volume to whatever is playing.
+function sound() {
+  changed = Date.now();
+  if (mode === "embed") {
+    if (!fixed()) player?.setVolume(loud());
+    return true;
+  }
+  return movie.set(loud(), shown() > 100);
+}
 function push() {
   changed = Date.now();
   if (mode === "embed") {
-    if (!fixed()) player?.setVolume(shown());
+    sound();
     if (level.muted) player?.mute();
     else player?.unMute();
   } else if (level.muted) {
     movie.clear();
     film.muted = true;
-  } else if (!movie.set(shown())) {
+  } else if (!sound()) {
     $("deviceHint").hidden = false;
     level.value = 100;
   }
@@ -157,18 +193,20 @@ function observe() {
     if (!player || Date.now() - changed < 800) return;
     note(Math.round(player.getVolume()), player.isMuted());
   } else if (["movie", "stream"].includes(mode) && !movie.routed)
-    note(adjustable ? Math.round(film.volume * 100) : shown(), film.muted);
+    note(adjustable ? Math.round(film.volume * 100) : settled(), film.muted);
 }
 function note(value, silent) {
   if (!Number.isFinite(value)) return;
-  if (value === Math.min(100, shown()) && silent === level.muted) return;
-  if (value !== Math.min(100, shown())) level.value = value;
+  if (value === settled() && silent === level.muted) return;
+  if (value !== settled())
+    level.value = Math.min(100, Math.round(value / part));
   level.muted = silent && value > 0;
   keep("film", level);
   refresh();
 }
 export function movieSource(next, embedded) {
   movie.clear();
+  part = 1;
   mode = next;
   player = embedded;
   $("deviceHint").hidden = !["movie", "embed"].includes(next) || !fixed();

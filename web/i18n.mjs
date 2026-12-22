@@ -7,6 +7,10 @@ const D = {
     "Bu ayarlar yalnızca senin duyduğun sesi değiştirir.",
     "Only you hear these changes.",
   ],
+  "mix.duck": [
+    "Biri konuşurken videonun sesini kıs",
+    "Lower the video while someone talks",
+  ],
   "mix.provider": [
     "Filmin sesini açık olduğu sekmeden ayarla.",
     "Adjust the film’s sound in the tab where it plays.",
@@ -104,7 +108,10 @@ const D = {
   "chat.unread": ["{n} okunmamış mesaj", "{n} unread messages"],
   "peer.muted": ["Mikrofonu kapalı", "Muted"],
   "queue.play": ["Şimdi oynat", "Play now"],
-  "status.renew": ["Yeni oda için sayfayı yenile", "Reload to open a new room"],
+  "status.renew": [
+    "Odan hâlâ başka bir yerde açık. Yeniden deneniyor…",
+    "Your room is still open elsewhere. Trying again…",
+  ],
   "status.failed": ["Bağlantı kurulamadı", "Couldn't connect"],
   "status.invalid": [
     "Davet bağlantısı hatalı. Yenisini iste.",
@@ -222,8 +229,8 @@ const D = {
   info: ["Yardım", "Help"],
   "help.title": ["Tsuki nasıl kullanılır?", "How Tsuki works"],
   "help.invite": [
-    "Odaya dört arkadaşını davet edebilirsin. Ev sahibi sayfayı yenilerse yeni bağlantı gerekir.",
-    "Invite up to four friends. If the host reloads the page, you’ll need a new link.",
+    "Odaya dört arkadaşını davet edebilirsin. Bağlantı değişmez. Ev sahibi Tsuki’yi açınca aynı bağlantıyla yeniden girersiniz.",
+    "Invite up to four friends. The link stays the same: whenever the host opens Tsuki, it leads to the room again.",
   ],
   "help.avTitle": ["Mikrofon ve kamera", "Microphone and camera"],
   "help.av": [
@@ -231,16 +238,16 @@ const D = {
     "Use the buttons below to turn your mic and camera on or off. If you hear an echo, try headphones.",
   ],
   "help.mix": [
-    "“Ses” düğmesinden videoyu ve her kişiyi ayrı ayrı ayarla. Biri dosya veya ekran paylaşıyorsa sesi iki katına kadar açabilirsin. Bu ayarlar yalnızca sende geçerli.",
-    "Open Sound to adjust the video and each person separately. When someone shares a file or screen, you can turn it up to twice as loud. Only you hear these changes.",
+    "“Ses” düğmesinden videoyu ve her kişiyi ayrı ayrı ayarla. Biri konuşurken video kendiliğinden kısılır, bunu oradan kapatabilirsin. Biri dosya veya ekran paylaşıyorsa sesi iki katına kadar açabilirsin. Bu ayarlar yalnızca sende geçerli.",
+    "Open Sound to adjust the video and each person separately. The video gets quieter while someone talks, and you can turn that off there. When someone shares a file or screen, you can turn it up to twice as loud. Only you hear these changes.",
   ],
   "help.view": [
     "Tam ekranda kameralar da görünür. Kameraları filmin yanına almak için “Daha fazla”yı aç.",
     "Cameras stay in view in full screen. To move them beside the film, open More.",
   ],
   "help.film": [
-    "Herkes videoyu duraklatabilir, sarabilir ve sıraya yeni video ekleyebilir. Filmi değiştirmek için ev sahibinin onayı gerekir.",
-    "Anyone can pause, seek or add to the queue. Guests need the host’s approval to replace the current film.",
+    "Herkes videoyu duraklatabilir, sarabilir ve sıraya video ekleyip oy verebilir. Oynatma hızı “Daha fazla” menüsünde ve herkes için değişir. Filmi değiştirmek için ev sahibinin onayı gerekir.",
+    "Anyone can pause, seek, add to the queue and vote on it. Playback speed is under More and changes for everyone. Guests need the host’s approval to replace the current film.",
   ],
   "help.castTitle": ["Ekran paylaş", "Share screen"],
   "help.cast": [
@@ -276,7 +283,16 @@ const D = {
     "Still connecting. Check that the host has the room open.",
   ],
   "end.left": ["Odadan ayrıldın", "You left the room"],
-  "end.new": ["Yeni oda aç", "Open a new room"],
+  "end.new": ["Kendi odanı aç", "Open your own room"],
+  "end.again": ["Odanı yeniden aç", "Open your room again"],
+  "end.rejoin": ["Odaya yeniden katıl", "Join the room again"],
+  "gear.title": ["Mikrofon ve kamera seç", "Choose mic and camera"],
+  "gear.note": [
+    "Konuşunca çubuk hareket etmeli. Buradaki deneme odaya gitmez.",
+    "The bar should move when you talk. Nobody in the room gets this test.",
+  ],
+  "gear.level": ["Mikrofon seviyesi", "Microphone level"],
+  "gear.try": ["Cihazları seç ve dene", "Choose and test devices"],
 
   "cast.title": ["Ekranını paylaş", "Share your screen"],
   "cast.quality": ["Görüntü kalitesi", "Video quality"],
@@ -450,6 +466,18 @@ const D = {
   ],
   "home.leaveYes": ["Odadan ayrıl", "Leave the room"],
   "queue.remove": ["Kaldır", "Remove"],
+  "queue.by": ["{name} ekledi", "Added by {name}"],
+  "queue.vote": ["Bunu izlemek istiyorum", "I want to watch this"],
+  "queue.votes": ["Oy ver · {n} oy", "Vote · {n} so far"],
+  "queue.up": ["Yukarı taşı", "Move up"],
+  "queue.down": ["Aşağı taşı", "Move down"],
+  "next.in": ["Sıradaki video {n} sn sonra", "Next video in {n} s"],
+  "next.wait": ["Beklet", "Wait"],
+  speed: ["Oynatma hızı", "Playback speed"],
+  "speed.changed": [
+    "{name} oynatma hızını {rate}× yaptı",
+    "{name} set the speed to {rate}×",
+  ],
   "queue.only": [
     "Sıraya eklemek için odada açılabilen bir video bağlantısı gir.",
     "Paste a link to a video that plays in the room.",
@@ -490,9 +518,24 @@ const D = {
 
   "share.title": ["Davet bağlantısı", "Invite link"],
   "share.note": [
-    "Bağlantıyı yalnızca davet edeceğin kişilerle paylaş. Bu sekmeyi açık tut.",
-    "Only share this link with your guests. Keep this tab open.",
+    "Odanın bağlantısı hep aynı kalır. Yalnızca davet edeceğin kişilerle paylaş. Odaya girebilmeleri için bu sekme açık olmalı.",
+    "Your room always keeps this link. Only share it with your guests. They can come in while this tab is open.",
   ],
+  "share.temporary": [
+    "Odan başka bir sekmede açık. Bu geçici bir oda, bağlantısı yalnızca bu sekme açıkken çalışır.",
+    "Your room is open in another tab. This is a temporary room and its link works only while this tab is open.",
+  ],
+  "share.send": ["Uygulama seçip gönder", "Send with an app"],
+  "share.text": [
+    "Tsuki’de birlikte izleyelim",
+    "Let’s watch together on Tsuki",
+  ],
+  "share.renew": ["Bağlantıyı değiştir", "Change the link"],
+  "share.renewAsk": [
+    "Eski bağlantı artık çalışmaz ve odadakilerin bağlantısı kesilir. Değiştirilsin mi?",
+    "The old link stops working and everyone here is disconnected. Change it?",
+  ],
+  "share.renewYes": ["Değiştir", "Change"],
   "share.copy": ["Bağlantıyı kopyala", "Copy link"],
 
   "profile.title": ["Profilin", "Your profile"],

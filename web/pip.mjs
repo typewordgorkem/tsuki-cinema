@@ -30,6 +30,7 @@ svg{display:block;width:15px;height:15px}
 background:#101019bb;opacity:0;transition:opacity .15s}
 .tile:hover .peerTools,.tile:has(:focus-visible) .peerTools{opacity:1}
 .volume{width:min(90px,60cqw);height:14px;margin:0;accent-color:#ffaf88}
+.tile.speaking{outline:3px solid #80dabc;outline-offset:-3px}
 @container (max-height:70px){.peerTools{display:none}}
 .tools{display:flex;justify-content:center;gap:8px}
 .tools button{display:grid;place-items:center;width:52px;height:38px;padding:0;cursor:pointer;

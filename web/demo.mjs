@@ -16,6 +16,8 @@ for (const id of [
   "ownEdit",
   "editProfile",
   "helpGuide",
+  "openGear",
+  "duckRow",
   "info",
   "myMic",
 ])

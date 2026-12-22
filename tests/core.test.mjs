@@ -10,6 +10,7 @@ import {
   cues,
   profile,
   faces,
+  speech,
 } from "../web/core.mjs";
 test("private invitation and unique challenge", async () => {
   const key = token();
@@ -228,4 +229,12 @@ test("long messages are joined and cannot shed their sender", () => {
     read({ part: 0, of: 1, text: '{"part":0,"of":1,"text":"{}"}' }),
     undefined,
   );
+});
+test("a voice counts, a knock does not", () => {
+  const talks = speech(0.03);
+  assert.equal(talks(0.4, 1000), false);
+  assert.equal(talks(0.4, 1500), false, "beeps far apart");
+  assert.equal(talks(0.2, 1600), true);
+  assert.equal(talks(0, 2400), true, "a pause between words");
+  assert.equal(talks(0, 2600), false);
 });

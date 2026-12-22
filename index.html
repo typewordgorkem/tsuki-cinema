@@ -103,6 +103,14 @@
         <!-- Covers YouTube's end screen, whose links open youtube.com in a new tab. -->
         <div id="ended" hidden>
           <p data-i18n="yt.ended">Video bitti</p>
+          <div id="upNext" hidden>
+            <small id="nextIn"></small>
+            <strong id="nextName"></strong>
+            <span
+              ><button id="nextNow" class="accent" data-icon="play" data-i18n="queue.play"></button
+              ><button id="nextWait" data-i18n="next.wait"></button
+            ></span>
+          </div>
           <div>
             <button id="again" data-icon="play" data-i18n="yt.again">Baştan oynat</button>
             <button id="next" class="accent" data-icon="film" data-i18n="yt.next">Başka video seç</button>
@@ -184,6 +192,7 @@
         ></button>
       </form>
     </section></div>
+      <section id="overChat" hidden aria-label="Sohbet" data-i18n-attr="aria-label:chat"></section>
       <template id="peerTile">
         <div class="tile peer" tabindex="0">
           <div class="avatar">☾</div>
@@ -218,6 +227,7 @@
           </label>
           <button id="mixMute"></button>
         </div>
+        <label id="duckRow"><input id="duck" type="checkbox" /><span data-i18n="mix.duck"></span></label>
         <div id="voices"></div>
         <p id="deviceHint" hidden data-i18n="mix.device"></p>
         <p data-i18n="mix.local"></p>
@@ -270,8 +280,18 @@
           ></button>
         </div>
         <div id="menu" popover data-i18n-attr="aria-label:cap.more">
+          <label id="speedRow" hidden><span data-i18n="speed"></span><select id="speed">
+            <option value="0.5">0.5×</option>
+            <option value="0.75">0.75×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.25">1.25×</option>
+            <option value="1.5">1.5×</option>
+            <option value="1.75">1.75×</option>
+            <option value="2">2×</option>
+          </select></label>
           <button id="participants" data-icon="group" aria-pressed="false" data-i18n="layout.panel"></button>
           <button id="float" data-icon="float" aria-pressed="false" data-i18n="float" hidden></button>
+          <button id="openGear" data-icon="cam" data-i18n="gear.title"></button>
           <button id="editProfile" data-icon="edit" data-i18n="profile.edit"></button>
           <button id="helpGuide" data-icon="help" data-i18n="helpGuide"></button>
         </div>
@@ -471,7 +491,7 @@
         data-icon="x"
       ></button>
       <h2 data-i18n="share.title">Davet bağlantısı</h2>
-      <p data-i18n="share.note">Bağlantıyı yalnızca davet edeceğin kişilerle paylaş. Bu sekmeyi açık tut.</p>
+      <p id="shareNote" data-i18n="share.note"></p>
       <input
         readonly
         id="address"
@@ -482,7 +502,22 @@
         class="accent"
         id="copy"
         data-icon="link"
-      >Bağlantıyı kopyala</button>
+      >Bağlantıyı kopyala</button
+      ><button id="send" data-icon="send" data-i18n="share.send" hidden></button
+      ><button id="renew" data-i18n="share.renew" hidden></button>
+    </dialog>
+    <dialog id="gear">
+      <button class="close" data-icon="x" data-i18n-attr="aria-label:close"></button>
+      <h2 data-i18n="gear.title"></h2>
+      <p data-i18n="gear.note"></p>
+      <label for="gearMic" data-i18n="cap.mic"></label>
+      <select id="gearMic"></select>
+      <meter id="gearLevel" min="0" max="1" value="0" data-i18n-attr="aria-label:gear.level"></meter>
+      <p id="gearMicNote" role="status"></p>
+      <label for="gearCam" data-i18n="cap.cam"></label>
+      <select id="gearCam"></select>
+      <video id="gearView" autoplay muted playsinline></video>
+      <p id="gearCamNote" role="status"></p>
     </dialog>
     <dialog id="profile">
       <button
@@ -520,6 +555,7 @@
         <div id="joinWith" hidden>
           <button type="button" id="joinMic" aria-pressed="false" data-icon="mute"></button
           ><button type="button" id="joinCam" aria-pressed="false" data-icon="off"></button>
+          <button type="button" id="tryDevices" data-i18n="gear.try"></button>
         </div>
         <button class="accent" id="saveProfile" data-i18n="profile.enter">Odaya gir</button>
       </form>
@@ -531,6 +567,7 @@
     </dialog>
     <dialog id="end">
       <h2 data-i18n="end.left">Odadan ayrıldın</h2>
+      <button class="accent" id="rejoin" data-i18n="end.rejoin" hidden></button>
       <button class="accent" id="restart" data-i18n="end.new">Yeni oda aç</button>
     </dialog>
     <div

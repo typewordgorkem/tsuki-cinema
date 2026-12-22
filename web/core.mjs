@@ -119,3 +119,17 @@ export function profile(raw, fallback = t("guide.guest")) {
   return { name: name || fallback, avatar };
 }
 export const emotes = ["💖", "😂", "😮", "👏", "🔥", "🍿", "😢", "🎉"];
+// Someone counts as talking after two loud readings close together, and for a
+// moment after the last one. A single knock or key press is not a voice, and
+// pauses between words do not flicker.
+export function speech(threshold) {
+  let last = -Infinity,
+    until = 0;
+  return (level, now = Date.now()) => {
+    if (level > threshold) {
+      if (now - last < 400) until = now + 900;
+      last = now;
+    }
+    return now < until;
+  };
+}

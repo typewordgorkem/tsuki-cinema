@@ -1,10 +1,11 @@
 import "./layout.mjs";
-import { voiceControl } from "./mixer.mjs";
+import { voiceControl, duck } from "./mixer.mjs";
+import { capture, gear, meter } from "./devices.mjs";
 import { guide, permission } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media, seats } from "./room.mjs";
-import { token, valid, profile } from "./core.mjs";
+import { token, valid, profile, speech } from "./core.mjs";
 import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
@@ -26,8 +27,32 @@ if (location.hash)
   );
 // An invitation pasted into this tab opens that room.
 window.addEventListener("hashchange", () => location.reload());
+// The host's room keeps its address, so friends can use one link for good.
+// A second tab cannot open the same room and gets one for the moment.
+const keep = "tsuki-room";
+let lasting = false;
+async function own() {
+  const free =
+    !navigator.locks ||
+    (await new Promise((resolve) =>
+      navigator.locks
+        .request(keep, { signal: AbortSignal.timeout(1500) }, () => {
+          resolve(true);
+          return new Promise(() => {});
+        })
+        .catch(() => resolve(false)),
+    ));
+  if (!free) return token();
+  try {
+    if (!valid(localStorage.getItem(keep))) localStorage.setItem(keep, token());
+    lasting = true;
+    return localStorage.getItem(keep);
+  } catch {
+    return token();
+  }
+}
 const host = !invitation,
-  secret = host ? token() : invitation;
+  secret = host ? await own() : invitation;
 let said = ["status.connecting"];
 const status = (key, vars) => {
   said = [key, vars];
@@ -59,6 +84,20 @@ $("copy").onclick = async () => {
     toast(t("toast.copied"));
   }
 };
+label($("shareNote"), lasting ? "share.note" : "share.temporary");
+$("send").hidden = !navigator.share;
+$("send").onclick = () =>
+  navigator
+    .share({ title: "Tsuki", text: t("share.text"), url: $("address").value })
+    .then(() => $("share").close())
+    .catch(() => {});
+$("renew").hidden = !lasting;
+$("renew").onclick = () =>
+  confirmed(t("share.renewAsk"), "share.renewYes", () => {
+    localStorage.setItem(keep, token());
+    depart();
+    restart();
+  });
 document
   .querySelectorAll(".close")
   .forEach((el) => (el.onclick = () => el.closest("dialog").close()));
@@ -140,6 +179,20 @@ function names() {
 }
 names();
 floating(toast);
+let ear;
+const aloud = speech(0.02);
+// Marks who is talking and turns the film down for the others' voices.
+setInterval(() => {
+  $("own").classList.toggle("speaking", aloud(ear?.level() ?? 0));
+  let talk = false;
+  for (const p of peers.values()) {
+    const on =
+      p.speech(p.rtc.level()) && p.tile.querySelector(".mic").hidden === true;
+    p.tile.classList.toggle("speaking", on);
+    if (on && Number(p.tile.querySelector(".volume").value)) talk = true;
+  }
+  duck(talk);
+}, 100);
 function draw(i, track) {
   const key = i ? "mic" : "cam",
     el = $(key),
@@ -151,7 +204,11 @@ function draw(i, track) {
   if (!i) {
     $("self").srcObject = track ? new MediaStream([track]) : null;
     $("self").classList.toggle("show", active);
-  } else $("myMic").hidden = active;
+  } else {
+    $("myMic").hidden = active;
+    ear?.close();
+    ear = track && meter(track);
+  }
   mesh.update(i, track);
   state();
   remember();
@@ -188,18 +245,7 @@ for (const [i, key] of ["cam", "mic"].entries())
     }
     $(key).disabled = true;
     try {
-      const capture = await navigator.mediaDevices.getUserMedia(
-        i
-          ? { audio: { echoCancellation: true, noiseSuppression: true } }
-          : {
-              video: {
-                width: { ideal: 480 },
-                height: { ideal: 360 },
-                frameRate: { ideal: 15, max: 20 },
-              },
-            },
-      );
-      const track = capture.getTracks()[0];
+      const track = await capture(i);
       if (ended) {
         track.stop();
         return;
@@ -219,6 +265,14 @@ for (const [i, key] of ["cam", "mic"].entries())
       $(key).disabled = false;
     }
   };
+gear({
+  live: (i) => devices[i],
+  async swap(i) {
+    const key = ["cam", "mic"][i];
+    await $(key).onclick();
+    await $(key).onclick();
+  },
+});
 function refresh() {
   const n = peers.size;
   document.body.classList.toggle("online", n > 0);
@@ -255,7 +309,7 @@ function join(id, initiator, iceServers) {
   icon(tile.querySelector(".mic"), "mute");
   tile.dataset.peer = id;
   $("people").append(tile);
-  const p = { tile, video, share: null };
+  const p = { tile, video, share: null, speech: speech(0.03) };
   const kick = tile.querySelector(".kick");
   p.voice = voiceControl(p);
   kick.hidden = !host;
@@ -337,6 +391,9 @@ const restart = () =>
   location.replace(location.pathname + "?new=" + Date.now());
 function over(key) {
   status(key);
+  // The host may open the same room again, and this link still leads there.
+  $("rejoin").hidden = key !== "status.closed";
+  $("restart").classList.toggle("accent", $("rejoin").hidden);
   label($("end").querySelector("h2"), key);
   if (!$("end").open) $("end").showModal();
 }
@@ -364,6 +421,8 @@ $("home").onclick = (e) => {
 };
 $("end").oncancel = (e) => e.preventDefault();
 $("restart").onclick = restart;
+$("rejoin").onclick = () => location.reload();
+if (lasting) label($("restart"), "end.again");
 if (!valid(secret)) {
   over("status.invalid");
   throw Error("Invalid invitation");
@@ -429,7 +488,8 @@ if (host && !/^[0-9a-f]{32}$/.test(obs))
   localStorage.setItem("tsuki-obs", (obs = token().slice(0, 32)));
 const studio = live && (host ? "/media/live/" + obs : true);
 player = createPlayer({
-  self: () => room?.self,
+  self: () => (host ? "host" : room?.self),
+  me: () => you.me.name,
   send,
   host,
   toast,
