@@ -49,7 +49,9 @@ const { chromium } = require("playwright"),
         return (
           v.videoWidth > 0 &&
           v.currentTime > 0 &&
-          v.srcObject.getAudioTracks().some((t) => !t.muted)
+          (id === "#film" ? v : document.querySelector(".peer audio")).srcObject
+            .getAudioTracks()
+            .some((t) => !t.muted)
         );
       }),
     );

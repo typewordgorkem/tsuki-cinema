@@ -87,7 +87,7 @@ const { chromium } = require("playwright"),
     }, pip.toString());
     assert.equal(await h.inputValue("#people .peer .volume"), "35");
     assert.equal(
-      await h.evaluate(() => document.querySelector(".peer video").volume),
+      await h.evaluate(() => document.querySelector(".peer audio").volume),
       0.35,
     );
     await h.click("#more");

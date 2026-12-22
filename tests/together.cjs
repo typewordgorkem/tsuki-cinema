@@ -132,6 +132,22 @@ const { chromium } = require("playwright"),
       second,
     );
     await Promise.all([h, g, c].map((p) => online(p, 3)));
+    // A voice is heard even when that person's camera was never on.
+    for (const p of [h, g])
+      await p.waitForFunction(() =>
+        [...document.querySelectorAll(".peer")].some(
+          (tile) =>
+            tile.querySelector(".mic").hidden &&
+            !tile.querySelector("video.show") &&
+            [...tile.querySelectorAll("video, audio")].some(
+              (el) =>
+                el.srcObject?.getAudioTracks().some((t) => !t.muted) &&
+                !el.muted &&
+                el.readyState > 2 &&
+                el.currentTime > 0.5,
+            ),
+        ),
+      );
 
     // The talking person is marked, and the film gives way to their voice.
     const play = async (name) => {

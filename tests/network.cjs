@@ -83,14 +83,14 @@ const { execFileSync } = require("node:child_process");
     await h.waitForFunction(() => window.beep !== undefined);
     await g.waitForFunction(() =>
       document
-        .querySelector(".peer video")
+        .querySelector(".peer audio")
         ?.srcObject?.getAudioTracks()
         .some((t) => !t.muted),
     );
     await g.evaluate(() => {
       const ctx = new AudioContext(),
         src = ctx.createMediaStreamSource(
-          document.querySelector(".peer video").srcObject,
+          document.querySelector(".peer audio").srcObject,
         ),
         an = ctx.createAnalyser();
       an.fftSize = 1024;

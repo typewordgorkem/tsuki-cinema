@@ -60,7 +60,7 @@ document.addEventListener("click", () => context?.resume().catch(() => {}));
 
 // Some mobile browsers ignore HTMLMediaElement.volume, and none goes past
 // 100%. Route a received audio track through gain only in those cases.
-function output(video) {
+function output(el) {
   let node, gain, source;
   function clear() {
     node?.disconnect();
@@ -70,15 +70,15 @@ function output(video) {
   // "stay" keeps the gain in place while a film above 100% is turned down.
   function set(percent, stay) {
     const value = percent / 100;
-    if (adjustable) video.volume = Math.min(1, value);
-    const track = video.srcObject?.getAudioTracks()[0];
+    if (adjustable) el.volume = Math.min(1, value);
+    const track = el.srcObject?.getAudioTracks()[0];
     // Without a track yet, attach() asks again once it arrives.
     if (
       !track ||
       (!stay && (value === 1 || (value < 1 && (adjustable || !value))))
     ) {
       clear();
-      video.muted = !adjustable && value === 0;
+      el.muted = !adjustable && value === 0;
       return true;
     }
     try {
@@ -95,19 +95,19 @@ function output(video) {
       context
         .resume()
         .then(() => {
-          if (node === connected) video.muted = true;
+          if (node === connected) el.muted = true;
         })
         .catch(() => {
           if (node === connected) {
             clear();
-            video.muted = false;
+            el.muted = false;
             $("deviceHint").hidden = false;
           }
         });
       return true;
     } catch {
       clear();
-      video.muted = false;
+      el.muted = false;
       return false;
     }
   }
@@ -235,7 +235,7 @@ export function toggleMovie() {
 }
 $("mixMute").onclick = toggleMovie;
 export function voiceControl(peer) {
-  const control = output(peer.video),
+  const control = output(peer.audio),
     tile = peer.tile.querySelector(".volume");
   const line = document.createElement("label"),
     name = document.createElement("span"),

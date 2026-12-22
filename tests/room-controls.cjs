@@ -39,7 +39,7 @@ async function fullscreen(page, on) {
 
 async function levels(page) {
   return page.evaluate(() =>
-    [".peer video", "#film"].map(
+    [".peer audio", "#film"].map(
       (selector) => document.querySelector(selector).volume,
     ),
   );
@@ -66,7 +66,7 @@ async function mix(page, voice, film) {
   await page.waitForSelector("#mixer", { state: "hidden" });
   await page.keyboard.press("m");
   assert(await page.locator("#film").evaluate((v) => v.muted));
-  assert(!(await page.locator(".peer video").evaluate((v) => v.muted)));
+  assert(!(await page.locator(".peer audio").evaluate((v) => v.muted)));
   await page.keyboard.press("m");
   assert(!(await page.locator("#film").evaluate((v) => v.muted)));
   await page.keyboard.press("f");
@@ -181,7 +181,7 @@ async function mix(page, voice, film) {
             (s) => document.querySelector(s).videoWidth > 0,
           ) &&
           document
-            .querySelector(".peer video")
+            .querySelector(".peer audio")
             .srcObject.getAudioTracks()
             .some((t) => !t.muted),
       );
@@ -284,7 +284,7 @@ async function mix(page, voice, film) {
           () =>
             gains.at(-1)?.gain.value === 1.5 &&
             document.querySelector("#film").muted &&
-            Math.abs(document.querySelector(".peer video").volume - 0.2) < 0.01,
+            Math.abs(document.querySelector(".peer audio").volume - 0.2) < 0.01,
         );
       await boosted();
       await guest.reload();
@@ -304,7 +304,7 @@ async function mix(page, voice, film) {
     await phone.waitForSelector("body.online");
     await phone.waitForFunction(() =>
       document
-        .querySelector(".peer video")
+        .querySelector(".peer audio")
         ?.srcObject?.getAudioTracks()
         ?.some((t) => !t.muted),
     );
@@ -325,7 +325,7 @@ async function mix(page, voice, film) {
         },
         { selector, target: selector === "#film" ? 0.75 : 0.3 },
       );
-    await routed(".peer video");
+    await routed(".peer audio");
     if (process.env.MOVIE) {
       await phone.waitForFunction(() =>
         document
@@ -336,10 +336,10 @@ async function mix(page, voice, film) {
       assert(await phone.isEnabled("#shareVolume"));
       await phone.fill("#shareVolume", "75");
       await routed("#film");
-      await routed(".peer video");
+      await routed(".peer audio");
       await first.fill("100");
       await phone.waitForFunction(
-        () => !document.querySelector(".peer video").muted,
+        () => !document.querySelector(".peer audio").muted,
       );
       await routed("#film");
     }
@@ -441,7 +441,7 @@ async function mix(page, voice, film) {
       await host.locator("#mixer .voice").last().fill("45");
       assert.deepEqual(
         await host
-          .locator(".peer video")
+          .locator(".peer audio")
           .evaluateAll((vs) => vs.map((v) => v.volume)),
         [0.17, 1, 1, 0.45],
       );

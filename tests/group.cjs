@@ -62,7 +62,7 @@ const { chromium } = require("playwright"),
     await h.locator(".peer .volume").first().fill("30");
     assert.equal(
       await h
-        .locator(".peer video")
+        .locator(".peer audio")
         .first()
         .evaluate((v) => v.volume),
       0.3,

@@ -304,12 +304,13 @@ function drop(id) {
 function join(id, initiator, iceServers) {
   drop(id);
   const tile = $("peerTile").content.firstElementChild.cloneNode(true),
-    video = tile.querySelector("video");
+    video = tile.querySelector("video"),
+    audio = tile.querySelector("audio");
   apply(tile);
   icon(tile.querySelector(".mic"), "mute");
   tile.dataset.peer = id;
   $("people").append(tile);
-  const p = { tile, video, share: null, speech: speech(0.03) };
+  const p = { tile, video, audio, share: null, speech: speech(0.03) };
   const kick = tile.querySelector(".kick");
   p.voice = voiceControl(p);
   kick.hidden = !host;
@@ -328,9 +329,17 @@ function join(id, initiator, iceServers) {
         player?.remote();
         return;
       }
-      video.srcObject = stream;
+      // A video element waits for a first picture before it plays anything, so
+      // the voice has an element of its own and needs no camera.
+      for (const [el, tracks] of [
+        [video, stream.getVideoTracks()],
+        [audio, stream.getAudioTracks()],
+      ]) {
+        if (!tracks.length || el.srcObject) continue;
+        el.srcObject = new MediaStream(tracks);
+        el.play().catch(() => {});
+      }
       p.voice.attach();
-      video.play().catch(() => {});
     },
     () => toast(t("toast.media")),
     iceServers,
@@ -525,8 +534,8 @@ room = await connect(secret, host, {
     )
       p.rtc.handle(m).catch(() => toast(t("toast.mediaLost")));
     if (Array.isArray(m.av)) {
-      if (m.av[1] && p.video.paused)
-        p.video
+      if (m.av[1] && p.audio.paused)
+        p.audio
           .play()
           .catch((e) => e.name === "NotAllowedError" && toast(t("toast.tap")));
       p.video.classList.toggle("show", !!m.av[0]);
@@ -599,6 +608,7 @@ room = await connect(secret, host, {
   },
 });
 document.addEventListener("click", () => {
-  for (const { video } of peers.values())
-    if (video.srcObject && video.paused) video.play().catch(() => {});
+  for (const { video, audio } of peers.values())
+    for (const el of [video, audio])
+      if (el.srcObject && el.paused) el.play().catch(() => {});
 });
