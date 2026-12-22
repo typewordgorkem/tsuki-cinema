@@ -1,5 +1,8 @@
 name: Pages
-on: workflow_call
+on:
+  workflow_call:
+  # Publishing again by hand, when GitHub loses an upload.
+  workflow_dispatch:
 permissions:
   contents: read
   pages: write
