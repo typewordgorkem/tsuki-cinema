@@ -2994,3 +2994,245 @@ html:root #serviceLink {
     display: none;
   }
 }
+a.brand {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 12px;
+}
+a.brand:focus-visible {
+  outline: 2px solid var(--peach);
+  outline-offset: 4px;
+}
+/* The strip over the film: one bar that belongs to the tiles in both themes. */
+@media (min-width: 841px), (orientation: landscape) and (min-width: 681px) {
+  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #cameraTools {
+    gap: 4px;
+    padding: 0 4px;
+    height: 34px;
+    border: 0;
+    border-radius: 11px;
+    background: #1d1e25e0;
+    color: #fff;
+  }
+  #cameraTools button {
+    height: 30px;
+    font-size: 16px;
+  }
+}
+/* One slim row, so the face and the name stay in view. */
+#people .peerTools {
+  top: 8px;
+  right: 8px;
+  flex-wrap: nowrap;
+  max-width: calc(100% - 16px);
+  padding: 3px 4px 3px 10px;
+}
+#people .peerTools:not(:has(.kick:not([hidden]))) {
+  padding: 3px 10px;
+}
+#people .volume {
+  min-width: 40px;
+  height: 24px;
+  margin: 0;
+}
+#people .kick {
+  height: 26px;
+  padding: 0 8px;
+}
+/* The tools take the corner the muted sign uses while someone points here. */
+.tile:is(:hover, :focus-within):has(.peerTools) > .mic {
+  opacity: 0;
+}
+#results ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow: auto;
+}
+#results li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+html:root #results li button {
+  margin: 0 0 6px;
+  height: auto;
+  flex: none;
+  width: auto;
+}
+html:root #results li button:first-child {
+  flex: 1;
+  min-width: 0;
+  padding: 6px;
+  justify-content: flex-start;
+  text-align: left;
+}
+html:root #results li .add {
+  padding: 10px 12px;
+  font-size: 13px;
+}
+#results img {
+  width: 112px;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+}
+#results span {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 14px;
+}
+#results small {
+  display: block;
+  opacity: 0.7;
+}
+#results h3,
+#queueTitle {
+  margin: 16px 0 8px;
+}
+
+/* Cameras over the film: every picture 16:10, clear of the player's buttons. */
+@media (min-width: 681px) and (min-height: 521px) and (orientation: landscape),
+  (min-width: 841px) and (min-height: 521px) {
+  html:root main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) {
+    #dock:not(#main) {
+      /* Both lines named, or the box would reach down over the toolbar. */
+      grid-area: 1 / 1 / 2 / 2;
+      width: var(--tile);
+      max-height: calc(100% - 76px) !important;
+    }
+    #dock:is([data-corner="2"], [data-corner="3"]):not(#main) {
+      bottom: 64px !important;
+    }
+    #people:not(#main) {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      gap: 8px;
+      overflow: hidden auto;
+    }
+    .tile:has(video.show):not(#main) {
+      flex: none;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/10;
+    }
+    .tile:not(:has(video.show), #main) {
+      flex: none;
+      width: 100%;
+    }
+  }
+}
+#reactions {
+  width: max-content;
+}
+/* On narrow films the sharing bar goes below the subtitle button. */
+@media (max-width: 700px) {
+  #stage:has(:is(#subs, #subTools):not([hidden])) #streamBar {
+    top: 62px;
+    left: 12px;
+    right: auto;
+    transform: none;
+  }
+  #stage:has(#subTools:not([hidden])) #streamBar {
+    top: 98px;
+  }
+}
+/* A phone held sideways gives full screen to the film. */
+@media (orientation: landscape) and (max-height: 520px) {
+  html[data-tsuki="room"] main:fullscreen #stage:not(#main),
+  html[data-tsuki="room"] body.expanded main #stage:not(#main) {
+    height: calc(100dvh - 74px);
+  }
+  html[data-tsuki="room"]
+    :is(main:fullscreen, body.expanded main).idle
+    #stage:not(#main) {
+    height: 100dvh;
+  }
+}
+::placeholder {
+  color: inherit;
+  opacity: 0.72;
+}
+#kickAsk[open] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  h2 {
+    flex: 100%;
+  }
+  button {
+    margin: 0;
+  }
+}
+#queue li button + button {
+  margin-left: 0;
+}
+@media (forced-colors: active) {
+  :is([aria-checked="true"], [aria-pressed="true"], [aria-expanded="true"]) {
+    outline: 3px solid Highlight;
+  }
+}
+/* In small tiles the marks keep to their own corners. */
+@media (min-width: 681px) and (min-height: 521px),
+  (orientation: landscape) and (max-height: 520px) {
+  html:root main:has(#welcome[hidden]):has(#chat[hidden]) #people {
+    container-type: inline-size;
+    .tile:not(#main) > span {
+      inset: auto 6px 6px auto;
+      padding: 5px;
+    }
+    .tile:not(#main) label {
+      left: 6px;
+      bottom: 6px;
+      max-width: calc(100% - 46px);
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+  }
+  @container (max-width: 175px) {
+    #people .peerTools .volume {
+      display: none;
+    }
+    #people .peerTools:not(:has(.kick:not([hidden]))) {
+      display: none;
+    }
+    #people .peerTools {
+      padding: 0;
+    }
+    #people #ownEdit {
+      display: none;
+    }
+  }
+  @container (max-width: 100px) {
+    #people .tile label {
+      padding: 4px 6px;
+      max-width: calc(100% - 42px);
+    }
+    #people .tile label i {
+      display: none;
+    }
+  }
+}
+/* Rows without a picture stay one line high over the film. */
+@media (min-width: 681px) and (min-height: 521px) {
+  html:root
+    main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden])
+    #people
+    .tile:not(:has(video.show), #main) {
+    > span {
+      inset: 50% 6px auto auto;
+      transform: translateY(-50%);
+    }
+    label {
+      bottom: auto;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
+}

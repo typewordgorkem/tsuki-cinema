@@ -111,7 +111,7 @@ const VIDEO =
     await h.waitForSelector("#ended:not([hidden])");
     assert.equal(await h.isVisible("#next"), true);
     await guests[0].waitForSelector("#ended:not([hidden])");
-    assert.equal(await guests[0].isVisible("#next"), false);
+    assert.equal(await guests[0].isVisible("#next"), true);
     await h.click("#again");
     await h.waitForSelector("#ended", { state: "hidden" });
     await until((s) => !s[0].paused && s[0].t < 30);

@@ -170,7 +170,10 @@ async function mix(page, voice, film) {
     }
     await host.click("#choose");
     await host.setInputFiles("#file", movie);
-    await host.locator("#film").evaluate((v) => v.play());
+    await host.waitForFunction(() => {
+      const film = document.querySelector("#film");
+      return film.videoWidth > 0 && !film.paused;
+    });
     for (const p of pair)
       await p.waitForFunction(
         () =>

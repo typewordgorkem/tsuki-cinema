@@ -4,6 +4,38 @@ import { sign, token, valid } from "./core.mjs";
 // Guests prove the invitation to the host, which relays room messages and
 // stamps the sender so a guest cannot speak for someone else.
 export const seats = 4;
+// PeerJS closes a JSON channel over 16 KB, so long messages (subtitles, a
+// full queue) travel in parts and are joined before anyone looks at them.
+const PART = 5000,
+  PARTS = 400;
+function post(c, data) {
+  const text = JSON.stringify(data),
+    of = Math.ceil(text.length / PART);
+  if (of < 2) return c.send(data);
+  if (of > PARTS) return;
+  for (let part = 0; part < of; part++)
+    c.send({ part, of, text: text.slice(part * PART, (part + 1) * PART) });
+}
+function joiner() {
+  let parts = [];
+  return (m) => {
+    if (!Number.isInteger(m.part)) return m;
+    if (
+      m.part !== parts.length ||
+      typeof m.text !== "string" ||
+      !(m.of <= PARTS)
+    )
+      return void (parts = []);
+    parts.push(m.text.slice(0, PART));
+    if (parts.length < m.of) return;
+    const text = parts.join("");
+    parts = [];
+    try {
+      const whole = JSON.parse(text);
+      return whole && typeof whole === "object" ? whole : undefined;
+    } catch {}
+  };
+}
 const ident = (v) => typeof v === "string" && v.length > 0 && v.length <= 64;
 export async function connect(secret, host, events, options = {}) {
   const id = "tsuki-" + (await sign(secret, "room")).slice(0, 40);
@@ -28,9 +60,16 @@ export async function connect(secret, host, events, options = {}) {
     retry = 0;
   const others = (skip) => [...guests].filter(([k]) => k !== skip);
   function send(data) {
-    if (!host) return link?.open && link.send(data);
+    // Tells the caller whether anybody was there to hear it.
+    if (!host) {
+      if (!link?.open) return false;
+      post(link, data);
+      return true;
+    }
     const targets = data.to ? [[data.to, guests.get(data.to)]] : others();
-    for (const [, c] of targets) if (c?.open) c.send(data);
+    const open = targets.filter(([, c]) => c?.open);
+    for (const [, c] of open) post(c, data);
+    return open.length > 0;
   }
   const again = () => {
     if (host || closed || link || pending.size) return;
@@ -50,17 +89,22 @@ export async function connect(secret, host, events, options = {}) {
       return;
     if (m.to && m.to !== "host") {
       const target = guests.get(m.to);
-      if (target?.open) target.send({ ...m, from });
+      if (target?.open) post(target, { ...m, from });
       return;
     }
     events.message(m, from);
     if (!m.to)
-      for (const [, o] of others(from)) if (o.open) o.send({ ...m, from });
+      for (const [, o] of others(from)) if (o.open) post(o, { ...m, from });
   }
   function hostMessage(m) {
     if (!m.from && m.removed) {
       closed = true;
       events.removed();
+      return;
+    }
+    if (!m.from && m.closed) {
+      closed = true;
+      events.closed();
       return;
     }
     if (!m.from) {
@@ -82,6 +126,8 @@ export async function connect(secret, host, events, options = {}) {
     else c.on("open", bye);
   }
   function setup(c) {
+    // Guests know the host by this name, so nobody else may carry it.
+    if (host && c.peer === "host") return c.close();
     // A removed visitor keeps this session id until the page is reloaded.
     if (host && removed.has(c.peer)) return refuse(c, { removed: true });
     // A returning guest may arrive before the old connection times out.
@@ -91,7 +137,8 @@ export async function connect(secret, host, events, options = {}) {
     let verified = false,
       disconnected,
       finished = false;
-    const nonce = token();
+    const nonce = token(),
+      whole = joiner();
     const limit = setTimeout(() => {
       c.close();
       lost();
@@ -136,6 +183,8 @@ export async function connect(secret, host, events, options = {}) {
     c.on("data", async (m) => {
       if (finished || !m || typeof m !== "object") return;
       if (verified) {
+        m = whole(m);
+        if (!m) return;
         if (host && m.goodbye === true) return retire();
         if (host) relayed(c, m);
         else hostMessage(m);
@@ -227,7 +276,8 @@ export async function connect(secret, host, events, options = {}) {
     close() {
       closed = true;
       clearTimeout(timer);
-      if (!host && link?.open) link.send({ to: "host", goodbye: true });
+      if (host) send({ closed: true });
+      else if (link?.open) link.send({ to: "host", goodbye: true });
       peer.destroy();
     },
   };

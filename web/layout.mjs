@@ -9,7 +9,7 @@ let corner = 0,
   drag;
 function position() {
   dock.dataset.corner = corner;
-  main.style.setProperty("--camera", size.value + "px");
+  fit();
   try {
     localStorage.setItem("tsuki-layout", JSON.stringify([corner, size.value]));
   } catch {}
@@ -19,6 +19,35 @@ try {
   if ([0, 1, 2, 3].includes(saved)) corner = saved;
   size.value = width;
 } catch {}
+// The preview page moves its base address into a version folder.
+$("home").href = location.pathname;
+// Cameras over the film keep their shape: when they would not all fit above
+// the player's own buttons, the whole strip gets smaller, not flatter.
+function fit() {
+  const all = document.querySelectorAll("#people .tile:not([hidden])").length,
+    cams = document.querySelectorAll("#people .tile video.show").length,
+    around = corner % 2 ? 205 : 140,
+    room = $("stage").clientHeight - around - (all - cams) * 42 - cams * 8;
+  main.style.setProperty(
+    "--tile",
+    Math.round(
+      Math.max(
+        80,
+        Math.min(
+          size.value,
+          innerWidth * 0.3,
+          cams ? (room / cams) * 1.6 : Infinity,
+        ),
+      ),
+    ) + "px",
+  );
+}
+new ResizeObserver(fit).observe($("stage"));
+new MutationObserver(fit).observe($("people"), {
+  subtree: true,
+  childList: true,
+  attributeFilter: ["class", "hidden"],
+});
 position();
 size.oninput = position;
 function pin(value) {
@@ -87,7 +116,13 @@ $("film").addEventListener("webkitbeginfullscreen", () => {
 });
 
 const menu = $("menu");
-menu.addEventListener("click", () => menu.hidePopover());
+// First, so a dialog opened from here hands the focus back to "More".
+menu.addEventListener("click", () => menu.hidePopover(), true);
+const trays = () => {
+  for (const id of ["menu", "reactions"])
+    if ($(id).matches(":popover-open")) $(id).hidePopover();
+};
+window.addEventListener("resize", trays);
 // Forget the last place at once; "toggle" arrives a moment later.
 menu.addEventListener("beforetoggle", () => menu.removeAttribute("style"));
 menu.addEventListener("toggle", (e) => {
@@ -141,6 +176,7 @@ function rest() {
     document.querySelector("dialog[open]")
   )
     return wake();
+  trays();
   main.classList.add("idle");
 }
 document.addEventListener("pointermove", (e) => {

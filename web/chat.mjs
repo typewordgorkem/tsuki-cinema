@@ -1,4 +1,4 @@
-import { t } from "./i18n.mjs";
+import { t, label } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 let ear;
 // A soft two-note chime, quiet enough to sit under a film.
@@ -30,24 +30,40 @@ export function chat(send, toast) {
   function badge() {
     $("unread").hidden = !unread;
     $("unread").textContent = unread > 9 ? "9+" : String(unread);
+    $("talk").setAttribute(
+      "aria-description",
+      unread ? t("chat.unread", { n: unread }) : "",
+    );
   }
   function add(name, text, mine) {
+    const list = $("messages"),
+      latest = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
     const li = document.createElement("li"),
       who = document.createElement("strong");
     if (mine) li.className = "mine";
-    who.textContent = name;
+    if (mine) label(who, "you");
+    else who.textContent = name;
     li.append(who, document.createTextNode(text));
-    $("messages").append(li);
-    while ($("messages").childElementCount > 200)
-      $("messages").firstElementChild.remove();
+    list.append(li);
+    while (list.childElementCount > 200) list.firstElementChild.remove();
     $("chatEmpty").hidden = true;
-    $("messages").scrollTop = $("messages").scrollHeight;
+    // Someone reading older messages keeps their place.
+    if (mine || latest) end();
   }
+  const end = () => ($("messages").scrollTop = $("messages").scrollHeight);
+  let atEnd = true;
+  $("messages").addEventListener("scroll", () => {
+    const list = $("messages");
+    atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+  });
+  // Turning a phone or opening its keyboard keeps the newest message in view.
+  new ResizeObserver(() => atEnd && end()).observe($("messages"));
   function open() {
     panel.hidden = false;
     $("talk").setAttribute("aria-expanded", "true");
     unread = 0;
     badge();
+    end();
     $("chatText").focus();
   }
   function closeChat() {
@@ -57,25 +73,32 @@ export function chat(send, toast) {
   }
   $("talk").onclick = () => (shown() ? closeChat() : open());
   $("chatClose").onclick = () => closeChat();
-  panel.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeChat();
+  document.addEventListener("keydown", (e) => {
+    if (
+      e.key === "Escape" &&
+      shown() &&
+      !document.querySelector("dialog[open], :popover-open")
+    )
+      closeChat();
   });
   $("chatForm").onsubmit = (e) => {
     e.preventDefault();
     const text = $("chatText").value.trim();
+    $("chatText").focus();
     if (!text) return;
+    if (send({ chat: text }) === false) return toast(t("chat.offline"));
     $("chatText").value = "";
-    add(t("you"), text, true);
-    send({ chat: text });
+    add("", text, true);
   };
   return {
     receive(m, name, from) {
       if (typeof m.chat !== "string") return;
       const text = m.chat.trim().slice(0, 500),
         now = Date.now();
-      // A short per-sender gap keeps a misbehaving client from flooding the room.
-      if (!text || now - (last.get(from) || 0) < 250) return;
-      last.set(from, now);
+      // Quick typing passes; a misbehaving client cannot flood the room.
+      const times = (last.get(from) || []).filter((at) => now - at < 5000);
+      if (!text || times.length >= 12) return;
+      last.set(from, [...times, now]);
       add(name, text, false);
       if ((!shown() || document.hidden) && now - rung > 1500) {
         rung = now;

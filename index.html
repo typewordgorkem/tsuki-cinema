@@ -14,9 +14,9 @@
   </head>
   <body>
     <header>
-      <div class="brand">
+      <a id="home" class="brand" href="./" data-i18n-attr="title:home">
         <img src="web/moon.svg" width="40" height="40" alt="" />Tsuki
-      </div>
+      </a>
       <div id="status" role="status">Bağlanıyor…</div>
       <button id="lang">EN</button
       ><button id="theme" aria-label="Açık temaya geç">☀</button
@@ -92,7 +92,7 @@
           >Film seç</button>
           </div>
         </div>
-        <video id="film" controls controlslist="nofullscreen" playsinline hidden></video>
+        <video id="film" controls controlslist="nofullscreen noplaybackrate" playsinline hidden></video>
         <div id="fileControls" hidden><button id="rewind">−10 s</button><button id="toggleFile" data-i18n="file.pause"></button><button id="skipFile">+10 s</button></div>
         <div id="streamBar" hidden>
           <span id="stats"></span
@@ -138,7 +138,7 @@
           <div class="avatar" id="ownAvatar">☀</div>
           <video id="self" autoplay muted playsinline></video
           ><label><span id="ownName">Sen</span></label
-          ><span id="myMic" data-icon="mute"></span
+          ><span id="myMic" role="img" data-i18n-attr="aria-label:peer.muted" data-icon="mute"></span
           ><button
             id="ownEdit"
             data-icon="edit"
@@ -191,7 +191,7 @@
           ><label
             ><i></i
             ><span class="name" data-i18n="peer.name">Katılımcı</span></label
-          ><span class="mic" data-icon="mute"></span>
+          ><span class="mic" role="img" data-i18n-attr="aria-label:peer.muted" data-icon="mute"></span>
           <div class="peerTools">
             <input
               class="volume"
@@ -401,16 +401,22 @@
           >Video bağlantısını yapıştır</label
         >
         <input
-          type="url"
           id="url"
+          inputmode="url"
+          maxlength="4096"
           required
           placeholder="https://…"
           autocomplete="off"
         /><button class="accent" data-icon="play" data-i18n="picker.watch">Birlikte izle</button>
       </form>
       <button id="enqueue" hidden data-i18n="queue.add"></button>
-      <ol id="queue" hidden></ol>
       <p id="warning" role="alert"></p>
+      <section id="results" hidden>
+        <h3 data-i18n="search.title">YouTube sonuçları</h3>
+        <ul></ul>
+      </section>
+      <h3 id="queueTitle" data-i18n="queue.title" hidden></h3>
+      <ol id="queue" hidden></ol>
       <p data-i18n="picker.note">YouTube, Vimeo ve Twitch videoları burada açılır.</p>
       <div id="localFile">
         <button id="fileButton" data-icon="film" data-i18n="picker.file">Cihazından video paylaş</button
@@ -520,8 +526,8 @@
     </dialog>
     <dialog id="kickAsk" aria-labelledby="kickName">
       <h2 id="kickName"></h2>
-      <button id="kickYes" class="accent" data-i18n="peer.kick">Çıkar</button
-      ><button id="kickNo" data-i18n="peer.keep">Vazgeç</button>
+      <button id="kickYes" class="accent">Çıkar</button
+      ><button id="kickNo" autofocus data-i18n="peer.keep">Vazgeç</button>
     </dialog>
     <dialog id="end">
       <h2 data-i18n="end.left">Odadan ayrıldın</h2>

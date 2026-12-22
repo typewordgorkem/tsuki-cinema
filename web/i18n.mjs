@@ -45,6 +45,10 @@ const D = {
     "Ev sahibinin onayı bekleniyor",
     "Waiting for host approval",
   ],
+  "request.dead": [
+    "Bağlantı yok. Oda geri gelince yeniden dene.",
+    "You’re offline. Try again once the room is back.",
+  ],
   "request.no": ["İsteğin kabul edilmedi.", "Your request wasn’t accepted."],
   "request.busy": [
     "Şu an açılamadı. Yeniden isteyebilirsin.",
@@ -88,6 +92,18 @@ const D = {
     "Ev sahibi seni odadan çıkardı",
     "The host removed you from the room",
   ],
+  "status.closed": ["Ev sahibi odayı kapattı", "The host closed the room"],
+  "exit.host": [
+    "Ayrılırsan oda herkes için kapanır.",
+    "If you leave, the room closes for everyone.",
+  ],
+  "chat.offline": [
+    "Mesaj gönderilmedi. Şu an bağlı kimse yok.",
+    "Message not sent. Nobody is connected right now.",
+  ],
+  "chat.unread": ["{n} okunmamış mesaj", "{n} unread messages"],
+  "peer.muted": ["Mikrofonu kapalı", "Muted"],
+  "queue.play": ["Şimdi oynat", "Play now"],
   "status.renew": ["Yeni oda için sayfayı yenile", "Reload to open a new room"],
   "status.failed": ["Bağlantı kurulamadı", "Couldn't connect"],
   "status.invalid": [
@@ -142,6 +158,7 @@ const D = {
   unlock: ["İzlemeye başla", "Start watching"],
   "stream.obsWait": ["Yayın bekleniyor…", "Waiting for the stream…"],
   "stream.obs": ["Canlı yayın", "Live stream"],
+  "stream.guest": ["Davetlinin paylaşımı", "A guest is sharing"],
   "stream.file": ["Video dosyası", "Video file"],
   "stream.ready": ["Yayın hazır", "Stream ready"],
   "stream.target": ["Seçilen", "Selected"],
@@ -403,6 +420,35 @@ const D = {
   "picker.title": ["Film seç", "Choose a film"],
   "picker.label": ["Video bağlantısını yapıştır", "Paste a video link"],
   "queue.add": ["Sıraya ekle", "Add to queue"],
+  "queue.added": ["Sırada", "In the queue"],
+  "queue.title": ["Sıradakiler", "Up next"],
+  "search.label": [
+    "YouTube’da ara veya video bağlantısı yapıştır",
+    "Search YouTube or paste a video link",
+  ],
+  "search.go": ["Ara veya izle", "Search or watch"],
+  "search.title": ["YouTube sonuçları", "YouTube results"],
+  "search.wait": ["Aranıyor…", "Searching…"],
+  "search.none": ["Sonuç bulunamadı.", "No results."],
+  "search.full": [
+    "Bugünkü arama hakkı doldu. Video bağlantısını yapıştırabilirsin.",
+    "Today’s searches are used up. You can still paste a video link.",
+  ],
+  "search.failed": [
+    "Arama yapılamadı. Tekrar dene veya video bağlantısını yapıştır.",
+    "Search didn’t work. Try again or paste a video link.",
+  ],
+  home: ["Ana ekrana dön", "Back to the home screen"],
+  "home.close": [
+    "Açık olan film veya paylaşım herkes için kapansın mı?",
+    "Close what’s playing for everyone and go to the home screen?",
+  ],
+  "home.closeYes": ["Kapat ve dön", "Close and go back"],
+  "home.leave": [
+    "Bu odadan ayrılıp ana sayfaya dönmek istiyor musun?",
+    "Leave this room and go to your home page?",
+  ],
+  "home.leaveYes": ["Odadan ayrıl", "Leave the room"],
   "queue.remove": ["Kaldır", "Remove"],
   "queue.only": [
     "Sıraya eklemek için odada açılabilen bir video bağlantısı gir.",

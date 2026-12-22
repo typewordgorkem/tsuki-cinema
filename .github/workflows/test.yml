@@ -57,6 +57,8 @@ jobs:
             ffmpeg -loglevel error -f lavfi -i testsrc2=size=240x144:rate=12 -f lavfi -i sine=frequency=300 -t 20 -c:v libvpx -c:a libopus /tmp/movie.webm
             MOVIE=/tmp/movie.webm node tests/room-controls.cjs
             MOVIE=/tmp/movie.webm node tests/play.cjs
+            MOVIE=/tmp/movie.webm node tests/search.cjs
+            MOVIE=/tmp/movie.webm node tests/edge.cjs
             MOVIE=/tmp/movie.webm node tests/recover.cjs
             MOVIE=/tmp/movie.webm node tests/sync.cjs
             MOVIE=/tmp/movie.webm node tests/extension.cjs

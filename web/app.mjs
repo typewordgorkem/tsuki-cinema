@@ -15,8 +15,19 @@ const $ = (id) => document.getElementById(id);
 import { icon } from "./icons.mjs";
 document.documentElement.dataset.tsuki = "room";
 $("mix").hidden = false;
-const host = !location.hash,
-  secret = host ? token() : location.hash.slice(1);
+// Embedded players report the page's address to their own servers, so the
+// invitation leaves the address bar and stays with this history entry.
+const invitation = location.hash.slice(1) || history.state?.room || "";
+if (location.hash)
+  history.replaceState(
+    { room: invitation },
+    "",
+    location.pathname + location.search,
+  );
+// An invitation pasted into this tab opens that room.
+window.addEventListener("hashchange", () => location.reload());
+const host = !invitation,
+  secret = host ? token() : invitation;
 let said = ["status.connecting"];
 const status = (key, vars) => {
   said = [key, vars];
@@ -250,12 +261,9 @@ function join(id, initiator, iceServers) {
   kick.hidden = !host;
   kick.onclick = () => {
     // The browser's own confirm() would leave full screen.
-    $("kickName").textContent = t("peer.kickAsk", { name: title(p) });
-    $("kickYes").onclick = () => {
-      $("kickAsk").close();
-      room.remove(id);
-    };
-    $("kickAsk").showModal();
+    confirmed(t("peer.kickAsk", { name: title(p) }), "peer.kick", () =>
+      room.remove(id),
+    );
   };
   p.rtc = media(
     initiator,
@@ -304,18 +312,60 @@ window.addEventListener("pageshow", (e) => {
   if (e.persisted) location.reload();
 });
 $("kickNo").onclick = () => $("kickAsk").close();
-$("exit").onclick = () => {
+for (const [i, box] of document.querySelectorAll("dialog").entries()) {
+  const heading = box.querySelector("h2");
+  if (!heading) continue;
+  heading.id ||= "heading" + i;
+  box.setAttribute("aria-labelledby", heading.id);
+}
+function confirmed(question, action, yes) {
+  $("kickName").textContent = question;
+  $("kickYes").textContent = t(action);
+  $("kickYes").onclick = () => {
+    $("kickAsk").close();
+    yes();
+  };
+  $("kickAsk").showModal();
+}
+function depart() {
   try {
     sessionStorage.removeItem("tsuki-av");
   } catch {}
   leave();
-  $("end").showModal();
+}
+const restart = () =>
+  location.replace(location.pathname + "?new=" + Date.now());
+function over(key) {
+  status(key);
+  label($("end").querySelector("h2"), key);
+  if (!$("end").open) $("end").showModal();
+}
+$("exit").onclick = () => {
+  const go = () => {
+    depart();
+    $("end").showModal();
+  };
+  // A guest can come back; when the host leaves, the room is gone.
+  if (host && peers.size) confirmed(t("exit.host"), "cap.exit", go);
+  else go();
+};
+// The welcome screen is the home page. The host goes back to it with everyone
+// still in the room; a guest has to leave the host's room for their own.
+$("home").onclick = (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  if (!host)
+    return confirmed(t("home.leave"), "home.leaveYes", () => {
+      depart();
+      restart();
+    });
+  if ($("welcome").hidden)
+    confirmed(t("home.close"), "home.closeYes", () => player.home());
 };
 $("end").oncancel = (e) => e.preventDefault();
-$("restart").onclick = () =>
-  location.replace(location.pathname + "?new=" + Date.now());
+$("restart").onclick = restart;
 if (!valid(secret)) {
-  status("status.invalid");
+  over("status.invalid");
   throw Error("Invalid invitation");
 }
 const you = profiles(host, (me) => {
@@ -342,16 +392,19 @@ if (!you.ready) {
   };
   show();
   $("joinWith").hidden = false;
-  $("profileForm").addEventListener(
-    "submit",
+  const start = () => {
+    for (const key of ["mic", "cam"]) if (wish[key]) $(key).click();
+  };
+  $("profileForm").addEventListener("submit", start, { once: true });
+  $("profile").addEventListener(
+    "close",
     () => {
-      for (const key of ["mic", "cam"]) if (wish[key]) $(key).click();
+      $("joinWith").hidden = true;
+      // Closing without "Join" drops the choices for good.
+      $("profileForm").removeEventListener("submit", start);
     },
     { once: true },
   );
-  $("profile").addEventListener("close", () => ($("joinWith").hidden = true), {
-    once: true,
-  });
 }
 function self() {
   paint($("ownAvatar"), you.me);
@@ -413,7 +466,9 @@ room = await connect(secret, host, {
       p.rtc.handle(m).catch(() => toast(t("toast.mediaLost")));
     if (Array.isArray(m.av)) {
       if (m.av[1] && p.video.paused)
-        p.video.play().catch(() => toast(t("toast.tap")));
+        p.video
+          .play()
+          .catch((e) => e.name === "NotAllowedError" && toast(t("toast.tap")));
       p.video.classList.toggle("show", !!m.av[0]);
       p.tile.querySelector(".mic").hidden = !!m.av[1];
     }
@@ -459,15 +514,18 @@ room = await connect(secret, host, {
   },
   busy() {
     clearTimeout(hint);
-    document.body.classList.add("refused");
     status("status.full");
-    toast(t("toast.full"));
+    // Asked again every few seconds; once is enough to say.
+    if (!document.body.classList.contains("refused")) toast(t("toast.full"));
+    document.body.classList.add("refused");
   },
   removed() {
-    leave();
-    status("status.removed");
-    label($("end").querySelector("h2"), "status.removed");
-    $("end").showModal();
+    depart();
+    over("status.removed");
+  },
+  closed() {
+    depart();
+    over("status.closed");
   },
   error(type) {
     // Once connected, a lost network keeps being retried.

@@ -3,7 +3,8 @@ import { chooser } from "./catalog.mjs";
 import { platform, platformControls } from "./platform.mjs";
 import { source, token, valid, correct, cues } from "./core.mjs";
 import { embed } from "./embeds.mjs";
-import { relay } from "./mode.mjs";
+import { relay, search as searchable } from "./mode.mjs";
+import { finder, titleOf } from "./search.mjs";
 import { t, label } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 let api;
@@ -155,6 +156,9 @@ export function createPlayer({
     time: yt ? yt.getCurrentTime() : video.currentTime,
     playing: yt ? yt.getPlayerState() === 1 : !video.paused,
   });
+  const length = () => (yt ? yt.getDuration?.() : video.duration);
+  const atEnd = (time) => time >= length() - 0.3;
+  let acted = 0;
   function publish(pulse = false) {
     if (
       !item ||
@@ -166,6 +170,10 @@ export function createPlayer({
     )
       return;
     const s = snapshot();
+    // Players pause just before they report the end. Sent on, that pause
+    // would stop the others short of their own end and stall the queue.
+    if (!s.playing && atEnd(s.time)) return;
+    if (!pulse) acted = Date.now();
     want = s.playing;
     send({
       sync: item.key,
@@ -177,12 +185,17 @@ export function createPlayer({
   }
   const queue = [];
   function enqueue(raw) {
-    if (queue.length >= 40) return toast(t("queue.full"));
+    if (queue.length >= 40) {
+      $("warning").textContent = t("queue.full");
+      return false;
+    }
     if (typeof raw !== "string" || raw.length > 4096) throw Error();
     const entry = { ...source(raw), raw, key: token() };
     if (host) {
       queue.push(entry);
-      broadcastQueue();
+      // Nothing is on after the last film, so the new one starts at once.
+      if (!ended.hidden) finish();
+      else broadcastQueue();
     } else send({ to: "host", enqueue: raw });
   }
   function broadcastQueue() {
@@ -192,7 +205,7 @@ export function createPlayer({
 
   function showQueue() {
     const list = $("queue");
-    list.hidden = !queue.length;
+    list.hidden = $("queueTitle").hidden = !queue.length;
     list.replaceChildren();
     for (const entry of queue) {
       const row = document.createElement("li");
@@ -203,21 +216,34 @@ export function createPlayer({
         (entry.kind === "video"
           ? new URL(entry.raw).pathname.split("/").pop()
           : entry.id);
+      if (entry.kind === "youtube")
+        titleOf(entry.id).then((name) => name && (title.textContent = name));
+      const now = document.createElement("button");
+      label(now, "queue.play");
+      now.hidden = !host;
+      now.onclick = () => {
+        queue.splice(queue.indexOf(entry), 1);
+        broadcastQueue();
+        $("picker").close();
+        start(entry, true, null, true);
+      };
       const remove = document.createElement("button");
       remove.dataset.i18n = "queue.remove";
       remove.textContent = t("queue.remove");
       remove.onclick = () => {
         queue.splice(queue.indexOf(entry), 1);
         broadcastQueue();
+        $("url").focus();
       };
       remove.hidden = !host;
-      row.append(title, remove);
+      row.append(title, now, remove);
       list.append(row);
     }
   }
   function finish() {
     if (!host || !queue.length) {
       ended.hidden = false;
+      if (host && item) send({ over: item.key });
       return;
     }
     const next = queue.shift();
@@ -310,11 +336,11 @@ export function createPlayer({
   unlock.onclick = play;
   // Anyone may restart; the room follows through the usual play message.
   $("again").onclick = () => {
+    if (shared() && !owns) return fileCommand("restart");
     if (yt) yt.seekTo(0, true);
     else video.currentTime = 0;
     play();
   };
-  $("next").hidden = !host;
   // Subtitles are drawn here, not by the video element, so guests watching
   // a shared file see them at the sender's time.
   let delay = 0,
@@ -356,13 +382,21 @@ export function createPlayer({
     if (cue && caption.textContent !== cue.text) caption.textContent = cue.text;
   }, 200);
   const SUBS = 600000;
+  // Many Turkish subtitle files still use the old Windows encoding.
+  function decode(bytes) {
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    } catch {
+      return new TextDecoder("windows-1254").decode(bytes);
+    }
+  }
   $("subs").onclick = () => $("subsFile").click();
   $("subsFile").onchange = async () => {
     const file = $("subsFile").files[0];
     $("subsFile").value = "";
     if (!file || !item) return;
     const current = item;
-    const text = file.size <= SUBS ? await file.text() : "";
+    const text = file.size <= SUBS ? decode(await file.arrayBuffer()) : "";
     if (item !== current) return;
     if (!subtitles(text)) return toast(t("subs.bad"));
     subs = text;
@@ -519,6 +553,8 @@ export function createPlayer({
       return;
     }
     if (shared() && !owns) return;
+    // Already at the end here; the sender is a moment behind.
+    if (!ended.hidden && m.playing && m.time > length() - 1) return;
     // Project the sender's position to now using the shared room clock.
     const age = Number.isFinite(m.at)
       ? Math.min(5, Math.max(0, (clock() - m.at) / 1000))
@@ -586,8 +622,17 @@ export function createPlayer({
           ? tabs.suspend()
           : ready
             ? snapshot().time
-            : said?.time || 0;
-      saved = { desc: item, time, subs, delay, file: currentFile };
+            : said
+              ? said.time + (said.playing ? (clock() - said.at) / 1000 : 0)
+              : 0;
+      saved = {
+        desc: item,
+        time,
+        subs,
+        delay,
+        file: currentFile,
+        over: !ended.hidden,
+      };
     }
     const previousDelay = Number.isFinite(desc.resume)
       ? saved?.delay
@@ -617,7 +662,7 @@ export function createPlayer({
       video.hidden = false;
       video.controls = false;
       // The streamer already hears the game; a second copy would echo.
-      video.muted = owns;
+      if (owns) video.muted = true;
       $("streamBar").hidden = false;
       $("stop").hidden = !owns;
       $("stats").textContent = t("stream.obsWait");
@@ -626,10 +671,14 @@ export function createPlayer({
     }
     if (!shared() && host)
       timer = setInterval(() => {
-        if (ready && snapshot().playing) publish(true);
+        if (ready) publish(true);
       }, 2000);
     if (shared() && !owns) {
       $("fileControls").hidden = item.kind !== "file";
+      if (host) {
+        $("streamBar").hidden = false;
+        $("stats").textContent = t("stream.guest");
+      }
       view();
       return;
     }
@@ -738,6 +787,7 @@ export function createPlayer({
       video.onpause =
       video.onseeked =
         () => {
+          if (!video.ended) ended.hidden = true;
           publish();
           filePaused();
         };
@@ -780,11 +830,17 @@ export function createPlayer({
     deadline = setTimeout(() => cancel(), host ? ms : ms + 5000);
   }
   function propose(kind, raw, file) {
-    if (request) return toast(t("request.wait"));
+    // A new choice takes the place of one the host has not answered.
+    if (request?.allowed) return toast(t("request.wait"));
+    if (request) send({ to: "host", cancel: request.key });
     const proposal = { kind, raw, key: token(), base: item?.key || null };
     schedule({ ...proposal, file });
-    send({ to: "host", proposal });
-    if (item) toast(t("request.wait"));
+    if (send({ to: "host", proposal }) === false) {
+      cancel(false);
+      return toast(t("request.dead"));
+    }
+    if ((item && ended.hidden) || (raw && platform(raw)))
+      toast(t("request.wait"));
   }
   function approve() {
     if (!request) return;
@@ -819,8 +875,15 @@ export function createPlayer({
       }
     }
     schedule({ desc, key, from });
-    if (!item && desc.kind !== "platform") return approve();
-    card.querySelector("p").textContent = t("request." + kind, { name, raw });
+    // Nothing is on, so there is nothing to replace.
+    if ((!item || !ended.hidden) && desc.kind !== "platform") return approve();
+    const ask = card.querySelector("p");
+    ask.textContent = t("request." + kind, { name, raw });
+    if (desc.kind === "youtube")
+      titleOf(desc.id).then((title) => {
+        if (title && request?.key === key)
+          ask.textContent = t("request." + kind, { name, raw: title });
+      });
     card.hidden = false;
   }
   function stop() {
@@ -833,13 +896,14 @@ export function createPlayer({
       return send({ to: "host", endShare: item.key });
     }
     if (saved) {
-      const { desc, time, subs: text, delay: shift, file } = saved;
+      const { desc, time, subs: text, delay: shift, file, over } = saved;
       start({ ...desc, key: token(), resume: time }, !desc.from, file);
       if (text && subtitles(text)) {
         subs = text;
         offset(shift);
         send({ subs, key: item.key });
       }
+      if (over) finish();
       return;
     }
     cancel();
@@ -848,10 +912,17 @@ export function createPlayer({
     reset();
   }
   $("stop").onclick = stop;
+  function home() {
+    saved = null;
+    queue.length = 0;
+    broadcastQueue();
+    stop();
+  }
   $("choose").onclick = $("change").onclick = () => {
     $("warning").textContent = "";
     $("url").value = "";
     $("enqueue").hidden = !item;
+    if (find) find.refresh();
     showQueue();
     $("picker").showModal();
   };
@@ -877,21 +948,19 @@ export function createPlayer({
       raw: "",
     });
   $("enqueue").onclick = () => {
-    const raw = $("url").value.trim();
+    const raw = whole(linkIn($("url").value));
     try {
-      enqueue(raw);
-      $("url").value = "";
       $("warning").textContent = "";
+      if (enqueue(raw) === false) return;
+      $("url").value = "";
       showQueue();
       $("url").focus();
     } catch {
       $("warning").textContent = t("queue.only");
     }
   };
-  $("urlForm").onsubmit = (e) => {
-    e.preventDefault();
+  function watchLink(raw) {
     try {
-      const raw = $("url").value.trim();
       let desc;
       // A video page plays here when its site allows embedding.
       try {
@@ -907,11 +976,69 @@ export function createPlayer({
     } catch (err) {
       $("warning").textContent = err.message;
     }
+  }
+  const find = searchable && finder(watchLink, enqueue, () => !!item);
+  if (find) {
+    label($("urlForm").querySelector("label"), "search.label");
+    label($("urlForm").querySelector("button"), "search.go");
+    $("url").removeAttribute("inputmode");
+  }
+  const isLink = (raw) =>
+    /^\S+:\/\/|^(www\.|m\.)?[\w-]+(\.[\w-]+)+\/\S/i.test(raw);
+  const whole = (raw) =>
+    /^\S+:\/\//.test(raw) ? raw.replace(/^http:/i, "https:") : "https://" + raw;
+  // Shared links often come with words around them.
+  const linkIn = (text) =>
+    text.match(/https?:\/\/[^\s<>"]+/i)?.[0] || text.trim();
+  $("urlForm").onsubmit = (e) => {
+    e.preventDefault();
+    const raw = linkIn($("url").value);
+    $("warning").textContent = "";
+    if (isLink(raw)) watchLink(whole(raw));
+    else if (find) find.search(raw);
+    else $("warning").textContent = t("picker.badUrl");
   };
+  // A link pasted anywhere in the room opens the picker with it filled in.
+  document.addEventListener("paste", (e) => {
+    if (
+      e.target.closest?.("input, textarea") ||
+      document.querySelector("dialog[open]")
+    )
+      return;
+    const raw = linkIn(e.clipboardData?.getData("text") || "");
+    if (!raw || !isLink(raw)) return;
+    $("choose").onclick();
+    $("url").value = raw;
+    $("urlForm").querySelector("button").focus();
+  });
   $("localFile").hidden = !video.captureStream;
   $("fileButton").onclick = () => $("file").click();
-  $("file").onchange = () => {
+  // Tried out first: a file that cannot play must not take the film away.
+  const playable = (file) =>
+    new Promise((resolve) => {
+      const probe = document.createElement("video"),
+        url = URL.createObjectURL(file);
+      const done = (ok) => {
+        clearTimeout(limit);
+        probe.removeAttribute("src");
+        probe.load();
+        URL.revokeObjectURL(url);
+        resolve(ok);
+      };
+      const limit = setTimeout(() => done(true), 6000);
+      probe.preload = "metadata";
+      probe.onloadedmetadata = () => done(probe.videoWidth > 0);
+      probe.onerror = () => done(false);
+      probe.src = url;
+    });
+  $("file").onchange = async () => {
     const file = $("file").files[0];
+    if (file && !(await playable(file))) {
+      $("file").value = "";
+      $("warning").textContent = t("video.fail");
+      if (!$("picker").open) toast(t("video.fail"));
+      return;
+    }
     if (file) {
       if (host) start({ kind: "file", key: token() }, true, file);
       else propose("file", null, file);
@@ -920,6 +1047,7 @@ export function createPlayer({
     }
   };
   return {
+    home,
     requestScreen() {
       if (host) $("broadcast").showModal();
       else propose("screen");
@@ -962,6 +1090,7 @@ export function createPlayer({
       if (item && (host || owns)) {
         if (host) send({ item });
         if (subs) send({ subs, key: item.key });
+        if (host && !ended.hidden) send({ over: item.key });
         attach();
         publish();
         filePaused();
@@ -1050,21 +1179,28 @@ export function createPlayer({
           typeof m.filePaused === "boolean" &&
           m.key === item.key &&
           from === item.from
-        )
+        ) {
           label($("toggleFile"), m.filePaused ? "file.play" : "file.pause");
+          if (!m.filePaused) ended.hidden = true;
+        }
         if (host && m.fileEnded === item.key && from === item.from) finish();
         if (owns && ready && m.fileCommand === item.key) {
           if (m.action === "toggle") video.paused ? play() : video.pause();
-          else if ([-10, -5, 5, 10].includes(m.action))
+          else if (m.action === "restart") {
+            video.currentTime = 0;
+            play();
+          } else if ([-10, -5, 5, 10].includes(m.action))
             video.currentTime = Math.max(0, video.currentTime + m.action);
         }
       }
       if (
         m.key === item.key &&
+        (from === "host" || from === item.from) &&
         typeof m.subs === "string" &&
         m.subs.length <= SUBS
       )
         if (subs !== m.subs && subtitles(m.subs)) subs = m.subs;
+      if (!host && from === "host" && m.over === item.key) ended.hidden = false;
       if (m.stop === item.key) {
         cancel(false);
         currentFile = saved = null;
@@ -1084,6 +1220,8 @@ export function createPlayer({
       ) {
         if (!host && from === "host" && item?.kind === "youtube")
           listen(m.quality);
+        // The host's regular report must not undo what was just done here.
+        if (m.pulse && Date.now() - acted < 1000) return;
         said = m;
         apply(m);
       }
