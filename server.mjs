@@ -91,7 +91,8 @@ if (process.env.YOUTUBE_KEY) {
       /&(amp|lt|gt|quot|#39);/g,
       (_, c) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" })[c],
     );
-  app.get("/youtube/search", async (req, res) => {
+  // Under /web/ because proxies in front of Tsuki may pass only known folders.
+  app.get("/web/youtube-search", async (req, res) => {
     const q =
       typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
     if (!q) return res.sendStatus(400);

@@ -62,7 +62,9 @@ export function finder(watch, enqueue, playing) {
     box.hidden = true;
     let error = "search.failed";
     try {
-      const r = await fetch("/youtube/search?q=" + encodeURIComponent(text));
+      const r = await fetch(
+        "/web/youtube-search?q=" + encodeURIComponent(text),
+      );
       if (latest !== mine) return;
       if (r.status === 429) error = "search.full";
       if (!r.ok) throw Error();
