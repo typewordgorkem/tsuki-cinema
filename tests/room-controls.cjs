@@ -258,10 +258,10 @@ async function mix(page, voice, film) {
     await host.fill("#chatText", "Hello");
     await host.press("#chatText", "Enter");
     await host.click("#chatClose");
-    await guest.waitForSelector("#notice:has-text('Hello')");
+    await guest.waitForSelector("#peek:has-text('Hello')");
     assert(
       await guest
-        .locator("#notice")
+        .locator("#peek")
         .evaluate((el) => document.fullscreenElement.contains(el)),
     );
     await fullscreen(guest, false);

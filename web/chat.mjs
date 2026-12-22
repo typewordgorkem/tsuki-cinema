@@ -1,4 +1,6 @@
 import { t, label } from "./i18n.mjs";
+import { paint } from "./profile.mjs";
+import { emotePicker, pieces, spell } from "./emoji.mjs";
 const $ = (id) => document.getElementById(id);
 let ear;
 // A soft two-note chime, quiet enough to sit under a film.
@@ -21,7 +23,26 @@ function chime() {
     }
   } catch {}
 }
-export function chat(send, toast) {
+// Text goes in as text and addresses as links that cannot reach back here.
+function write(el, text, find) {
+  for (const part of pieces(text, find)) {
+    if (part.url) {
+      const a = document.createElement("a");
+      a.href = part.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = part.text;
+      el.append(a);
+    } else if (part.emote) {
+      const img = new Image();
+      img.src = part.src;
+      img.className = "emote";
+      img.alt = img.title = ":" + part.emote + ":";
+      el.append(img);
+    } else el.append(part.text);
+  }
+}
+export function chat(send, toast, me = () => ({ avatar: 0 })) {
   const panel = $("chat"),
     last = new Map();
   let unread = 0,
@@ -59,15 +80,33 @@ export function chat(send, toast) {
       unread ? t("chat.unread", { n: unread }) : "",
     );
   }
-  function add(name, text, mine) {
+  const emotes = emotePicker(send);
+  // A message is { sender: { name, avatar }, text, at, mine }.
+  function add({ sender, text, at, mine }) {
     const list = $("messages"),
       latest = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
     const li = document.createElement("li"),
-      who = document.createElement("strong");
+      face = document.createElement("div"),
+      head = document.createElement("div"),
+      who = document.createElement("strong"),
+      time = document.createElement("time"),
+      body = document.createElement("p");
     if (mine) li.className = "mine";
     if (mine) label(who, "you");
-    else who.textContent = name;
-    li.append(who, document.createTextNode(text));
+    else who.textContent = sender.name;
+    face.className = "avatar";
+    face.setAttribute("aria-hidden", "true");
+    paint(face, sender);
+    head.className = "sender";
+    time.dateTime = new Date(at).toISOString();
+    time.textContent = new Date(at).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    head.append(who, time);
+    body.className = "body";
+    write(body, text, emotes.find);
+    li.append(face, head, body);
     list.append(li);
     while (list.childElementCount > 200) list.firstElementChild.remove();
     $("chatEmpty").hidden = true;
@@ -82,7 +121,38 @@ export function chat(send, toast) {
   });
   // Turning a phone or opening its keyboard keeps the newest message in view.
   new ResizeObserver(() => atEnd && end()).observe($("messages"));
+  // Shows who wrote and what, and leads to the chat.
+  const peek = $("peek");
+  let peeking;
+  function preview({ sender, text }) {
+    paint(peek.querySelector(".avatar"), sender);
+    peek.querySelector("strong").textContent = sender.name;
+    const line = peek.querySelector("span");
+    line.replaceChildren();
+    for (const part of pieces(
+      text.length > 120 ? text.slice(0, 119) + "…" : text,
+      emotes.find,
+    )) {
+      if (!part.emote) {
+        line.append(part.text);
+        continue;
+      }
+      const img = new Image();
+      img.src = part.src;
+      img.alt = ":" + part.emote + ":";
+      line.append(img);
+    }
+    peek.hidden = false;
+    clearTimeout(peeking);
+    // Someone in another tab finds it when they come back.
+    peeking = setTimeout(function away() {
+      if (document.hidden) peeking = setTimeout(away, 4000);
+      else peek.hidden = true;
+    }, 6000);
+  }
+  peek.onclick = () => open();
   function open() {
+    peek.hidden = true;
     on = true;
     place();
     $("talk").setAttribute("aria-expanded", "true");
@@ -93,6 +163,7 @@ export function chat(send, toast) {
   }
   function closeChat() {
     on = false;
+    emotes.close();
     place();
     $("talk").setAttribute("aria-expanded", "false");
     $("talk").focus();
@@ -109,15 +180,19 @@ export function chat(send, toast) {
   });
   $("chatForm").onsubmit = (e) => {
     e.preventDefault();
-    const text = $("chatText").value.trim();
+    const text = spell($("chatText").value.trim(), emotes.find).slice(0, 500);
     $("chatText").focus();
     if (!text) return;
     if (send({ chat: text }) === false) return toast(t("chat.offline"));
     $("chatText").value = "";
-    add("", text, true);
+    emotes.close();
+    add({ sender: me(), text, at: Date.now(), mine: true });
   };
   return {
-    receive(m, name, from) {
+    greet: emotes.share,
+    left: emotes.left,
+    receive(m, name, from, avatar = 0) {
+      emotes.receive(m, from);
       if (typeof m.chat !== "string") return;
       const text = m.chat.trim().slice(0, 500),
         now = Date.now();
@@ -125,18 +200,19 @@ export function chat(send, toast) {
       const times = (last.get(from) || []).filter((at) => now - at < 5000);
       if (!text || times.length >= 12) return;
       last.set(from, [...times, now]);
-      add(name, text, false);
+      const message = { sender: { name, avatar }, text, at: now };
+      add(message);
       if ((!shown() || document.hidden) && now - rung > 1500) {
         rung = now;
         chime();
       }
-      if (shown()) return;
+      if (shown()) return document.hidden && preview(message);
       $("talk").classList.remove("ping");
       void $("talk").offsetWidth;
       $("talk").classList.add("ping");
       unread++;
       badge();
-      toast(name + ": " + (text.length > 80 ? text.slice(0, 79) + "…" : text));
+      preview(message);
     },
   };
 }

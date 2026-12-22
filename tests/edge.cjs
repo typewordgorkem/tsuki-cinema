@@ -96,7 +96,7 @@ const { chromium } = require("playwright"),
       }),
     );
     await g.click("#chatText");
-    await g.click("#chatForm button");
+    await g.click("#chatForm .accent");
     assert.equal(await g.evaluate(() => document.activeElement.id), "chatText");
     await g.click("#chat h2");
     await g.keyboard.press("Escape");

@@ -109,7 +109,7 @@ const { execFileSync } = require("node:child_process");
       }, 8);
       new MutationObserver((records) => {
         for (const r of records)
-          for (const n of r.addedNodes) chat[n.lastChild.data] = Date.now();
+          for (const n of r.addedNodes) chat[n.lastChild.textContent] = Date.now();
       }).observe(document.querySelector("#messages"), { childList: true });
     });
     const probe = async (start, n) => {

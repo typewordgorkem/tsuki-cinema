@@ -135,10 +135,8 @@ const { chromium, webkit } = require("playwright"),
     assert.equal(await h.evaluate(() => window.chimes), 2);
     assert(await h.locator("#talk.ping").count());
     await h.click("#talk");
-    assert.equal(
-      await h.innerText("#messages li"),
-      "Yıldız\n<b>merhaba</b> 🍿",
-    );
+    assert.equal(await h.innerText("#messages .sender strong"), "Yıldız");
+    assert.equal(await h.innerText("#messages .body"), "<b>merhaba</b> 🍿");
     assert.equal(await h.locator("#messages b").count(), 0);
     assert(await h.locator("#unread").isHidden());
     if (process.env.SHOTS)

@@ -551,6 +551,23 @@ const D = {
   "profile.save": ["Kaydet", "Save"],
   "profile.photoFail": ["Fotoğraf açılamadı", "Couldn't open the photo"],
 
+  "chat.open": ["Sohbeti aç", "Open chat"],
+  "emoji.title": ["Emoji ve emote", "Emoji and emotes"],
+  "emoji.name": ["Emote adı", "Emote name"],
+  "emoji.add": ["Resimden emote ekle", "Add emote from a picture"],
+  "emoji.drop": ["{name} emote’unu sil", "Remove {name}"],
+  "emoji.badName": [
+    "Ad için en az 2 harf, rakam veya _ kullan.",
+    "Use at least 2 letters, digits or _ for the name.",
+  ],
+  "emoji.taken": [
+    "Bu ad bir emojiye ait. Başka bir ad seç.",
+    "An emoji already has this name. Choose another.",
+  ],
+  "emoji.badFile": [
+    "Bu resim açılamadı. Başka bir resim dene.",
+    "This picture can’t be used. Try another one.",
+  ],
   "chat.title": ["Sohbet", "Chat"],
   "chat.close": ["Sohbeti kapat", "Close chat"],
   "chat.empty": [

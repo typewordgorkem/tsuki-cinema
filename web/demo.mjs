@@ -31,7 +31,7 @@ label($("mode"), "demo.note");
 label($("chatEmpty"), "demo.note");
 label($("change"), "demo.list");
 const noSend = () => {};
-chat(noSend, noSend);
+chat(noSend, noSend, () => ({ name: "Luna", avatar: 0 }));
 reactions(noSend);
 const film = $("film"),
   picker = $("picker"),

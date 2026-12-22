@@ -297,6 +297,7 @@ function drop(id) {
   p.rtc.close();
   p.tile.remove();
   player?.left(id);
+  talk?.left(id);
   if (!peers.size) player?.offline();
   tune();
   refresh();
@@ -353,6 +354,7 @@ function join(id, initiator, iceServers) {
   if (id === "host") for (let i = 0; i < 5; i++) setTimeout(ping, 300 * i);
   // The room hears about a newcomer only after the profile is chosen.
   if (you.ready) send({ profile: you.me, to: id });
+  talk.greet(id);
   player?.online();
 }
 function clear() {
@@ -489,7 +491,7 @@ onLang(() => {
   status(...said);
 });
 const emote = reactions(send);
-const talk = chat(send, toast);
+const talk = chat(send, toast, () => you.me);
 // The host keeps one unguessable stream path, so OBS is set up only once;
 // guests learn it when the host starts the stream.
 let obs = host && localStorage.getItem("tsuki-obs");
@@ -573,7 +575,7 @@ room = await connect(secret, host, {
     }
     const name = title(p);
     emote.receive(m, name, from);
-    talk.receive(m, name, from);
+    talk.receive(m, name, from, p.profile?.avatar);
     player?.receive(m, from, name);
   },
   offline() {
