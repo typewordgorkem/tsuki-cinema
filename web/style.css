@@ -4056,3 +4056,9 @@ html:root #boardBar #drawColors button[aria-pressed="true"]::before {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
+/* A small screen always has the cameras under the film. */
+@media (max-width: 680px), (max-height: 520px) {
+  html:root #menu :is(#viewTop, #viewGrid) {
+    display: none;
+  }
+}

@@ -285,12 +285,12 @@ const D = {
     "Open Sound to adjust the video and each person separately. The video gets quieter while someone talks, and you can turn that off there. When someone shares a file or screen, you can turn it up to twice as loud. Only you hear these changes.",
   ],
   "help.view": [
-    "Tam ekranda kameralar da görünür. Kameraları filmin yanına almak için “Daha fazla”yı aç.",
-    "Cameras stay in view in full screen. To move them beside the film, open More.",
+    "Kameraların yerini ve boyutunu “Daha fazla” menüsünden seç. Oradan videonun üstüne çizim yapıp not da yazabilirsin. Tam ekranda kameralar da görünür.",
+    "Choose where the cameras are and how big under More. You can also draw and write notes on the video there. Cameras stay in view in full screen.",
   ],
   "help.film": [
-    "Herkes videoyu duraklatabilir, sarabilir ve sıraya video ekleyip oy verebilir. Oynatma hızı “Daha fazla” menüsünde ve herkes için değişir. Filmi değiştirmek için ev sahibinin onayı gerekir.",
-    "Anyone can pause, seek, add to the queue and vote on it. Playback speed is under More and changes for everyone. Guests need the host’s approval to replace the current film.",
+    "Herkes videoyu duraklatabilir, sarabilir ve sıraya video ekleyip oy verebilir. Oynatma hızı “Daha fazla” menüsünde ve herkes için değişir. Bir davetli filmi değiştirmek isterse odadakiler oylar, yarısından fazlası evet derse açılır.",
+    "Anyone can pause, seek, add to the queue and vote on it. Playback speed is under More and changes for everyone. When a guest wants to replace the current film, the room votes and more than half must say yes.",
   ],
   "help.castTitle": ["Ekran paylaş", "Share screen"],
   "help.cast": [

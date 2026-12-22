@@ -25,7 +25,7 @@ Click **?** for help. Use the header to change the language and theme. Tsuki rem
 
 ### Playback and queue
 
-Everyone can play, pause and seek a supported movie. Open **Choose a film** and use **Add to queue** to append a video link without interrupting playback. The queue shows who added each video. Everyone can vote, and a vote moves a video past those with fewer votes. The host can also reorder, remove or play entries. When a movie ends, the next entry starts after five seconds. Anyone can start it sooner or hold it.
+Everyone can play, pause and seek a supported movie. Open **Choose a film** and use **Add to queue** to append a video link without interrupting playback. The queue shows who added each video. Everyone can vote, and a vote moves a video past those with fewer votes. The host can also reorder, remove or play entries. When a movie ends and one video is waiting, it starts after five seconds. With several waiting and guests in the room, everyone votes for 15 seconds and the winner plays. Anyone can start the next video sooner or hold it.
 
 Change the playback speed for everyone under **More**. It works for YouTube, direct links and local files, not for Vimeo or Twitch.
 
@@ -33,13 +33,33 @@ Paste a link anywhere in the room to open it. When a video ends, the end screen 
 
 Click the Tsuki logo to go back to the home screen. The host closes the film for everyone and keeps the room open. A guest leaves the room. Tsuki asks first in both cases. When the host leaves, the room closes and guests are told.
 
-When a guest wants to replace a playing title, the host can accept or decline. A screen share still needs the guest to select a source in the browser. Canceling leaves the movie running. When the share stops, the room returns to the paused movie with its captions and queue. Live streams have no fixed return position. A local file needs its sender to stay in the room. Separate provider tabs need Tsuki Sync for automatic pause and seek.
+When a guest wants to replace a playing title, the room votes. The person asking counts as a yes, and more than half of the room must agree. Otherwise the current video stays. The host decides about screen shares. A screen share still needs the guest to select a source in the browser. Canceling leaves the movie running. When the share stops, the room returns to the paused movie with its captions and queue. Live streams have no fixed return position. A local file needs its sender to stay in the room. Separate provider tabs need Tsuki Sync for automatic pause and seek.
 
 For direct links, the host can add SRT or WebVTT captions up to 600 KB. For a local file, the sender can add them. Each viewer can hide captions or adjust their timing in half-second steps.
 
 ### Arrange your view
 
-Start a movie to expand the stage. Open chat, or choose **More → Show cameras beside the film**, to make room alongside it on desktop. Point at the cameras to move them to another corner or resize them. Your layout stays on your device. On a narrow screen, cameras sit below the movie.
+Start a movie to expand the stage. Under **More → Cameras**, put the cameras over the video, in a row on top, beside it or in a grid, or hide them. The slider there sets their size, also when nothing is playing. While the cameras are over the video, point at them to move them to another corner. Your layout stays on your device. On a narrow screen, cameras sit below the movie.
+
+**More → Show the video in a small window** keeps the film in a corner while you use other windows. YouTube and other embedded players shrink inside the page instead, and you can drag them.
+
+Choose a **Camera effect** in **More → Choose mic and camera** to blur your background or add a filter. It runs on your device before anything is sent. If your computer is too slow for the blur, the camera turns off so your room stays hidden.
+
+### Draw and write notes
+
+**More → Draw and write notes** puts a board over the video with free space at the edges. Everyone sees your marks at the same place in the picture, unless you clear **Everyone sees it**. You can clear your own marks, and the host can clear all of them.
+
+### Chat
+
+Links in messages open in a new tab. Pick emoji from the smiley or type a name such as `:heart:`. You can add your own small pictures as emotes. Messages starting with `!` are commands.
+
+| Command                          | Action                                                          |
+| -------------------------------- | --------------------------------------------------------------- |
+| `!youtube <link>`                | Open a YouTube video, or ask the room when something is playing |
+| `!play <link>`                   | The same for any supported link                                 |
+| `!queue <link>`                  | Add a video to the queue                                        |
+| `!skip`, `!stop`, `!kick <name>` | For the host only                                               |
+| `!clear`, `!help`                | Empty your chat view, list the commands                         |
 
 Use **Sound** to adjust each person separately from the movie, even in full screen. The settings affect only what you hear, and this tab remembers them. A green ring marks whoever is talking, and the movie gets quieter while a guest or the host speaks. Turn that off with the checkbox in **Sound**. The slider also drives YouTube, Vimeo and Twitch players. A file, screen or stream that someone shares can go up to 200%. Adjust a film in a linked tab from that tab. Some phones only allow the device volume buttons for videos that play directly.
 
@@ -134,7 +154,7 @@ Search in the room is optional and needs a [YouTube Data API](https://developers
 
 ## Privacy and connections
 
-The invitation key is in the URL fragment. Keep the link private. The host can remove a participant, but someone who still has the link can reload and rejoin. Use **Invite → Change the link** to invalidate the old invitation.
+The invitation key is in the URL fragment. Keep the link private. The host can remove a participant, but someone who still has the link can reload and rejoin. Use **Invite → Change the link** to invalidate the old invitation. The host can also set a room password there. New arrivals must enter it, and people already in the room stay.
 
 Live rooms use the signaling service on the same origin. The Pages demo has no signaling client. WebRTC may use third-party STUN or TURN infrastructure. Direct connections can expose IP addresses to other participants. Embedded players contact their providers. Tsuki does not record calls or store chat history. If Safari cannot connect on a local network, try granting microphone access.
 
@@ -161,10 +181,16 @@ node tests/cast.cjs
 node tests/platform.cjs
 node tests/pip.cjs
 node tests/latency.cjs
+node tests/chat.cjs
+node tests/ending.cjs
+node tests/effects.cjs
 MOVIE=/tmp/movie.webm node tests/room-controls.cjs
 MOVIE=/tmp/movie.webm node tests/play.cjs
 MOVIE=/tmp/movie.webm node tests/together.cjs
 MOVIE=/tmp/movie.webm node tests/layout.cjs
+MOVIE=/tmp/movie.webm node tests/access.cjs
+MOVIE=/tmp/movie.webm node tests/views.cjs
+MOVIE=/tmp/movie.webm node tests/board.cjs
 MOVIE=/tmp/movie.webm node tests/sync.cjs
 MOVIE=/tmp/movie.webm node tests/extension.cjs
 ```
@@ -174,3 +200,7 @@ Run `node tests/network.cjs` to measure synthetic microphone tones and chat deli
 Live provider tests need internet access. Run `node tests/youtube.cjs`, `node tests/quality.cjs` and `node tests/embeds.cjs` (Google Chrome required for the last one). The OBS test in `tests/studio.cjs` needs FFmpeg, MediaMTX and a server started with `MEDIA_URL`. The synthetic motion test in `tests/motion.cjs` also accepts `HEIGHT=720`.
 
 After changing the extension, run `python3 scripts/extension.py` to rebuild the download before running `npm test`. The PeerJS browser bundle and [license](vendor/peerjs.LICENSE) are in `vendor/`.
+
+## License
+
+Tsuki is open source under the [Apache License 2.0](LICENSE). You may use, change and share it, also commercially. If you distribute it or something built from it, you must keep the copyright notices and include the [NOTICE](NOTICE) file, which credits this project and links to it.

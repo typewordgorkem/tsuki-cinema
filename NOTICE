@@ -1,0 +1,10 @@
+Tsuki
+Copyright 2026 typewordgorkem
+https://github.com/typewordgorkem/tsuki-cinema
+
+This product includes software developed by typewordgorkem for the Tsuki
+project (https://github.com/typewordgorkem/tsuki-cinema).
+
+Third-party parts keep their own licenses:
+- PeerJS, MIT License (vendor/peerjs.LICENSE)
+- MediaPipe Selfie Segmentation, Apache License 2.0
