@@ -1,12 +1,12 @@
 # Tsuki 🌙
 
-[Try the demo](https://typewordgorkem.github.io/tsuki-cinema/) · [Download Tsuki Sync](https://github.com/typewordgorkem/tsuki-cinema/releases/latest) · [Browser checks](https://github.com/typewordgorkem/tsuki-cinema/actions/workflows/test.yml)
+[Open Tsuki](https://tsuki.gorkemagkurt.workers.dev/) · [Download Tsuki Sync](https://github.com/typewordgorkem/tsuki-cinema/releases/latest) · [Browser checks](https://github.com/typewordgorkem/tsuki-cinema/actions/workflows/test.yml)
 
-Watch a film or share a game with up to four guests. Video calls, chat and reactions stay in the room. The public demo uses a local sample clip and simulated participants. It never joins a live room, requests device access or sends chat messages to a server. For a real session, use a private invitation or [run Tsuki](#self-hosting).
+Watch a film or share a game with up to four guests. Video calls, chat and reactions stay in the room. [Open Tsuki](https://tsuki.gorkemagkurt.workers.dev/) to start a private room in your browser, or [run it yourself](#self-hosting).
 
 ## Start a watch party
 
-1. Open your Tsuki server, choose a nickname and avatar, then click **Invite friends**. Pick **Mic** or **Camera** first if you want them on when you join. Send the private link to your guests. Your room keeps the same link in this browser, so guests can use it again next time. On devices with a share menu, **Send with an app** passes it on directly.
+1. Open [Tsuki](https://tsuki.gorkemagkurt.workers.dev/) or your own server, choose a nickname and avatar, then click **Invite friends**. Pick **Mic** or **Camera** first if you want them on when you join. Send the private link to your guests. Your room keeps the same link in this browser, so guests can use it again next time. On devices with a share menu, **Send with an app** passes it on directly.
 2. Keep the host tab open. Reloading it closes the room for a moment, so the browser asks first. Guests return with **Join the room again**. A second host tab gets a temporary room. A guest can reload at any time and the share continues. A guest’s microphone and camera come back on if they were on before the reload.
 3. Click **Choose a film**, paste a link and select **Watch together**. If the browser blocks playback with sound, click play once in that browser.
 
@@ -157,7 +157,7 @@ Search in the room is optional and needs a [YouTube Data API](https://developers
 
 The invitation key is in the URL fragment. Keep the link private. The host can remove a participant, but someone who still has the link can reload and rejoin. Use **Invite → Change the link** to invalidate the old invitation. The host can also set a room password there. New arrivals must enter it, and people already in the room stay.
 
-Live rooms use the signaling service on the same origin. The Pages demo has no signaling client. WebRTC may use third-party STUN or TURN infrastructure. Direct connections can expose IP addresses to other participants. Embedded players contact their providers. Tsuki does not record calls or store chat history. If Safari cannot connect on a local network, try granting microphone access.
+Live rooms use the signaling service on the same origin. WebRTC may use third-party STUN or TURN infrastructure. Direct connections can expose IP addresses to other participants. Embedded players contact their providers. Tsuki does not record calls or store chat history. If Safari cannot connect on a local network, try granting microphone access.
 
 ## Development
 
@@ -171,7 +171,6 @@ npm start
 Run browser checks in a second terminal. See [the workflow](.github/workflows/test.yml) for the sample WebM, TURN and MediaMTX setup.
 
 ```sh
-./scripts/site.sh && node tests/demo.cjs
 npm run test:rtc
 node tests/ui.cjs
 WEBKIT=1 node tests/ui.cjs

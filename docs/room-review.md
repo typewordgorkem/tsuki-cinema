@@ -27,7 +27,7 @@ The sender reduced picture quality to protect speech. The second run reported 18
 
 | Reproduction | Impact | Check |
 |---|---|---|
-| Toggle the theme on a phone or on Pages | The room kept the night scene and the preview lacked the day asset | Load and decode both images in the built demo and verify the selected scene at six phone sizes. |
+| Toggle the theme on a phone | The room kept the night scene | Verify the selected scene at six phone sizes. |
 | Open the room in full screen and turn on cameras | Small screens could hide cameras or clip the toolbar | Check both cameras, chat and controls in two and five-seat sessions, including 320×568 and 568×320. |
 | Lower a guest’s voice, then turn up the shared file | Audio controls were tied to visible camera tiles. The M shortcut skipped remote files | Check both browsers’ levels and mute state for a shared file and a direct video. |
 | Simulate a browser that ignores volume changes | Sliders could move without changing sound | Verify separate Web Audio gain nodes for received tracks, and device volume guidance for direct videos. |

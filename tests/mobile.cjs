@@ -1,10 +1,8 @@
-// Test the published preview layout, including narrow iOS-style viewports.
+// The room on phone-sized screens, in both languages and themes.
 const { chromium, webkit } = require("playwright");
-const express = require("express");
 const assert = require("node:assert/strict");
 
 (async () => {
-  const server = express().use(express.static("_site")).listen(0, "127.0.0.1");
   const browser = await (process.env.WEBKIT ? webkit : chromium).launch();
   try {
     const page = await browser.newPage({
@@ -13,10 +11,15 @@ const assert = require("node:assert/strict");
       hasTouch: true,
       colorScheme: "dark",
     });
-    const base =
-      process.env.DEMO || "http://127.0.0.1:" + server.address().port + "/";
-    await page.goto(base);
-    await page.waitForSelector("body.online");
+    page.setDefaultTimeout(15000);
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "tsuki-profile",
+        JSON.stringify({ name: "Ay", avatar: 1 }),
+      ),
+    );
+    await page.goto(process.env.BASE || "http://127.0.0.1:8374/");
+    await page.waitForSelector("#friends:not([hidden])");
     for (const [width, height] of [
       [320, 568],
       [375, 667],
@@ -32,37 +35,45 @@ const assert = require("node:assert/strict");
           .evaluate((el) => getComputedStyle(el).backgroundImage);
         assert(scene.includes(lang === "tr" ? "harbor.svg" : "day.svg"), scene);
         const result = await page.evaluate(() => {
-          const rect = (s) => document.querySelector(s).getBoundingClientRect();
-          const buttons = [...document.querySelectorAll("nav button")]
+          const boxes = [...document.querySelectorAll("nav button")]
             .map((b) => b.getBoundingClientRect())
             .filter((b) => b.width);
-          const people = rect("#people");
           return {
             language: document.documentElement.lang,
             fits:
               document.documentElement.scrollWidth <= innerWidth &&
-              rect("nav").bottom <= innerHeight + 1,
-            row:
-              buttons.length === 5 &&
-              buttons.every(
-                (b, i) =>
-                  b.width >= 39 &&
-                  b.height >= 39 &&
-                  Math.abs(b.y - buttons[0].y) < 3 &&
-                  b.right <= innerWidth &&
-                  (!i || b.left >= buttons[i - 1].right),
-              ),
-            aligned:
-              Math.abs(rect("#waiting").right - people.right) < 2 &&
-              Math.abs(rect("#own").left - people.left) < 2,
-            note:
-              !matchMedia("(orientation:portrait)").matches ||
-              rect("#mode").height > 0,
+              document.querySelector("nav").getBoundingClientRect().bottom <=
+                innerHeight + 1,
+            enough: boxes.length >= 9,
+            reachable: boxes.every(
+              (b) =>
+                b.width >= 34 &&
+                b.height >= 34 &&
+                b.left >= 0 &&
+                b.right <= innerWidth,
+            ),
+            apart: boxes.every((a, i) =>
+              boxes
+                .slice(i + 1)
+                .every(
+                  (b) =>
+                    a.right <= b.left + 1 ||
+                    b.right <= a.left + 1 ||
+                    a.bottom <= b.top + 1 ||
+                    b.bottom <= a.top + 1,
+                ),
+            ),
           };
         });
         assert.deepEqual(
           result,
-          { language: lang, fits: true, row: true, aligned: true, note: true },
+          {
+            language: lang,
+            fits: true,
+            enough: true,
+            reachable: true,
+            apart: true,
+          },
           JSON.stringify({ width, height, result }),
         );
         await page.click("#lang");
@@ -75,9 +86,11 @@ const assert = require("node:assert/strict");
     await page.tap("#chatClose");
     await page.tap("#change");
     await page.waitForSelector("#picker[open]");
-    console.log("Phone preview passed in both languages and themes");
+    console.log("Phone room passed in both languages and themes");
   } finally {
     await browser.close();
-    server.close();
   }
-})();
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

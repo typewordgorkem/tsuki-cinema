@@ -32,7 +32,6 @@ try {
   size.value = width;
   if (at?.length === 2 && at.every((v) => v >= 0 && v <= 1)) spot = at;
 } catch {}
-// The preview page moves its base address into a version folder.
 $("home").href = location.pathname;
 // Cameras over the film keep their shape: when they would not all fit above
 // the player's own buttons, the whole strip gets smaller, not flatter.

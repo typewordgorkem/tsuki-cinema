@@ -1538,16 +1538,6 @@ dialog h3 {
   margin: 4px 8px 0 0;
   padding: 10px 16px;
 }
-.demoRow {
-  display: flex;
-  gap: 8px;
-  margin-block: 10px;
-}
-.demoRow button {
-  flex: 1;
-  padding: 4px;
-  font-size: 13px;
-}
 
 /* Screening room */
 :root {
@@ -2101,69 +2091,6 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   transform: translateX(50%);
 }
 
-/* On phones the preview has just five actions. Keep them in a single row. */
-@media (max-width: 840px), (max-height: 520px) {
-  [data-tsuki="demo"] body > header {
-    height: 64px;
-    padding: 0;
-    gap: 8px;
-  }
-  [data-tsuki="demo"] .brand {
-    font-size: 21px;
-    margin: 0;
-  }
-  [data-tsuki="demo"] #status {
-    position: static;
-    margin: 0 auto 0 2px;
-    padding: 4px 9px;
-    border: var(--border);
-    border-radius: 20px;
-    font-size: 12px;
-  }
-  [data-tsuki="demo"] #status::before {
-    margin-right: 5px;
-  }
-  [data-tsuki="demo"] nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 7px;
-  }
-  [data-tsuki="demo"] nav :is(.right, .tools) {
-    display: contents;
-  }
-  [data-tsuki="demo"] nav :is(button, #participants, #wide) {
-    flex: none;
-    height: 44px;
-    width: 44px;
-    padding: 0;
-    color: inherit;
-  }
-  [data-tsuki="demo"] nav #change {
-    font-size: 14px;
-    gap: 6px;
-    width: auto;
-    padding: 0 10px;
-    background: var(--well);
-  }
-  [data-tsuki="demo"] #change svg {
-    display: block;
-  }
-  [data-tsuki="demo"]
-    nav
-    button:is([aria-pressed="true"], [aria-expanded="true"]) {
-    color: #23150e;
-  }
-  [data-tsuki="demo"] footer #mode {
-    display: block;
-    text-align: center;
-    width: 100%;
-    line-height: 1.5;
-  }
-  [data-tsuki="demo"] footer {
-    padding: 14px 0 max(14px, env(safe-area-inset-bottom));
-  }
-}
 @media (max-width: 560px) {
   #chatText,
   dialog input:not([type="range"]),
@@ -2188,27 +2115,7 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     background-position: center;
   }
 }
-@media (max-width: 360px) {
-  [data-tsuki="demo"] nav #change {
-    font-size: 12px;
-    padding: 0 5px;
-  }
-  [data-tsuki="demo"] nav {
-    padding: 5px;
-  }
-  [data-tsuki="demo"] nav :is(button, #participants, #wide) {
-    width: 40px;
-  }
-}
 @media (orientation: landscape) and (max-height: 520px) {
-  [data-tsuki="demo"] body > header {
-    height: 44px;
-  }
-  [data-tsuki="demo"] nav {
-    padding: 3px 10px;
-    justify-content: center;
-    gap: clamp(10px, 4vw, 36px);
-  }
   main #dock,
   main.pinned #dock {
     grid-row: 1;
@@ -2231,9 +2138,6 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     height: auto;
   }
   main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden]) #dock {
-    display: none;
-  }
-  [data-tsuki="demo"] body footer {
     display: none;
   }
 }
@@ -2272,9 +2176,6 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     max-width: 92vw;
     overflow-wrap: anywhere;
   }
-}
-[data-tsuki="demo"] body.expanded > :is(header, footer) {
-  display: none;
 }
 
 /* Audio controls stay inside the fullscreen element, independent of camera visibility. */
@@ -2660,7 +2561,7 @@ html:root #menu button[aria-pressed="true"] {
   }
 }
 @media (max-width: 680px) and (orientation: portrait) {
-  html:root:not([data-tsuki="demo"]) nav {
+  html:root[data-tsuki="room"] nav {
     grid-template-columns: 1fr 1fr;
     .tools {
       grid-row: 1;

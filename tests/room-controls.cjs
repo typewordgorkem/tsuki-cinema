@@ -3,7 +3,7 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const movie = process.env.MOVIE || "web/harbor.webm";
+const movie = process.env.MOVIE || "tests/harbor.webm";
 const url = "https://video.example/watch.webm";
 
 async function reachable(page, selector) {

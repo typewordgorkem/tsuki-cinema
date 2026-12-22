@@ -87,13 +87,6 @@ const D = {
     "Drag. Near a corner it snaps in place",
   ],
   "layout.size": ["Kamera boyutu", "Camera size"],
-  "demo.list": ["Sıra", "Queue"],
-  "demo.note": [
-    "Demo · Mesajlarını yalnızca sen görürsün",
-    "Demo · Only you can see your messages",
-  ],
-  "demo.queue": ["Sıradakiler", "Up next"],
-  "demo.empty": ["Sıra boş", "Queue is empty"],
   "request.allow": ["İzin ver", "Allow"],
   "request.reject": ["Reddet", "Decline"],
   "request.wait": [

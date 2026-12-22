@@ -38,8 +38,6 @@ jobs:
           trap 'kill "$server_pid" ${relay_pid:-} || true' EXIT
           curl --retry 10 --retry-connrefused -fsS http://127.0.0.1:8374/
           kill -0 "$relay_pid" || { cat "$RUNNER_TEMP/turn.log"; exit 1; }
-          ./scripts/site.sh
-          node tests/demo.cjs
           node tests/mobile.cjs
           WEBKIT=1 node tests/mobile.cjs
           npm run test:rtc
@@ -76,11 +74,3 @@ jobs:
             /tmp/mediamtx deploy/macos/mediamtx.yml &
             node tests/studio.cjs
           fi
-  pages:
-    needs: browser
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    uses: ./.github/workflows/pages.yml
