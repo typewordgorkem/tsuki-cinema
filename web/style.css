@@ -3,6 +3,7 @@
 }
 :root {
   --scene: url(harbor.svg);
+  --pad: clamp(10px, 2vw, 40px);
   color-scheme: dark;
   --peach: #ffb6ae;
   --dim: #a6a3b4;
@@ -15,8 +16,6 @@
 }
 body {
   margin: 0 auto;
-  /* Large screens grow the stage until it fills the height. */
-  max-width: max(1540px, calc((100svh - 290px) * 2.31 + 10vw));
   padding: 0 5vw;
   background: radial-gradient(ellipse at 34% 20%, #211b2b88, transparent 70%);
   min-height: 100svh;
@@ -166,12 +165,6 @@ aside {
   grid-auto-rows: 1fr;
   gap: 16px;
   min-height: 0;
-}
-[data-people="3"] aside,
-[data-people="4"] aside,
-[data-people="5"] aside {
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
 }
 .tile {
   display: grid;
@@ -423,20 +416,6 @@ body.expanded {
     grid-template-columns: 1fr;
     gap: 12px;
   }
-  aside,
-  [data-people] aside {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: calc(50% - 6px);
-    overflow-x: auto;
-    height: min(28vh, 35vw);
-    gap: 12px;
-  }
-  [data-people="3"] aside,
-  [data-people="4"] aside,
-  [data-people="5"] aside {
-    grid-auto-columns: 42%;
-  }
   h1 {
     font-size: 8vw;
   }
@@ -515,17 +494,6 @@ body.expanded {
   }
   main {
     grid-template-columns: 3.34fr 1fr;
-    margin: auto;
-    max-width: 185vh;
-    gap: 6px;
-  }
-  aside,
-  [data-people] aside {
-    height: auto;
-    grid-template-columns: 1fr;
-    grid-auto-flow: row;
-    grid-auto-rows: calc(50% - 3px);
-    overflow-y: auto;
     gap: 6px;
   }
   h1 {
@@ -1097,21 +1065,6 @@ footer > span:nth-child(2) {
     width: auto;
   }
 }
-[data-people="3"] .tile > span,
-[data-people="4"] .tile > span,
-[data-people="5"] .tile > span {
-  top: 10px;
-  bottom: auto;
-  left: 10px;
-  right: auto;
-}
-[data-people="3"] .tile label,
-[data-people="4"] .tile label,
-[data-people="5"] .tile label {
-  left: 8px;
-  bottom: 8px;
-  max-width: calc(100% - 16px);
-}
 .note {
   color: #ffd6a0;
 }
@@ -1381,17 +1334,8 @@ dialog h3 {
 
 /* Keep the controls in view on laptops and use spare height on taller screens. */
 @media (min-width: 841px) and (min-height: 521px) {
-  body:not(.expanded) {
-    max-width: max(980px, calc((100svh - 204px) * 2.31 + 10vw));
-  }
-  body:not(.expanded):has(#guide:not([hidden])) {
-    max-width: max(980px, calc((100svh - 290px) * 2.31 + 10vw));
-  }
   body > header {
     height: clamp(76px, 10svh, 104px);
-  }
-  #stage:has(#welcome:not([hidden])) {
-    min-height: min(57svh, 60vw);
   }
 }
 @media (max-width: 680px) {
@@ -1577,9 +1521,11 @@ dialog h3 {
 }
 body:has(main),
 .light body:has(main) {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
   background: none;
-  padding: 0 clamp(10px, 3vw, 64px);
-  max-width: 1880px;
+  padding: 0 var(--pad) clamp(8px, 1.8svh, 22px);
 }
 .brand {
   font-size: 26px;
@@ -1661,24 +1607,25 @@ dialog :is(input:not([type="range"]), select),
 }
 main {
   position: relative;
-  grid-template-columns: minmax(0, 1fr) clamp(
-      252px,
-      calc(var(--camera) + 80px),
-      30vw
-    );
+  /* What a 16:9 film leaves free goes to the people beside it. */
+  --side: clamp(
+    250px,
+    max(17vw, 100vw - 2 * var(--pad) - 14px - (100svh - 190px) * 16 / 9) *
+      var(--zoom, 1),
+    30vw
+  );
+  grid-template-columns: minmax(0, 1fr) var(--side);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 14px;
-  grid-template-rows: auto auto;
+  flex: 1;
+  min-height: 0;
 }
 main #stage {
-  height: clamp(390px, calc(100svh - 214px), 69vw);
+  height: 100%;
   aspect-ratio: auto;
   min-height: 0;
   border-radius: 22px;
   background: #08090d;
-}
-body:has(#guide:not([hidden])) main:not(:fullscreen) #stage {
-  height: clamp(365px, calc(100svh - 306px), 58vw);
-  min-height: 0;
 }
 #stage #welcome {
   color: white;
@@ -1690,7 +1637,7 @@ body:has(#guide:not([hidden])) main:not(:fullscreen) #stage {
   color: #ffc099;
 }
 #welcome h1 {
-  font: 680 clamp(46px, 5.4vw, 98px)/1.02 system-ui;
+  font: 680 clamp(46px, 5.4vw, 132px)/1.02 system-ui;
   letter-spacing: -0.035em;
   word-spacing: 0.055em;
 }
@@ -1829,7 +1776,7 @@ main.noTiles:has(#chat[hidden]) #dock {
 #chatForm input {
   min-width: 0;
 }
-@media (min-width: 841px), (orientation: landscape) and (min-width: 681px) {
+@media (orientation: landscape) and (min-width: 681px) {
   main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #dock {
     position: absolute;
     z-index: 5;
@@ -1924,55 +1871,20 @@ main.noTiles:has(#chat[hidden]) #dock {
     margin: 0;
   }
 }
-@media (max-width: 840px) and (orientation: portrait), (max-width: 680px) {
+@media (orientation: portrait), (max-width: 680px) {
   main,
   main.pinned {
     grid-template-columns: minmax(0, 1fr);
     gap: 9px;
   }
-  main #stage,
-  body:has(#guide:not([hidden])) main #stage {
-    height: auto;
-    aspect-ratio: 16/9;
-  }
-  main #stage:has(#welcome:not([hidden])) {
-    aspect-ratio: 1.36;
-  }
   #welcome h1 {
     font-size: min(9.4vw, 56px);
     line-height: 1.08;
   }
-  #dock {
-    grid-row: 2;
-    grid-column: 1;
-    height: auto;
-    min-height: 0;
-  }
-  #dock #people,
-  body[data-people] #dock #people {
-    display: grid;
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: calc((100% - 8px) / 2);
-    height: clamp(108px, calc(var(--camera) * 0.62), 190px);
-    grid-auto-rows: 100%;
-    flex: none;
-    overflow: auto;
-  }
   #people .tile {
     min-width: 0;
   }
-  main.pinned #dock #people,
-  body[data-people] main.pinned #dock #people {
-    grid-auto-columns: min(85%, max(calc((100% - 8px) / 2), var(--camera)));
-  }
-  #dock #chat {
-    flex: none;
-    height: clamp(190px, 34dvh, 360px);
-  }
-  #dock:has(#chat:not([hidden])) :is(#people, #cameraTools),
-  #moveTiles,
-  main:not(.pinned) #cameraTools {
+  #cameraTools {
     display: none !important;
   }
   main:has(#welcome[hidden]):not(.pinned):not(:has(.tile video.show)):has(
@@ -2035,11 +1947,6 @@ main.noTiles:has(#chat[hidden]) #dock {
     gap: 6px;
     grid-template-columns: 1fr minmax(170px, 25%);
   }
-  main #stage,
-  body:has(#guide:not([hidden])) main #stage {
-    height: calc(100svh - 112px);
-    min-height: 180px;
-  }
   #welcome h1 {
     font-size: 9vh;
   }
@@ -2090,29 +1997,14 @@ main.noTiles:has(#chat[hidden]) #dock {
 #dock:has(#chat:not([hidden])) .peerTools {
   z-index: 2;
 }
-main:fullscreen #stage,
-.expanded main #stage {
-  height: calc(100dvh - 124px);
-}
-@media (min-width: 841px) {
-  body:not(.expanded):has(main) {
-    max-width: 1880px;
-  }
+@media (orientation: landscape) and (min-width: 681px) {
   main:has(#streamBar:not([hidden]))
     #dock:is([data-corner="0"], [data-corner="1"]) {
     top: 64px;
     max-height: calc(100% - 145px);
   }
 }
-@media (max-width: 840px) and (orientation: portrait) {
-  body main #stage:has(#welcome:not([hidden])) {
-    aspect-ratio: 1.4;
-  }
-}
 @media (orientation: landscape) and (max-height: 520px) {
-  body:has(#guide:not([hidden])) main #stage {
-    height: calc(100svh - 196px);
-  }
   #guide:not([hidden]) {
     margin-bottom: 4px;
     flex-direction: row;
@@ -2297,13 +2189,6 @@ main:fullscreen #stage,
   main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #dock {
     display: none;
   }
-  main #stage:has(#welcome:not([hidden])) {
-    aspect-ratio: auto;
-  }
-  main #stage,
-  body:has(#guide[hidden]) main #stage {
-    height: calc(100svh - 110px);
-  }
   [data-tsuki="demo"] body footer {
     display: none;
   }
@@ -2342,14 +2227,6 @@ main:fullscreen #stage,
     top: max(10px, env(safe-area-inset-top));
     max-width: 92vw;
     overflow-wrap: anywhere;
-  }
-  main:fullscreen #stage,
-  body.expanded main #stage {
-    height: calc(100dvh - 150px);
-  }
-  main:fullscreen:is(.pinned, :has(#chat:not([hidden]))) #stage,
-  body.expanded main:is(.pinned, :has(#chat:not([hidden]))) #stage {
-    height: auto;
   }
 }
 [data-tsuki="demo"] body.expanded > :is(header, footer) {
@@ -2434,6 +2311,9 @@ main:fullscreen #stage,
 .tile:is(:hover, :focus-within) .peerTools {
   pointer-events: auto;
 }
+body.expanded.expanded {
+  padding: 0;
+}
 body.expanded > header,
 body.expanded > footer {
   display: none;
@@ -2489,13 +2369,6 @@ main:fullscreen {
     max-height: none;
     height: 0;
   }
-  html[data-tsuki="room"] main:has(.tile video.show) #dock #people {
-    grid-auto-rows: minmax(86px, calc(50% - 4px));
-  }
-  html[data-tsuki="room"] main:fullscreen #stage,
-  html[data-tsuki="room"] body.expanded main #stage {
-    height: calc(100dvh - 70px);
-  }
 }
 #broadcast details {
   border-top: var(--border);
@@ -2522,22 +2395,12 @@ main:fullscreen {
   background: #742639;
   color: white;
 }
-@media (orientation: portrait) and (max-width: 840px) {
+@media (orientation: portrait) {
   :is(main:fullscreen, body.expanded main):not(.noTiles):has(
       #welcome[hidden]
     ):has(.tile video.show):has(#chat[hidden])
     #dock {
     display: flex;
-  }
-  :is(main:fullscreen, body.expanded main):not(.noTiles):has(
-      #welcome[hidden]
-    ):has(.tile video.show)
-    #stage {
-    height: auto;
-    aspect-ratio: 16/9;
-  }
-  :is(main:fullscreen, body.expanded main) #dock #people {
-    height: clamp(98px, 22dvh, 150px);
   }
 }
 
@@ -2585,7 +2448,6 @@ main.idle:has(iframe)::after {
 }
 @media (orientation: landscape) {
   html[data-tsuki="room"] main.idle.idle #stage {
-    height: 100dvh;
     border-radius: 0;
   }
 }
@@ -2646,32 +2508,8 @@ main {
 :is(main:fullscreen, body.expanded main) {
   --strip: calc(84dvh - 245px);
 }
-/* In a low tile the mic mark sits beside the name, not on it. */
-@media (min-width: 681px) {
-  :is([data-people="4"], [data-people="5"])
-    main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden])
-    .tile:has(video.show)
-    > span {
-    inset: auto 8px 8px auto;
-  }
-}
 main:has(:is(#subTools, #subs):not([hidden])) #dock[data-corner="3"] {
   max-height: calc(84% - 110px) !important;
-}
-/* On an upright phone everyone fits below the film without swiping. */
-@media (max-width: 840px) and (orientation: portrait) {
-  body:is([data-people="3"], [data-people="4"], [data-people="5"])
-    main:not(.pinned)
-    #dock
-    #people {
-    height: auto;
-    grid-auto-flow: row;
-    grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
-    grid-auto-rows: clamp(84px, 14svh, 130px);
-  }
-  body[data-people="4"] main:not(.pinned) #dock #people {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   html[data-tsuki="room"] main:has(.tile video.show) #dock #people {
@@ -2905,11 +2743,6 @@ html[data-tsuki="room"] body > footer {
     font-size: 10.5px;
   }
 }
-@media (max-width: 680px) and (min-height: 700px) and (orientation: portrait) {
-  html[data-tsuki="room"] main #stage:has(#welcome:not([hidden])) {
-    aspect-ratio: 1;
-  }
-}
 
 /* Cameras stay put while the full-screen controls come and go. */
 :is(main:fullscreen, body.expanded main) {
@@ -2933,7 +2766,7 @@ html[data-tsuki="room"] body > footer {
   #dock:has(#chat:not([hidden])) #people {
     flex: none;
     grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)) !important;
-    grid-auto-rows: 88px !important;
+    grid-auto-rows: clamp(88px, 15svh, 170px) !important;
   }
   #dock:has(#chat:not([hidden])) .tile {
     min-width: 0;
@@ -2982,9 +2815,6 @@ html:root #serviceLink {
 }
 /* Small phones, and phones with large text, keep both welcome buttons whole. */
 @media (max-width: 680px) and (orientation: portrait) {
-  html[data-tsuki="room"] main #stage:has(#welcome:not([hidden])) {
-    min-height: 340px;
-  }
   html:root nav :is(#change, #cast) svg {
     display: block;
   }
@@ -3004,7 +2834,7 @@ a.brand:focus-visible {
   outline-offset: 4px;
 }
 /* The strip over the film: one bar that belongs to the tiles in both themes. */
-@media (min-width: 841px), (orientation: landscape) and (min-width: 681px) {
+@media (orientation: landscape) and (min-width: 681px) {
   main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #cameraTools {
     gap: 4px;
     padding: 0 4px;
@@ -3097,8 +2927,7 @@ html:root #results li .add {
 }
 
 /* Cameras over the film: every picture 16:10, clear of the player's buttons. */
-@media (min-width: 681px) and (min-height: 521px) and (orientation: landscape),
-  (min-width: 841px) and (min-height: 521px) {
+@media (min-width: 681px) and (min-height: 521px) and (orientation: landscape) {
   html:root main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) {
     #dock:not(#main) {
       /* Both lines named, or the box would reach down over the toolbar. */
@@ -3141,18 +2970,6 @@ html:root #results li .add {
   }
   #stage:has(#subTools:not([hidden])) #streamBar {
     top: 98px;
-  }
-}
-/* A phone held sideways gives full screen to the film. */
-@media (orientation: landscape) and (max-height: 520px) {
-  html[data-tsuki="room"] main:fullscreen #stage:not(#main),
-  html[data-tsuki="room"] body.expanded main #stage:not(#main) {
-    height: calc(100dvh - 74px);
-  }
-  html[data-tsuki="room"]
-    :is(main:fullscreen, body.expanded main).idle
-    #stage:not(#main) {
-    height: 100dvh;
   }
 }
 ::placeholder {
@@ -3220,7 +3037,7 @@ html:root #results li .add {
   }
 }
 /* Rows without a picture stay one line high over the film. */
-@media (min-width: 681px) and (min-height: 521px) {
+@media (orientation: landscape) and (min-width: 681px) and (min-height: 521px) {
   html:root
     main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden])
     #people
@@ -3466,4 +3283,139 @@ main.idle #overChat #chatEmpty {
 .light #ended:has(#upNext:not([hidden])) #next {
   background: #fff;
   color: #2a2230;
+}
+
+/* The room fills the window: header, film and people, toolbar. */
+body > :not(main) {
+  flex: none;
+}
+main:has(#chat:not([hidden])) {
+  --side: clamp(300px, 24vw * var(--zoom, 1), 520px);
+}
+#welcome #lead {
+  text-wrap: balance;
+}
+@media (min-width: 1700px) {
+  #welcome #lead {
+    font-size: clamp(15px, 0.85vw, 20px);
+  }
+}
+#dock {
+  container: dock / inline-size;
+}
+/* Four or five faces share two columns once the side is wide enough. */
+@container dock (min-width: 400px) {
+  body:is([data-people="4"], [data-people="5"]) #people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body[data-people="5"] main:has(#chat[hidden]) #people .tile:first-child {
+    grid-column: 1 / -1;
+  }
+}
+/* Upright screens stack: the film on top, people or chat fill the rest. */
+@media (orientation: portrait), (max-width: 680px) and (min-height: 521px) {
+  main {
+    grid-template-rows: auto minmax(60px, 1fr) auto;
+  }
+  main #stage {
+    height: auto;
+    aspect-ratio: 16/9;
+  }
+  main #stage:has(:is(#welcome, #platformPanel):not([hidden])) {
+    height: clamp(270px, 44svh, 80vw);
+    aspect-ratio: auto;
+  }
+  main #dock {
+    container-type: size;
+    grid-area: 2 / 1;
+    height: auto;
+    min-height: 0;
+  }
+  main #dock #people {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(60px, 1fr);
+    min-height: 0;
+  }
+  body:is([data-people="3"], [data-people="5"])
+    main:has(#chat[hidden])
+    #people
+    .tile:first-child {
+    grid-column: 1 / -1;
+  }
+  @container dock (max-aspect-ratio: 5/4) {
+    body:not([data-people="3"], [data-people="4"], [data-people="5"])
+      main
+      #dock
+      #people {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* Nobody to show below: the film takes that room as well. */
+  main:has(#chat[hidden]):is(
+      .noTiles,
+      :has(#welcome[hidden]):not(.pinned):not(:has(.tile video.show))
+    ) {
+    grid-template-rows: minmax(0, 1fr) auto;
+    #stage {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    nav {
+      grid-row: 2;
+    }
+  }
+}
+/* A phone has no room for faces above the chat. */
+@media (max-width: 680px) and (min-height: 521px) {
+  #dock:has(#chat:not([hidden])) :is(#people, #cameraTools) {
+    display: none !important;
+  }
+  main:has(#chat:not([hidden])) {
+    #stage:has(#welcome:not([hidden])) {
+      height: clamp(180px, 32svh, 80vw);
+    }
+    :is(#lead, #welcome > small) {
+      display: none;
+    }
+  }
+}
+/* Low tiles have room for the name and the microphone, nothing else. */
+@media (orientation: landscape) and (max-height: 520px) {
+  html[data-tsuki="room"] body main #dock #people {
+    grid-auto-rows: minmax(0, 1fr) !important;
+    gap: 6px;
+  }
+  body:is([data-people="3"], [data-people="4"], [data-people="5"]) #people {
+    #ownEdit {
+      display: none;
+    }
+    .avatar {
+      height: 38px;
+      font-size: 20px;
+    }
+  }
+}
+@media (max-width: 680px) and (min-height: 521px) and (max-height: 640px) {
+  html:root :is(#lead, #welcome > small) {
+    display: none;
+  }
+  #people #ownEdit {
+    display: none;
+  }
+  #people .avatar {
+    height: 38px;
+    font-size: 20px;
+  }
+}
+/* Panels open where they are asked for and sit in the middle of the film. */
+#platformPanel {
+  align-content: safe center;
+}
+@media (orientation: landscape) and (min-width: 841px) {
+  #mixer {
+    left: calc(50% + 60px);
+    right: auto;
+    transform: translateX(-50%);
+  }
 }

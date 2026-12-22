@@ -59,6 +59,7 @@ jobs:
             MOVIE=/tmp/movie.webm node tests/play.cjs
             MOVIE=/tmp/movie.webm node tests/search.cjs
             MOVIE=/tmp/movie.webm node tests/together.cjs
+            MOVIE=/tmp/movie.webm node tests/layout.cjs
             MOVIE=/tmp/movie.webm node tests/edge.cjs
             MOVIE=/tmp/movie.webm node tests/recover.cjs
             MOVIE=/tmp/movie.webm node tests/sync.cjs

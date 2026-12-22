@@ -164,6 +164,7 @@ node tests/latency.cjs
 MOVIE=/tmp/movie.webm node tests/room-controls.cjs
 MOVIE=/tmp/movie.webm node tests/play.cjs
 MOVIE=/tmp/movie.webm node tests/together.cjs
+MOVIE=/tmp/movie.webm node tests/layout.cjs
 MOVIE=/tmp/movie.webm node tests/sync.cjs
 MOVIE=/tmp/movie.webm node tests/extension.cjs
 ```

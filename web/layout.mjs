@@ -28,13 +28,15 @@ function fit() {
     cams = document.querySelectorAll("#people .tile video.show").length,
     around = corner % 2 ? 205 : 140,
     room = $("stage").clientHeight - around - (all - cams) * 42 - cams * 8;
+  // The slider also widens the people's side of the room.
+  main.style.setProperty("--zoom", size.value / size.defaultValue);
   main.style.setProperty(
     "--tile",
     Math.round(
       Math.max(
         80,
         Math.min(
-          size.value,
+          size.value * Math.max(1, innerWidth / 1700),
           innerWidth * 0.3,
           cams ? (room / cams) * 1.6 : Infinity,
         ),
