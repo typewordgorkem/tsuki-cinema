@@ -40,6 +40,12 @@ docker run -d --name tsuki --restart unless-stopped --network tsuki \
   -e TURN_SECRET="$(cat "$conf/turn-secret")" \
   -e MEDIA_URL=http://tsuki-media:8889 "$@" \
   tsuki-cinema >/dev/null
+# A tunnel container that reaches the app through LAN_IP goes out and back in
+# through Docker Desktop, which stalls for seconds at a time. Where the internal
+# network "tsuki-tunnel" exists, the app answers at LAN_IP on it directly.
+if docker network inspect tsuki-tunnel >/dev/null 2>&1; then
+  docker network connect --ip "$LAN_IP" tsuki-tunnel tsuki
+fi
 
 docker run --rm -v "$repo/deploy/macos/turn:/src" -w /src \
   -e GOOS=darwin -e GOARCH=arm64 -e CGO_ENABLED=0 golang:1.25 \
