@@ -6,9 +6,11 @@ Watch a film or share a game with up to four guests. Video calls, chat and react
 
 ## Start a watch party
 
-1. Open your Tsuki server, choose a nickname and avatar, then click **Invite friends**. Pick **Mic** or **Camera** first if you want them on when you join. Send the private link to your guests. The homepage creates a separate room each time.
-2. Keep the host tab open. Reloading it closes the room, so the browser asks first and guests need a new invitation. A guest can reload at any time and the share continues. A guest’s microphone and camera come back on if they were on before the reload.
+1. Open your Tsuki server, choose a nickname and avatar, then click **Invite friends**. Pick **Mic** or **Camera** first if you want them on when you join. Send the private link to your guests. Your room keeps the same link in this browser, so guests can use it again next time. On devices with a share menu, **Send with an app** passes it on directly.
+2. Keep the host tab open. Reloading it closes the room for a moment, so the browser asks first. Guests return with **Join the room again**. A second host tab gets a temporary room. A guest can reload at any time and the share continues. A guest’s microphone and camera come back on if they were on before the reload.
 3. Click **Choose a film**, paste a link and select **Watch together**. If the browser blocks playback with sound, click play once in that browser.
+
+Use **Choose and test devices** before joining, or **More → Choose mic and camera** later, to pick devices and check the microphone level.
 
 Click **?** for help. Use the header to change the language and theme. Tsuki remembers those choices and your profile in this browser. Hover over a participant or tap their tile to set their volume.
 
@@ -23,7 +25,9 @@ Click **?** for help. Use the header to change the language and theme. Tsuki rem
 
 ### Playback and queue
 
-Everyone can play, pause and seek a supported movie. Open **Choose a film** and use **Add to queue** to append a video link without interrupting playback. The host can remove entries or play one right away. When a movie ends, the next entry starts for everyone.
+Everyone can play, pause and seek a supported movie. Open **Choose a film** and use **Add to queue** to append a video link without interrupting playback. The queue shows who added each video. Everyone can vote, and a vote moves a video past those with fewer votes. The host can also reorder, remove or play entries. When a movie ends, the next entry starts after five seconds. Anyone can start it sooner or hold it.
+
+Change the playback speed for everyone under **More**. It works for YouTube, direct links and local files, not for Vimeo or Twitch.
 
 Paste a link anywhere in the room to open it. When a video ends, the end screen leads straight to the next choice. A server with a YouTube key also searches YouTube by name inside the room (see [YouTube search](#youtube-search)).
 
@@ -37,9 +41,9 @@ For direct links, the host can add SRT or WebVTT captions up to 600 KB. For a lo
 
 Start a movie to expand the stage. Open chat, or choose **More → Show cameras beside the film**, to make room alongside it on desktop. Point at the cameras to move them to another corner or resize them. Your layout stays on your device. On a narrow screen, cameras sit below the movie.
 
-Use **Sound** to adjust each person separately from the movie, even in full screen. The settings affect only what you hear, and this tab remembers them. The slider also drives YouTube, Vimeo and Twitch players. A file, screen or stream that someone shares can go up to 200%. Adjust a film in a linked tab from that tab. Some phones only allow the device volume buttons for videos that play directly.
+Use **Sound** to adjust each person separately from the movie, even in full screen. The settings affect only what you hear, and this tab remembers them. A green ring marks whoever is talking, and the movie gets quieter while a guest or the host speaks. Turn that off with the checkbox in **Sound**. The slider also drives YouTube, Vimeo and Twitch players. A file, screen or stream that someone shares can go up to 200%. Adjust a film in a linked tab from that tab. Some phones only allow the device volume buttons for videos that play directly.
 
-Use **Full screen** to keep the room controls and cameras available. If someone’s camera is on, a player’s own full-screen button opens this view too. The controls disappear after three seconds without movement. Cameras stay in view.
+Use **Full screen** to keep the room controls and cameras available. If someone’s camera is on, a player’s own full-screen button opens this view too. The controls disappear after three seconds without movement. Cameras stay in view. On wide screens, the chat lies over the film in full screen.
 
 | Key          | Action                                            |
 | ------------ | ------------------------------------------------- |
@@ -130,7 +134,7 @@ Search in the room is optional and needs a [YouTube Data API](https://developers
 
 ## Privacy and connections
 
-The invitation key is in the URL fragment. Keep the link private. The host can remove a participant, but someone who still has the link can reload and rejoin. Create a new room to invalidate the old invitation.
+The invitation key is in the URL fragment. Keep the link private. The host can remove a participant, but someone who still has the link can reload and rejoin. Use **Invite → Change the link** to invalidate the old invitation.
 
 Live rooms use the signaling service on the same origin. The Pages demo has no signaling client. WebRTC may use third-party STUN or TURN infrastructure. Direct connections can expose IP addresses to other participants. Embedded players contact their providers. Tsuki does not record calls or store chat history. If Safari cannot connect on a local network, try granting microphone access.
 
@@ -159,6 +163,7 @@ node tests/pip.cjs
 node tests/latency.cjs
 MOVIE=/tmp/movie.webm node tests/room-controls.cjs
 MOVIE=/tmp/movie.webm node tests/play.cjs
+MOVIE=/tmp/movie.webm node tests/together.cjs
 MOVIE=/tmp/movie.webm node tests/sync.cjs
 MOVIE=/tmp/movie.webm node tests/extension.cjs
 ```
