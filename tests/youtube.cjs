@@ -106,6 +106,23 @@ const VIDEO =
       for (const [i, p] of pages.entries())
         await p.screenshot({ path: process.env.SHOTS + "yt" + i + ".png" });
 
+    // One speed for everyone, chosen in the room.
+    const speed = async (value) => {
+      await guests[0].click("#more");
+      await guests[0].selectOption("#speed", value);
+      await guests[0].keyboard.press("Escape");
+      for (let i = 0; i < 20; i++) {
+        const now = await Promise.all(
+          frames.map((f) => f.evaluate((v) => v.playbackRate)),
+        );
+        if (now.every((r) => r === Number(value))) return;
+        await h.waitForTimeout(400);
+      }
+      throw Error("speed " + value);
+    };
+    await speed("1.5");
+    await speed("1");
+
     // At the end, YouTube's suggestion grid is covered and replay works.
     await frames[0].evaluate((v) => (v.currentTime = v.duration - 1));
     await h.waitForSelector("#ended:not([hidden])");

@@ -36,6 +36,7 @@ export function createPlayer({
   host,
   link,
   self,
+  me,
   streamOf,
   clock,
   studio,
@@ -65,6 +66,10 @@ export function createPlayer({
     quality = "auto",
     heard = "auto",
     tuned = false,
+    // The speed everyone watches at, and when this player was last told one.
+    rate = 1,
+    paced = 1,
+    told = 0,
     feed;
   // Peers whose video is loading; everyone waits for them.
   const waiting = new Set();
@@ -187,23 +192,24 @@ export function createPlayer({
     send({
       sync: item.key,
       ...s,
+      rate,
       pulse,
       at: clock(),
       ...(host && item.kind === "youtube" && { quality }),
     });
   }
   const queue = [];
-  function enqueue(raw) {
+  function enqueue(raw, by = me()) {
     if (queue.length >= 40) {
       $("warning").textContent = t("queue.full");
       return false;
     }
     if (typeof raw !== "string" || raw.length > 4096) throw Error();
-    const entry = { ...source(raw), raw, key: token() };
+    const entry = { ...source(raw), raw, key: token(), by, votes: [] };
     if (host) {
       queue.push(entry);
       // Nothing is on after the last film, so the new one starts at once.
-      if (!ended.hidden) finish();
+      if (!ended.hidden && queue.length === 1) next();
       else broadcastQueue();
     } else send({ to: "host", enqueue: raw });
   }
@@ -211,54 +217,162 @@ export function createPlayer({
     showQueue();
     send({ queue });
   }
-
+  // Writes the best name known for a queued video into an element.
+  function named(entry, el) {
+    const { hostname, pathname } = new URL(entry.raw);
+    el.textContent =
+      hostname +
+      " · " +
+      (entry.kind === "video" ? pathname.split("/").pop() : entry.id);
+    if (entry.kind === "youtube")
+      titleOf(entry.id).then((name) => name && (el.textContent = name));
+  }
+  function move(entry, step) {
+    const from = queue.indexOf(entry),
+      to = from + step;
+    if (from < 0 || !queue[to]) return false;
+    [queue[from], queue[to]] = [queue[to], queue[from]];
+    return true;
+  }
+  // A vote lifts a video past those with fewer votes. The rest stay in the
+  // order the host gave them.
+  function vote(key, who) {
+    const entry = queue.find((e) => e.key === key);
+    if (!entry) return;
+    entry.votes = entry.votes.includes(who)
+      ? entry.votes.filter((id) => id !== who)
+      : [...entry.votes, who];
+    const votes = (step) =>
+      queue[queue.indexOf(entry) + step]?.votes.length ?? entry.votes.length;
+    while (votes(-1) < entry.votes.length) move(entry, -1);
+    while (votes(1) > entry.votes.length) move(entry, 1);
+    broadcastQueue();
+  }
   function showQueue() {
-    const list = $("queue");
+    const list = $("queue"),
+      { key, act } = document.activeElement?.dataset ?? {};
     list.hidden = $("queueTitle").hidden = !queue.length;
     list.replaceChildren();
-    for (const entry of queue) {
-      const row = document.createElement("li");
-      const title = document.createElement("span");
-      title.textContent =
-        new URL(entry.raw).hostname +
-        " · " +
-        (entry.kind === "video"
-          ? new URL(entry.raw).pathname.split("/").pop()
-          : entry.id);
-      if (entry.kind === "youtube")
-        titleOf(entry.id).then((name) => name && (title.textContent = name));
-      const now = document.createElement("button");
-      label(now, "queue.play");
-      now.hidden = !host;
-      now.onclick = () => {
+    for (const [i, entry] of queue.entries()) {
+      const row = document.createElement("li"),
+        about = document.createElement("span"),
+        title = document.createElement("b"),
+        by = document.createElement("small"),
+        tools = document.createElement("div");
+      named(entry, title);
+      by.textContent = entry.by ? t("queue.by", { name: entry.by }) : "";
+      about.append(title, by);
+      if (entry.kind === "youtube") {
+        const img = document.createElement("img");
+        img.src = "https://i.ytimg.com/vi/" + entry.id + "/mqdefault.jpg";
+        img.alt = "";
+        row.append(img);
+      }
+      const button = (act, name, shown, run) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.key = entry.key;
+        b.dataset.act = act;
+        if (["up", "down", "vote"].includes(act)) {
+          b.title = t(name);
+          b.setAttribute("aria-label", t(name));
+        } else label(b, name);
+        b.hidden = !shown;
+        b.onclick = run;
+        tools.append(b);
+        return b;
+      };
+      const count = entry.votes.length,
+        voted = entry.votes.includes(self());
+      const like = button("vote", "queue.vote", true, () =>
+        host ? vote(entry.key, "host") : send({ to: "host", vote: entry.key }),
+      );
+      like.textContent = "👍 " + count;
+      like.setAttribute("aria-label", t("queue.votes", { n: count }));
+      like.setAttribute("aria-pressed", String(voted));
+      const shift = (step) => () => move(entry, step) && broadcastQueue();
+      button("up", "queue.up", host && i > 0, shift(-1)).textContent = "↑";
+      button(
+        "down",
+        "queue.down",
+        host && i < queue.length - 1,
+        shift(1),
+      ).textContent = "↓";
+      button("play", "queue.play", host, () => {
         queue.splice(queue.indexOf(entry), 1);
         broadcastQueue();
         $("picker").close();
         start(entry, true, null, true);
-      };
-      const remove = document.createElement("button");
-      remove.dataset.i18n = "queue.remove";
-      remove.textContent = t("queue.remove");
-      remove.onclick = () => {
+      });
+      button("remove", "queue.remove", host, () => {
         queue.splice(queue.indexOf(entry), 1);
         broadcastQueue();
         $("url").focus();
-      };
-      remove.hidden = !host;
-      row.append(title, now, remove);
+      });
+      row.append(about, tools);
       list.append(row);
     }
-  }
-  function finish() {
-    if (!host || !queue.length) {
-      ended.hidden = false;
-      if (host && item) send({ over: item.key });
-      return;
+    // The list is drawn anew, so the keyboard goes back to where it was.
+    if (key && list.isConnected) {
+      const same = [...list.querySelectorAll(`[data-key="${key}"]`)];
+      (
+        same.find((b) => b.dataset.act === act && !b.hidden) ||
+        same.find((b) => !b.hidden)
+      )?.focus();
     }
-    const next = queue.shift();
-    broadcastQueue();
-    start(next, true, null, true);
+    showNext();
   }
+  // After a film the next one waits a few seconds, so anyone can hold it.
+  const PAUSE = 5000;
+  let due = 0,
+    counting;
+  function next() {
+    const entry = queue.shift();
+    if (!entry) return;
+    broadcastQueue();
+    start(entry, true, null, true);
+  }
+  function count(ms) {
+    clearInterval(counting);
+    due = ms > 0 ? Date.now() + ms : 0;
+    if (due)
+      counting = setInterval(() => {
+        if (ended.hidden || !queue.length) count(0);
+        else if (host && Date.now() >= due) next();
+        else showNext();
+      }, 250);
+    showNext();
+  }
+  let upcoming;
+  function showNext() {
+    const entry = !ended.hidden && queue[0];
+    $("upNext").hidden = !entry;
+    $("nextWait").hidden = !due;
+    if (!entry) return;
+    if (upcoming !== entry.key) named(entry, $("nextName"));
+    upcoming = entry.key;
+    $("nextIn").textContent = due
+      ? t("next.in", { n: Math.max(1, Math.ceil((due - Date.now()) / 1000)) })
+      : t("queue.title");
+  }
+  const over = () =>
+    send({ over: item.key, due: due && Math.max(1, due - Date.now()) });
+  function finish() {
+    ended.hidden = false;
+    if (!host || !item) return showNext();
+    count(queue.length ? PAUSE : 0);
+    over();
+  }
+  // Anyone may start the next video or hold it, as with play and pause.
+  function answer(what) {
+    if (ended.hidden) return;
+    if (!host) return send({ to: "host", next: what, key: item?.key });
+    if (what === "now") return next();
+    count(0);
+    over();
+  }
+  $("nextNow").onclick = () => answer("now");
+  $("nextWait").onclick = () => answer("wait");
   function reset() {
     movieSource(null);
     tabs.reset();
@@ -271,7 +385,9 @@ export function createPlayer({
     clearTimeout(stalling);
     feed?.close();
     feed = null;
+    rate = 1;
     pace(1);
+    count(0);
     waiting.clear();
     want = held = stalled = tuned = false;
     quality = heard = "auto";
@@ -380,16 +496,17 @@ export function createPlayer({
   setInterval(() => {
     if (!lines.length || $("captions").getAttribute("aria-pressed") !== "true")
       return;
-    const now =
-      shared() && !owns
-        ? said && said.time + (said.playing ? (clock() - said.at) / 1000 : 0)
-        : ready && snapshot().time;
+    const now = shared() && !owns ? said && ahead() : ready && snapshot().time;
     const cue =
       typeof now === "number" &&
       lines.find((c) => now - delay >= c.s && now - delay <= c.e);
     caption.hidden = !cue;
     if (cue && caption.textContent !== cue.text) caption.textContent = cue.text;
   }, 200);
+  // Where the person sharing a file is by now.
+  const ahead = () =>
+    said.time +
+    (said.playing ? ((clock() - said.at) / 1000) * (said.rate || 1) : 0);
   const SUBS = 600000;
   // Many Turkish subtitle files still use the old Windows encoding.
   function decode(bytes) {
@@ -542,25 +659,54 @@ export function createPlayer({
     toast(t(tuned ? "q.changed" : "q.chose", { q: QUALITY[q] ?? t("q.auto") }));
   }
   // Plays slightly faster or slower until the gap is gone, then returns to 1x.
-  function pace(rate, gap = 0) {
+  // Everything is measured from the speed the room has chosen.
+  function pace(factor, gap = 0) {
     clearTimeout(nudge);
+    let speed = rate * factor;
     if (yt) {
       const rates = yt.getAvailablePlaybackRates?.() || [1];
-      rate = rates.reduce((a, b) =>
-        Math.abs(b - rate) < Math.abs(a - rate) ? b : a,
+      speed = rates.reduce((a, b) =>
+        Math.abs(b - speed) < Math.abs(a - speed) ? b : a,
       );
       // YouTube may offer only coarse steps; then catch up only larger gaps.
-      if (rate !== 1 && Math.abs(rate - 1) > 0.3) rate = 1;
-      yt.setPlaybackRate?.(rate);
-    } else video.playbackRate = rate;
-    if (rate !== 1)
-      nudge = setTimeout(() => pace(1), (gap / (rate - 1)) * 1000);
+      if (factor !== 1 && Math.abs(speed / rate - 1) > 0.3) speed = rate;
+      if (speed !== paced) told = Date.now();
+      yt.setPlaybackRate?.(speed);
+    } else video.playbackRate = speed;
+    paced = speed;
+    if (factor !== 1 && speed !== rate)
+      nudge = setTimeout(() => pace(1), (gap / (speed - rate)) * 1000);
   }
+  const speedy = (v) => Number.isFinite(v) && v >= 0.25 && v <= 2;
+  let chose = 0;
+  function showSpeed() {
+    const list = $("speed");
+    $("speedRow").hidden = !["youtube", "video", "file"].includes(item?.kind);
+    if (![...list.options].some((o) => Number(o.value) === rate))
+      list.add(new Option(rate + "×", rate));
+    list.value = String(rate);
+  }
+  function speed(value) {
+    rate = value;
+    if (!shared() || owns) pace(1);
+    showSpeed();
+    // Viewers of a shared file place its subtitles by these reports.
+    if (shared() && owns) publish();
+  }
+  function choose(value) {
+    if (!item || value === rate) return;
+    chose = Date.now();
+    speed(value);
+    send({ rate: value, key: item.key });
+  }
+  $("speed").onchange = () => choose(Number($("speed").value));
   function apply(m) {
     if (!ready) {
       pending = m;
       return;
     }
+    if (speedy(m.rate) && m.rate !== rate && Date.now() - chose > 1500)
+      speed(m.rate);
     if (shared() && !owns) return;
     // Already at the end here; the sender is a moment behind.
     if (!ended.hidden && m.playing && m.time > length() - 1) return;
@@ -568,7 +714,7 @@ export function createPlayer({
     const age = Number.isFinite(m.at)
       ? Math.min(5, Math.max(0, (clock() - m.at) / 1000))
       : 0;
-    const target = m.time + (m.playing ? age : 0);
+    const target = m.time + (m.playing ? age * rate : 0);
     want = m.playing;
     const s = snapshot(),
       fix = correct(s.time, target, m.playing);
@@ -589,6 +735,7 @@ export function createPlayer({
   }
   function loaded() {
     ready = true;
+    if (rate !== 1) pace(1);
     if (pending) {
       const m = pending;
       pending = null;
@@ -632,13 +779,14 @@ export function createPlayer({
           : ready
             ? snapshot().time
             : said
-              ? said.time + (said.playing ? (clock() - said.at) / 1000 : 0)
+              ? ahead()
               : 0;
       saved = {
         desc: item,
         time,
         subs,
         delay,
+        rate,
         file: currentFile,
         over: !ended.hidden,
       };
@@ -662,6 +810,7 @@ export function createPlayer({
     if (host) send({ item });
     if (Number.isFinite(item.resume))
       pending = { time: item.resume, playing: false };
+    showSpeed();
     $("welcome").hidden = true;
     if (item.kind === "platform") {
       tabs.show(item);
@@ -722,6 +871,11 @@ export function createPlayer({
             setTimeout(settle);
           }
           if ([0, 1, 2].includes(e.data)) publish();
+        },
+        // The player's own ⚙ menu sets the speed for everyone as well.
+        onPlaybackRateChange: (e) => {
+          if (item === desc && speedy(e.data) && e.data !== paced)
+            if (Date.now() - told > 1500) choose(e.data);
         },
         onError: (e) =>
           toast(
@@ -905,14 +1059,16 @@ export function createPlayer({
       return send({ to: "host", endShare: item.key });
     }
     if (saved) {
-      const { desc, time, subs: text, delay: shift, file, over } = saved;
+      const { desc, time, subs: text, delay: shift, file } = saved,
+        { over: done, rate: before } = saved;
       start({ ...desc, key: token(), resume: time }, !desc.from, file);
       if (text && subtitles(text)) {
         subs = text;
         offset(shift);
         send({ subs, key: item.key });
       }
-      if (over) finish();
+      if (before !== 1) choose(before);
+      if (done) finish();
       return;
     }
     cancel();
@@ -1086,6 +1242,10 @@ export function createPlayer({
     remote: view,
     left(id) {
       tabs.left(id);
+      if (host && queue.some((e) => e.votes.includes(id))) {
+        for (const e of queue) e.votes = e.votes.filter((v) => v !== id);
+        broadcastQueue();
+      }
       if (waiting.delete(id)) hold();
       if (request?.from === id) cancel(false);
       if (saved?.desc.from === id) {
@@ -1099,7 +1259,7 @@ export function createPlayer({
       if (item && (host || owns)) {
         if (host) send({ item });
         if (subs) send({ subs, key: item.key });
-        if (host && !ended.hidden) send({ over: item.key });
+        if (host && !ended.hidden) over();
         attach();
         publish();
         filePaused();
@@ -1122,9 +1282,12 @@ export function createPlayer({
       if (host) {
         if (m.enqueue) {
           try {
-            enqueue(m.enqueue);
+            enqueue(m.enqueue, name);
           } catch {}
         }
+        if (typeof m.vote === "string") vote(m.vote, from);
+        if (["now", "wait"].includes(m.next) && item && m.key === item.key)
+          answer(m.next);
         if (m.proposal) consider(m.proposal, from, name);
         if (request?.from === from) {
           if (m.cancel === request.key) cancel(false);
@@ -1137,7 +1300,11 @@ export function createPlayer({
         if (item?.from === from && m.endShare === item.key) stop();
       } else if (from === "host") {
         if (Array.isArray(m.queue)) {
-          queue.splice(0, queue.length, ...m.queue);
+          queue.splice(
+            0,
+            queue.length,
+            ...m.queue.map((e) => ({ ...e, votes: e.votes || [] })),
+          );
           showQueue();
         }
         if (request && m.denied === request.key) {
@@ -1209,7 +1376,15 @@ export function createPlayer({
         m.subs.length <= SUBS
       )
         if (subs !== m.subs && subtitles(m.subs)) subs = m.subs;
-      if (!host && from === "host" && m.over === item.key) ended.hidden = false;
+      if (!host && from === "host" && m.over === item.key) {
+        ended.hidden = false;
+        count(m.due > 0 ? Math.min(m.due, PAUSE) : 0);
+      }
+      if (m.key === item.key && speedy(m.rate) && m.rate !== rate) {
+        chose = Date.now();
+        speed(m.rate);
+        toast(t("speed.changed", { name, rate: m.rate }));
+      }
       if (m.stop === item.key) {
         cancel(false);
         currentFile = saved = null;
