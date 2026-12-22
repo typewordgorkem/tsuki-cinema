@@ -159,7 +159,7 @@ export function createPlayer({
   const length = () => (yt ? yt.getDuration?.() : video.duration);
   const atEnd = (time) => time >= length() - 0.3;
   let acted = 0;
-  function publish(pulse = false) {
+  function publish(pulse = false, late = false) {
     if (
       !item ||
       !ready ||
@@ -171,8 +171,17 @@ export function createPlayer({
       return;
     const s = snapshot();
     // Players pause just before they report the end. Sent on, that pause
-    // would stop the others short of their own end and stall the queue.
-    if (!s.playing && atEnd(s.time)) return;
+    // would stop the others short of their own end and stall the queue. A
+    // real pause there (live channels are always at their end) goes out late.
+    if (!s.playing && atEnd(s.time) && !late) {
+      const key = item.key;
+      if (!pulse)
+        setTimeout(() => {
+          if (item?.key === key && ended.hidden && !snapshot().playing)
+            publish(false, true);
+        }, 800);
+      return;
+    }
     if (!pulse) acted = Date.now();
     want = s.playing;
     send({

@@ -1,3 +1,4 @@
+import { joiner } from "../web/room.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -216,4 +217,15 @@ test("a fast route does not undo emergency backoff in one sample", () => {
   assert.equal(limited(16000000, 3), 210000);
   assert.equal(limited(16000000, 4), 210000);
   assert(limited(16000000, 4) < 320000);
+});
+
+test("long messages are joined and cannot shed their sender", () => {
+  const read = joiner();
+  assert.deepEqual(read({ chat: "x" }), { chat: "x" });
+  assert.equal(read({ part: 0, of: 2, text: '{"subs"' }), undefined);
+  assert.deepEqual(read({ part: 1, of: 2, text: ':"a"}' }), { subs: "a" });
+  assert.equal(
+    read({ part: 0, of: 1, text: '{"part":0,"of":1,"text":"{}"}' }),
+    undefined,
+  );
 });

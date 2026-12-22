@@ -16,7 +16,7 @@ function post(c, data) {
   for (let part = 0; part < of; part++)
     c.send({ part, of, text: text.slice(part * PART, (part + 1) * PART) });
 }
-function joiner() {
+export function joiner() {
   let parts = [];
   return (m) => {
     if (!Number.isInteger(m.part)) return m;
@@ -32,7 +32,11 @@ function joiner() {
     parts = [];
     try {
       const whole = JSON.parse(text);
-      return whole && typeof whole === "object" ? whole : undefined;
+      // A part inside a part would be relayed and joined again by the next
+      // person, losing the sender's stamp on the way.
+      return whole && typeof whole === "object" && !("part" in whole)
+        ? whole
+        : undefined;
     } catch {}
   };
 }
