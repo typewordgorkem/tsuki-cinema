@@ -42,7 +42,13 @@ export async function capture(i, usual = !chosen[i]) {
     });
   if (!stream) return capture(i, true);
   const track = stream.getTracks()[0];
-  return i ? track : dress(track, lost);
+  if (i) return track;
+  const look = current(),
+    dressed = await dress(track, lost);
+  if (look === current()) return dressed;
+  // Another look was picked while this one was starting.
+  dressed.stop();
+  return capture(i, usual);
 }
 let context;
 document.addEventListener("click", () => context?.resume().catch(() => {}));
@@ -122,9 +128,21 @@ export function gear({ live, swap, note }) {
   const look = $("gearLook");
   for (const o of look.options) o.disabled = !usable(o.value);
   look.value = current();
+  // One change at a time, or a camera caught between two would keep the first.
+  let swapping = false;
   look.onchange = async () => {
     choose(look.value);
-    if (live(0)) await swap(0);
+    if (swapping) return;
+    swapping = true;
+    try {
+      let worn;
+      do {
+        worn = current();
+        if (live(0)) await swap(0);
+      } while (worn !== current());
+    } finally {
+      swapping = false;
+    }
     show(0);
   };
   lost = (key) => {

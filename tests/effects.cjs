@@ -43,14 +43,18 @@ const { chromium } = require("playwright"),
         const d = x.getImageData(0, 0, 160, 120).data;
         let color = 0;
         const sharp = [0, 0];
+        // The clock along the top edge.
+        let top = 0;
         for (let i = 0; i < d.length - 4; i += 4) {
           const col = (i / 4) % 160;
           color = Math.max(color, Math.abs(d[i] - d[i + 1]));
           if (col === 79 || col === 159) continue;
           const half = col < 80 ? 0 : 1;
+          if (i < 160 * 24 * 4)
+            top = Math.max(top, Math.abs(d[i + 1] - d[i + 5]));
           sharp[half] = Math.max(sharp[half], Math.abs(d[i + 1] - d[i + 5]));
         }
-        return { color, sharp };
+        return { color, sharp, top };
       }, selector);
     const until = async (p, selector, ok) => {
       let m;
@@ -79,7 +83,7 @@ const { chromium } = require("playwright"),
     await h.click("#cam");
     await g.waitForSelector(".peer video.show");
     const plain = await until(g, ".peer video", (m) => m.color > 100);
-    assert(plain.sharp[0] > 60 && plain.sharp[1] > 60);
+    assert(plain.sharp[0] > 60 && plain.sharp[1] > 60 && plain.top > 60);
     // Friends see the filter, and the choice is remembered.
     await look(h, "mono");
     await until(g, ".peer video", (m) => m.color < 25 && m.sharp[0] > 40);
@@ -88,11 +92,25 @@ const { chromium } = require("playwright"),
     await until(g, ".peer video", (m) => m.color < 25 && m.sharp[0] > 40);
     await look(h, "none");
     await until(g, ".peer video", (m) => m.color > 100);
+    // The last of several quick choices counts.
+    await h.click("#more");
+    await h.click("#openGear");
+    await h.evaluate(() => {
+      const s = document.querySelector("#gearLook");
+      for (const [i, v] of ["vivid", "none", "warm", "mono"].entries())
+        setTimeout(() => {
+          s.value = v;
+          s.dispatchEvent(new Event("change"));
+        }, i * 60);
+    });
+    await h.waitForTimeout(400);
+    await h.click("#gear .close");
+    await until(g, ".peer video", (m) => m.color < 25 && m.sharp[0] > 40);
 
-    // The real model starts; the test picture has no person, so all of it is
-    // background.
+    // The real model takes the disc in the test picture for a person; the
+    // clock above it is background.
     await look(h, "blur");
-    await until(g, ".peer video", (m) => Math.max(...m.sharp) < 40);
+    await until(g, ".peer video", (m) => m.top < 40);
     await h.waitForFunction(() => window.SelfieSegmentation);
     await h.waitForTimeout(2500);
     // A slow test machine may give up on it, but it must have started.

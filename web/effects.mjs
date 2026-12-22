@@ -115,6 +115,7 @@ export async function dress(raw, lost = () => {}) {
     lost(kind === "blur" ? reason + ".blur" : reason);
   };
   const blurred = (picture) => {
+    soft.imageSmoothingQuality = "high";
     soft.drawImage(picture, 0, 0, small.width, small.height);
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(small, 0, 0, width, height);
@@ -145,7 +146,8 @@ export async function dress(raw, lost = () => {}) {
     out.onended?.();
   };
   await video.play().catch(() => {});
-  if (kind === "blur")
+  // Only after the caller has the track, so a failure reaches its onended.
+  const load = () =>
     segmenter()
       .then(async (m) => {
         if (over) return m.close();
@@ -164,5 +166,6 @@ export async function dress(raw, lost = () => {}) {
         ready = 1;
       })
       .catch(() => fail("look.failed"));
+  if (kind === "blur") setTimeout(load);
   return out;
 }
