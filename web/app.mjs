@@ -5,7 +5,8 @@ import { guide, permission } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media, seats } from "./room.mjs";
-import { token, valid, profile, speech } from "./core.mjs";
+import { token, valid, profile, speech, sign } from "./core.mjs";
+import { commands } from "./commands.mjs";
 import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
@@ -59,6 +60,47 @@ const status = (key, vars) => {
   $("status").textContent = t(key, vars);
 };
 status(...said);
+// The room's password, never kept as typed: only what proves knowing it. The
+// host's stays with the room, a guest's with this tab.
+const lockStore = host ? localStorage : sessionStorage;
+let pass = null;
+try {
+  const [room, key] = JSON.parse(lockStore.getItem("tsuki-pass")) || [];
+  if (room === secret && /^[0-9a-f]{64}$/.test(key)) pass = key;
+} catch {}
+async function lock(text) {
+  pass = text ? await sign(secret, "password:" + text.normalize("NFC")) : null;
+  try {
+    if (pass) lockStore.setItem("tsuki-pass", JSON.stringify([secret, pass]));
+    else lockStore.removeItem("tsuki-pass");
+  } catch {}
+}
+function lockState() {
+  label($("lockState"), pass ? "lock.on" : "lock.none");
+  label($("lockSet"), pass ? "lock.change" : "lock.set");
+  $("lockOff").hidden = !pass;
+}
+lockState();
+$("lockForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("lockText").value;
+  if (!text.trim()) return $("lockText").focus();
+  await lock(text);
+  $("lockText").value = "";
+  lockState();
+};
+$("lockOff").onclick = async () => {
+  await lock("");
+  lockState();
+};
+$("locked").oncancel = (e) => e.preventDefault();
+$("unlockForm").onsubmit = async (e) => {
+  e.preventDefault();
+  await lock($("unlockText").value);
+  $("unlockText").value = "";
+  $("locked").close();
+  room.unlock();
+};
 let hide;
 function toast(s) {
   $("notice").textContent = s;
@@ -491,7 +533,12 @@ onLang(() => {
   status(...said);
 });
 const emote = reactions(send);
-const talk = chat(send, toast, () => you.me);
+const talk = chat(
+  send,
+  toast,
+  () => you.me,
+  (text) => run(text),
+);
 // The host keeps one unguessable stream path, so OBS is set up only once;
 // guests learn it when the host starts the stream.
 let obs = host && localStorage.getItem("tsuki-obs");
@@ -510,6 +557,19 @@ player = createPlayer({
   crowd: () => ["host", ...peers.keys()],
   studio,
 });
+const run = commands({
+  host,
+  player,
+  clear: () => talk.clear(),
+  kick(name) {
+    const found = [...peers].find(
+      ([, p]) => title(p).toLocaleLowerCase() === name.toLocaleLowerCase(),
+    );
+    if (!found) return false;
+    found[1].tile.querySelector(".kick").onclick();
+    return true;
+  },
+});
 broadcast({ player, toast, link: () => mesh, studio: host && studio });
 const hint = setTimeout(() => {
   if (!peers.size && !ended && !host) toast(t("toast.slow"));
@@ -519,6 +579,14 @@ room = await connect(secret, host, {
     // A short signaling outage leaves its error behind while people talk on.
     if (peers.size) refresh();
     else status(host ? "status.invite" : "status.joining");
+  },
+  pass: () => pass,
+  locked(wrong) {
+    clearTimeout(hint);
+    status("status.locked");
+    label($("lockedNote"), wrong ? "lock.wrong" : "lock.note");
+    if (!$("locked").open) $("locked").showModal();
+    $("unlockText").focus();
   },
   join(id, initiator, iceServers) {
     clearTimeout(hint);

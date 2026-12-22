@@ -62,14 +62,6 @@ const D = {
     "{name} ekranını paylaşmak istiyor.",
     "{name} wants to share their screen.",
   ],
-  "request.file": [
-    "{name} bir video paylaşmak istiyor.",
-    "{name} wants to share a video file.",
-  ],
-  "request.link": [
-    "{name} yeni bir video açmak istiyor · {raw}",
-    "{name} wants to switch videos · {raw}",
-  ],
   "queue.full": ["Sıra dolu", "Queue is full"],
   "lang.switch": ["İngilizceye geç", "Switch to Turkish"],
   close: ["Kapat", "Close"],
@@ -522,6 +514,75 @@ const D = {
   ],
   "embed.load": ["Oynatıcı yüklenemedi", "Couldn’t load the player"],
 
+  "lock.title": ["Oda şifresi", "Room password"],
+  "lock.hint": ["Yeni şifre", "New password"],
+  "lock.set": ["Şifre koy", "Set password"],
+  "lock.change": ["Değiştir", "Change"],
+  "lock.off": ["Şifreyi kaldır", "Remove password"],
+  "lock.none": [
+    "Şifre yok. Bağlantıyı bilen herkes girebilir.",
+    "No password. Anyone with the link can come in.",
+  ],
+  "lock.on": [
+    "Şifre açık. Yeni gelenler şifreyi girmeli. Odadakiler kalır.",
+    "Password on. Newcomers must enter it. People already here stay.",
+  ],
+  "lock.asked": ["Bu odanın şifresi var", "This room has a password"],
+  "lock.note": [
+    "Şifreyi seni davet eden kişiye sor.",
+    "Ask the person who invited you for it.",
+  ],
+  "lock.wrong": [
+    "Şifre yanlış. Tekrar dene. Çok denendiyse bir dakika bekle.",
+    "Wrong password. Try again. After many tries, wait a minute.",
+  ],
+  "lock.enter": ["Odaya gir", "Enter the room"],
+  "status.locked": ["Oda şifresi bekleniyor", "Waiting for the password"],
+  "vote.yes": ["Evet", "Yes"],
+  "vote.no": ["Hayır", "No"],
+  "vote.link": [
+    "{name} bunu açmak istiyor: {raw}",
+    "{name} wants to play: {raw}",
+  ],
+  "vote.file": [
+    "{name} cihazından bir video açmak istiyor",
+    "{name} wants to play a video from their device",
+  ],
+  "vote.own": ["Önerin oylanıyor: {raw}", "The room is voting: {raw}"],
+  "vote.ownFile": ["Videon oylanıyor", "The room is voting on your video"],
+  "vote.tally": [
+    "Evet {yes} · Hayır {no} · {need} evet gerekiyor",
+    "Yes {yes} · No {no} · {need} yes needed",
+  ],
+  "cmd.unknown": [
+    "“!{name}” diye bir komut yok. Liste için !yardım yaz.",
+    "There is no “!{name}” command. Type !help for the list.",
+  ],
+  "cmd.host": [
+    "Bu komutu yalnızca ev sahibi kullanabilir.",
+    "Only the host can use this command.",
+  ],
+  "cmd.usage": ["Şöyle yaz: {how}", "Type it like this: {how}"],
+  "cmd.youtube": [
+    "Bu bir YouTube bağlantısı değil.",
+    "This isn’t a YouTube link.",
+  ],
+  "cmd.opening": ["Video açılıyor", "Opening the video"],
+  "cmd.asked": ["Video oylamaya sunuldu", "The room is voting on the video"],
+  "cmd.queued": ["Sıraya eklendi", "Added to the queue"],
+  "cmd.empty": ["Sırada video yok", "The queue is empty"],
+  "cmd.skipped": ["Sıradaki video açılıyor", "Opening the next video"],
+  "cmd.stopped": ["Video kapatıldı", "The video is closed"],
+  "cmd.nobody": ["Odada bu adda biri yok", "Nobody here has that name"],
+  "cmd.kick": ["Onay bekleniyor", "Waiting for your confirmation"],
+  "cmd.help": [
+    "!youtube <bağlantı> · !oynat <bağlantı> · !sıra <bağlantı> · !temizle",
+    "!youtube <link> · !play <link> · !queue <link> · !clear",
+  ],
+  "cmd.helpHost": [
+    "!geç · !kapat · !çıkar <ad>",
+    "!skip · !stop · !kick <name>",
+  ],
   "share.title": ["Davet bağlantısı", "Invite link"],
   "share.note": [
     "Odanın bağlantısı hep aynı kalır. Yalnızca davet edeceğin kişilerle paylaş. Odaya girebilmeleri için bu sekme açık olmalı.",

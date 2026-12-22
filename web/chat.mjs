@@ -42,7 +42,7 @@ function write(el, text, find) {
     } else el.append(part.text);
   }
 }
-export function chat(send, toast, me = () => ({ avatar: 0 })) {
+export function chat(send, toast, me = () => ({ avatar: 0 }), run) {
   const panel = $("chat"),
     last = new Map();
   let unread = 0,
@@ -112,6 +112,15 @@ export function chat(send, toast, me = () => ({ avatar: 0 })) {
     $("chatEmpty").hidden = true;
     // Someone reading older messages keeps their place.
     if (mine || latest) end();
+  }
+  // A line only this person sees.
+  function note(text) {
+    const li = document.createElement("li");
+    li.className = "system";
+    li.textContent = text;
+    $("messages").append(li);
+    $("chatEmpty").hidden = true;
+    end();
   }
   const end = () => ($("messages").scrollTop = $("messages").scrollHeight);
   let atEnd = true;
@@ -183,6 +192,13 @@ export function chat(send, toast, me = () => ({ avatar: 0 })) {
     const text = spell($("chatText").value.trim(), emotes.find).slice(0, 500);
     $("chatText").focus();
     if (!text) return;
+    // A command stays here; one that failed stays in the field to correct.
+    const answer = run?.(text);
+    if (answer) {
+      if (answer.text) note(answer.text);
+      if (answer.ok) $("chatText").value = "";
+      return;
+    }
     if (send({ chat: text }) === false) return toast(t("chat.offline"));
     $("chatText").value = "";
     emotes.close();
@@ -191,6 +207,10 @@ export function chat(send, toast, me = () => ({ avatar: 0 })) {
   return {
     greet: emotes.share,
     left: emotes.left,
+    clear() {
+      $("messages").replaceChildren();
+      $("chatEmpty").hidden = false;
+    },
     receive(m, name, from, avatar = 0) {
       emotes.receive(m, from);
       if (typeof m.chat !== "string") return;

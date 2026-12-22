@@ -14,7 +14,7 @@ const player = `window.YT = { Player: class {
     setTimeout(() => events.onReady({}), 50);
   }
   set(state) { this.state = state; this.events.onStateChange({ data: state }); }
-  end() { this.time = 60; this.set(0); this.time = 0; }
+  end() { this.time = 60; this.set(0); if (!this.stays) this.time = 0; }
   playVideo() { if (this.state !== 1) { this.starts++; this.set(1); } }
   pauseVideo() { if (this.state === 1) this.set(2); }
   seekTo(t) { this.seeks.push(t); this.time = t; if (this.state !== 2) this.playVideo(); }
@@ -67,6 +67,7 @@ const player = `window.YT = { Player: class {
     await h.evaluate(() => fake.playVideo());
     await g.waitForFunction(() => fake.state === 1);
     await h.waitForTimeout(2700);
+    await g.evaluate(() => (fake.stays = true));
     await h.evaluate(() => (fake.time = 59.5));
     await g.evaluate(() => (fake.time = 59.5));
     for (const p of [h, g]) await p.waitForSelector("#ended:not([hidden])");

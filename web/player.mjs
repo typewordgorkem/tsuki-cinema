@@ -1038,6 +1038,8 @@ export function createPlayer({
   function cancel(notify = true, busy = true) {
     clearTimeout(deadline);
     card.hidden = true;
+    if (host && poll) send({ pollEnd: poll.key });
+    poll = null;
     const old = request;
     request = null;
     if (!old) return;
@@ -1065,8 +1067,7 @@ export function createPlayer({
       cancel(false);
       return toast(t("request.dead"));
     }
-    if ((item && ended.hidden) || (raw && platform(raw)))
-      toast(t("request.wait"));
+    if (kind === "screen" && item && ended.hidden) toast(t("request.wait"));
   }
   function approve() {
     if (!request) return;
@@ -1081,8 +1082,71 @@ export function createPlayer({
       start(desc, desc.kind !== "file");
     }
   }
-  $("accept").onclick = approve;
-  $("deny").onclick = () => cancel(true, false);
+  // Replacing what plays is the room's choice: more than half must say yes.
+  // The person asking counts as a yes, so with two people the host decides.
+  let poll;
+  function openPoll(from, name, desc) {
+    poll = {
+      key: desc.key,
+      from,
+      name,
+      kind: desc.kind === "file" ? "file" : "link",
+      raw: desc.raw,
+      votes: new Map([[from, true]]),
+    };
+    tally();
+  }
+  function tally() {
+    const people = crowd(),
+      need = Math.floor(people.length / 2) + 1,
+      said = (yes) => people.filter((id) => poll.votes.get(id) === yes).length,
+      [yes, no] = [said(true), said(false)];
+    if (yes >= need) return approve();
+    if (people.length - no < need) return cancel(true, false);
+    const { key, from, name, kind, raw } = poll;
+    const news = { key, from, name, kind, raw, yes, no, need };
+    send({ poll: news });
+    showPoll(news);
+  }
+  function showPoll(p) {
+    const ask = card.querySelector("p"),
+      own = p.from === self(),
+      key = own
+        ? p.kind === "file"
+          ? "vote.ownFile"
+          : "vote.own"
+        : "vote." + p.kind;
+    // Votes redraw the card; the title looked up earlier stays.
+    if (ask.dataset.poll !== p.key) {
+      ask.dataset.poll = p.key;
+      ask.textContent = t(key, p);
+      try {
+        const { kind, id } = source(p.raw);
+        if (kind === "youtube")
+          titleOf(id).then((title) => {
+            if (title && ask.dataset.poll === p.key)
+              ask.textContent = t(key, { ...p, raw: title });
+          });
+      } catch {}
+      for (const id of ["accept", "deny"])
+        $(id).setAttribute("aria-pressed", "false");
+    }
+    $("tally").textContent = t("vote.tally", p);
+    $("accept").hidden = $("deny").hidden = own;
+    label($("accept"), "vote.yes");
+    label($("deny"), "vote.no");
+    card.hidden = false;
+  }
+  function cast(yes) {
+    if (!poll) return yes ? approve() : cancel(true, false);
+    $("accept").setAttribute("aria-pressed", String(yes));
+    $("deny").setAttribute("aria-pressed", String(!yes));
+    if (!host) return send({ to: "host", ballot: poll.key, yes });
+    poll.votes.set("host", yes);
+    tally();
+  }
+  $("accept").onclick = () => cast(true);
+  $("deny").onclick = () => cast(false);
   function consider({ kind, raw, key, base }, from, name) {
     if (typeof key !== "string" || !valid(key)) return;
     const reject = () => send({ to: from, denied: key, busy: true });
@@ -1103,13 +1167,19 @@ export function createPlayer({
     schedule({ desc, key, from });
     // Nothing is on, so there is nothing to replace.
     if ((!item || !ended.hidden) && desc.kind !== "platform") return approve();
+    if (kind !== "screen") return openPoll(from, name, desc);
     const ask = card.querySelector("p");
-    ask.textContent = t("request." + kind, { name, raw });
-    if (desc.kind === "youtube")
-      titleOf(desc.id).then((title) => {
-        if (title && request?.key === key)
-          ask.textContent = t("request." + kind, { name, raw: title });
-      });
+    delete ask.dataset.poll;
+    ask.textContent = t("request.screen", { name });
+    $("tally").textContent = "";
+    for (const [id, text] of [
+      ["accept", "request.allow"],
+      ["deny", "request.reject"],
+    ]) {
+      label($(id), text);
+      $(id).hidden = false;
+      $(id).removeAttribute("aria-pressed");
+    }
     card.hidden = false;
   }
   function stop() {
@@ -1193,20 +1263,23 @@ export function createPlayer({
       $("warning").textContent = t("queue.only");
     }
   };
+  function openLink(raw) {
+    let desc;
+    // A video page plays here when its site allows embedding.
+    try {
+      desc = source(raw);
+    } catch (err) {
+      const service = platform(raw);
+      if (service) return selectPlatform(service);
+      throw err;
+    }
+    if (host) start({ ...desc, raw, key: token() }, true);
+    else propose("link", raw);
+    $("picker").close();
+  }
   function watchLink(raw) {
     try {
-      let desc;
-      // A video page plays here when its site allows embedding.
-      try {
-        desc = source(raw);
-      } catch (err) {
-        const service = platform(raw);
-        if (service) return selectPlatform(service);
-        throw err;
-      }
-      if (host) start({ ...desc, raw, key: token() }, true);
-      else propose("link", raw);
-      $("picker").close();
+      openLink(raw);
     } catch (err) {
       $("warning").textContent = err.message;
     }
@@ -1282,6 +1355,21 @@ export function createPlayer({
   };
   return {
     home,
+    // For chat commands. They throw what is wrong with the link.
+    open: (raw) => openLink(whole(linkIn(raw))),
+    enqueue: (raw) => enqueue(whole(linkIn(raw))),
+    skip() {
+      if (!queue.length) return false;
+      next();
+      return true;
+    },
+    stop() {
+      if (item) stop();
+      return !item;
+    },
+    get playing() {
+      return !!item && ended.hidden;
+    },
     requestScreen() {
       if (host) $("broadcast").showModal();
       else propose("screen");
@@ -1317,6 +1405,7 @@ export function createPlayer({
       }
       if (waiting.delete(id)) hold();
       if (request?.from === id) cancel(false);
+      else if (host && poll) tally();
       if (saved?.desc.from === id) {
         saved = null;
         toast(t("file.left"));
@@ -1329,6 +1418,7 @@ export function createPlayer({
         if (host) send({ item });
         if (subs) send({ subs, key: item.key });
         if (host && !ended.hidden) over();
+        if (host && poll) tally();
         attach();
         publish();
         filePaused();
@@ -1357,6 +1447,10 @@ export function createPlayer({
         if (typeof m.vote === "string") vote(m.vote, from);
         if (["now", "wait"].includes(m.next) && item && m.key === item.key)
           answer(m.next);
+        if (poll && m.ballot === poll.key && typeof m.yes === "boolean") {
+          poll.votes.set(from, m.yes);
+          tally();
+        }
         if (m.proposal) consider(m.proposal, from, name);
         if (request?.from === from) {
           if (m.cancel === request.key) cancel(false);
@@ -1375,6 +1469,15 @@ export function createPlayer({
             ...m.queue.map((e) => ({ ...e, votes: e.votes || [] })),
           );
           showQueue();
+        }
+        const p = m.poll;
+        if (p && ["link", "file"].includes(p.kind) && valid(p.key)) {
+          poll = p;
+          showPoll(p);
+        }
+        if (poll && m.pollEnd === poll.key) {
+          poll = null;
+          card.hidden = true;
         }
         if (request && m.denied === request.key) {
           cancel(false);

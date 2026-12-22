@@ -61,6 +61,8 @@ export async function connect(secret, host, events, options = {}) {
     ice,
     timer,
     closed = false,
+    locked = false,
+    misses = [],
     retry = 0;
   const others = (skip) => [...guests].filter(([k]) => k !== skip);
   function send(data) {
@@ -76,7 +78,7 @@ export async function connect(secret, host, events, options = {}) {
     return open.length > 0;
   }
   const again = () => {
-    if (host || closed || link || pending.size) return;
+    if (host || closed || locked || link || pending.size) return;
     clearTimeout(timer);
     timer = setTimeout(dial, Math.min(12000, 1500 * ++retry));
   };
@@ -204,10 +206,20 @@ export async function connect(secret, host, events, options = {}) {
         events.removed();
         return;
       }
+      // The room has a password: ask for it before trying again.
+      if (!host && m.locked) {
+        locked = true;
+        events.locked(!!m.wrong);
+        return;
+      }
       if (!host && !m.proof && valid(m.challenge)) {
+        const pass = events.pass?.();
         c.send({
           challenge: nonce,
           proof: await sign(secret, "guest:" + m.challenge + ":" + nonce),
+          ...(pass && {
+            pass: await sign(pass, "pass:" + m.challenge + ":" + nonce),
+          }),
         });
         return;
       }
@@ -219,6 +231,19 @@ export async function connect(secret, host, events, options = {}) {
       if (m.proof !== check || !pending.has(c)) {
         c.close();
         return;
+      }
+      const pass = host && events.pass?.();
+      if (pass) {
+        const now = Date.now();
+        misses = misses.filter((at) => now - at < 60000);
+        const right =
+          m.pass === (await sign(pass, "pass:" + nonce + ":" + m.challenge));
+        // After ten wrong tries nobody gets in for up to a minute.
+        if (!right || misses.length >= 10) {
+          if (m.pass) misses.push(now);
+          return refuse(c, { locked: true, wrong: !!m.pass });
+        }
+        if (!pending.has(c)) return;
       }
       if (host)
         c.send({
@@ -244,7 +269,14 @@ export async function connect(secret, host, events, options = {}) {
   }
   function dial() {
     // connect() returns nothing while signaling is down; "open" dials again.
-    if (!closed && !host && !pending.size && !link && !peer.disconnected)
+    if (
+      !closed &&
+      !host &&
+      !locked &&
+      !pending.size &&
+      !link &&
+      !peer.disconnected
+    )
       setup(peer.connect(id, { reliable: true, serialization: "json" }));
   }
   function register(tries = 0) {
@@ -284,6 +316,14 @@ export async function connect(secret, host, events, options = {}) {
     send,
     get self() {
       return peer.id;
+    },
+    // A guest has a password to try.
+    unlock() {
+      locked = false;
+      retry = 0;
+      for (const c of pending) c.close();
+      dial();
+      again();
     },
     remove(guest) {
       const c = guests.get(guest);

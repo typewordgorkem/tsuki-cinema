@@ -310,7 +310,7 @@
           <button id="helpGuide" data-icon="help" data-i18n="helpGuide"></button>
         </div>
       </nav>
-    <section id="approval" hidden role="status"><p></p><button id="accept" class="accent" data-i18n="request.allow"></button><button id="deny" data-i18n="request.reject"></button></section>
+    <section id="approval" hidden role="status"><p></p><small id="tally"></small><button id="accept" class="accent" data-i18n="request.allow"></button><button id="deny" data-i18n="request.reject"></button></section>
     <div id="notice" role="status" hidden></div>
     <button id="peek" type="button" hidden data-i18n-attr="title:chat.open"><div class="avatar"></div><strong></strong><span></span></button>
     </main>
@@ -520,6 +520,15 @@
       >Bağlantıyı kopyala</button
       ><button id="send" data-icon="send" data-i18n="share.send" hidden></button
       ><button id="renew" data-i18n="share.renew" hidden></button>
+      <form id="lockForm">
+        <label for="lockText" data-i18n="lock.title"></label>
+        <p id="lockState"></p>
+        <div>
+          <input id="lockText" type="password" maxlength="64" autocomplete="new-password" data-i18n-attr="placeholder:lock.hint" />
+          <button id="lockSet" data-i18n="lock.set"></button>
+          <button type="button" id="lockOff" data-i18n="lock.off" hidden></button>
+        </div>
+      </form>
     </dialog>
     <dialog id="gear">
       <button class="close" data-icon="x" data-i18n-attr="aria-label:close"></button>
@@ -579,6 +588,14 @@
       <h2 id="kickName"></h2>
       <button id="kickYes" class="accent">Çıkar</button
       ><button id="kickNo" autofocus data-i18n="peer.keep">Vazgeç</button>
+    </dialog>
+    <dialog id="locked">
+      <h2 data-i18n="lock.asked"></h2>
+      <p id="lockedNote" role="alert"></p>
+      <form id="unlockForm">
+        <input id="unlockText" type="password" maxlength="64" autocomplete="off" required data-i18n-attr="aria-label:lock.title;placeholder:lock.title" />
+        <button class="accent" data-i18n="lock.enter"></button>
+      </form>
     </dialog>
     <dialog id="end">
       <h2 data-i18n="end.left">Odadan ayrıldın</h2>

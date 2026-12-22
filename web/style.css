@@ -3666,3 +3666,58 @@ html:root #ballot button {
   white-space: nowrap;
   font-weight: 550;
 }
+
+#messages .system {
+  display: block;
+  align-self: center;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #8882;
+  font-size: 12.5px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#overChat #messages .system {
+  background: #101019c9;
+  color: #ddd6e4;
+}
+/* The room's password. */
+#lockForm {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: var(--border);
+}
+#lockForm label {
+  font-weight: 600;
+  color: inherit;
+}
+#lockForm p {
+  margin: 4px 0 8px;
+}
+#lockForm div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#lockForm input {
+  flex: 1 1 160px;
+  width: auto;
+  margin: 0;
+}
+html:root #share #lockForm button {
+  flex: 0 1 auto;
+  width: auto;
+  margin: 0;
+}
+#tally {
+  display: block;
+  margin: -4px 0 8px;
+  letter-spacing: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #ffdcc4;
+}
+#tally:empty {
+  display: none;
+}
