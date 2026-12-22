@@ -47,7 +47,16 @@ export function reactions(send) {
         Math.max(r.left + r.width / 2, box.offsetWidth / 2 + 8),
         innerWidth - box.offsetWidth / 2 - 8,
       ) + "px";
-    box.style.top = Math.max(8, r.top - box.offsetHeight - 12) + "px";
+    // Open above the film's own buttons, not on them.
+    const film = $("stage").getBoundingClientRect(),
+      top = r.top - box.offsetHeight - 12;
+    box.style.top =
+      Math.max(
+        8,
+        top < film.bottom && r.top - film.bottom < 80
+          ? Math.min(top, film.bottom - 76 - box.offsetHeight)
+          : top,
+      ) + "px";
   });
   return {
     receive(m, name, from) {

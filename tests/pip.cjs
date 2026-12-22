@@ -62,6 +62,23 @@ const { chromium } = require("playwright"),
       pip.toString(),
       { polling: 250 },
     );
+    // The pictures fill the window; the buttons sit in one row below them.
+    const small = h.context().pages()[1];
+    for (const [width, height] of [
+      [300, 420],
+      [420, 240],
+    ]) {
+      await small.setViewportSize({ width, height });
+      await small.waitForTimeout(300);
+      const [tiles, tools] = await small.evaluate(() =>
+        ["#tiles", ".tools"].map((s) => {
+          const r = document.querySelector(s).getBoundingClientRect();
+          return [r.top, r.bottom, r.width];
+        }),
+      );
+      assert(tiles[1] - tiles[0] > height * 0.7, "pictures shrank");
+      assert(tools[0] >= tiles[1] && tools[1] <= height, "buttons moved");
+    }
     // Volume in the small window moves the room's own slider.
     await h.evaluate((f) => {
       const range = eval(f)().querySelector(".peer .volume");

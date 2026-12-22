@@ -5,13 +5,39 @@
 // switch while the camera or mic is on. Safari can float one video only.
 import { t } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
-// Own layout: the page's responsive rules target aside and main.
-const css = `body{max-width:none;margin:0;padding:8px;min-height:0;height:100vh;
-display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px}
-#tiles{display:grid;gap:8px;min-height:0;grid-auto-rows:minmax(0,1fr);
-grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr))}
-.tile{aspect-ratio:auto;min-height:0}.tools{justify-content:center}
-#tiles:has(.tile:nth-child(3)){grid-template-columns:repeat(2,minmax(0,1fr))}#tiles .tile{border-radius:14px}.avatar{height:min(72px,40%);font-size:min(38px,8vh);margin:0}`;
+// A complete style of its own: the page's rules for wide and narrow screens
+// would read this window's size and pull the layout apart.
+const css = `*{box-sizing:border-box}[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#111117;--tile:#262833;--ink:#fff;--line:#ffffff1f;--btn:#262833}
+:root.light{color-scheme:light;--bg:#f7f5f1;--tile:#ecdcd2;--ink:#2a2230;--line:#00000017;--btn:#fff}
+body{margin:0;padding:8px;height:100vh;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;
+background:var(--bg);color:var(--ink);font:500 13px system-ui,sans-serif}
+#tiles{display:grid;gap:8px;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.tile{position:relative;min-height:0;overflow:hidden;border-radius:12px;background:var(--tile);
+display:grid;place-items:center;container-type:size}
+.tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.tile video.show{visibility:visible}
+#self{transform:scaleX(-1)}
+.avatar{font-size:min(44px,50cqh);line-height:1}
+.avatar img{display:block;width:1.6em;height:1.6em;border-radius:50%;object-fit:cover}
+.tile label{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 46px);display:flex;align-items:center;
+gap:6px;padding:4px 8px;border-radius:8px;background:#101019bb;color:#fff;font-size:12px}
+.tile label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile label i{flex:none;width:7px;height:7px;border-radius:50%;background:#80dabc}
+.tile>span{position:absolute;right:6px;bottom:6px;padding:5px;border-radius:8px;background:#101019bb;color:#fff}
+svg{display:block;width:15px;height:15px}
+.peerTools{position:absolute;top:6px;right:6px;display:flex;padding:6px 8px;border-radius:8px;
+background:#101019bb;opacity:0;transition:opacity .15s}
+.tile:hover .peerTools,.tile:has(:focus-visible) .peerTools{opacity:1}
+.volume{width:min(90px,60cqw);height:14px;margin:0;accent-color:#ffaf88}
+@container (max-height:70px){.peerTools{display:none}}
+.tools{display:flex;justify-content:center;gap:8px}
+.tools button{display:grid;place-items:center;width:52px;height:38px;padding:0;cursor:pointer;
+border:1px solid var(--line);border-radius:12px;background:var(--btn);color:inherit}
+.tools button[aria-pressed=true]{background:#ffaf88;color:#23150e}
+.tools button:disabled{opacity:.5}
+.tools button:focus-visible{outline:2px solid #ffaf88;outline-offset:2px}
+.tools svg{width:20px;height:20px}`;
 
 export function floating(toast) {
   const button = $("float"),
@@ -65,7 +91,7 @@ export function floating(toast) {
       document.documentElement.classList.contains("light"),
     );
     d.documentElement.lang = document.documentElement.lang;
-    d.body.dataset.people = document.body.dataset.people;
+    arrange();
     for (const id of ["mic", "cam"]) {
       const a = $(id),
         b = d.getElementById(id);
@@ -74,6 +100,21 @@ export function floating(toast) {
         b.setAttribute(name, a.getAttribute(name) || "");
       b.disabled = a.disabled;
     }
+  }
+  // Picks the column count that leaves the largest pictures.
+  function arrange() {
+    const box = win.document.getElementById("tiles"),
+      n = clones.size;
+    let best = 1,
+      size = 0;
+    for (let columns = 1; columns <= n; columns++) {
+      const width = Math.min(
+        box.clientWidth / columns,
+        (box.clientHeight / Math.ceil(n / columns)) * (4 / 3),
+      );
+      if (width > size) [best, size] = [columns, width];
+    }
+    box.style.gridTemplateColumns = `repeat(${best}, minmax(0, 1fr))`;
   }
   async function open() {
     if (win) return;
@@ -93,14 +134,6 @@ export function floating(toast) {
       return;
     }
     const d = win.document;
-    for (const s of document.styleSheets)
-      if (s.href)
-        d.head.append(
-          Object.assign(d.createElement("link"), {
-            rel: "stylesheet",
-            href: s.href,
-          }),
-        );
     d.head.append(
       Object.assign(d.createElement("style"), { textContent: css }),
     );
@@ -113,6 +146,7 @@ export function floating(toast) {
     button.setAttribute("aria-pressed", "true");
     sync();
     timer = setInterval(sync, 500);
+    win.addEventListener("resize", arrange);
     win.addEventListener("pagehide", () => {
       clearInterval(timer);
       clones.clear();
