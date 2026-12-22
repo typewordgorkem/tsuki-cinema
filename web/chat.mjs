@@ -181,6 +181,16 @@ export function chat(send, toast, me = () => ({ avatar: 0 }), run) {
   $("chatClose").onclick = () => closeChat();
   document.addEventListener("keydown", (e) => {
     if (
+      e.key.toLowerCase() === "t" &&
+      !(e.ctrlKey || e.metaKey || e.altKey || e.repeat) &&
+      !e.target.closest("input, textarea, select, dialog, [contenteditable]") &&
+      !document.querySelector("dialog[open]")
+    ) {
+      // Or the letter would land in the field that opens.
+      e.preventDefault();
+      return shown() ? closeChat() : open();
+    }
+    if (
       e.key === "Escape" &&
       shown() &&
       !document.querySelector("dialog[open], :popover-open")

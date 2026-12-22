@@ -1821,7 +1821,7 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   min-width: 0;
 }
 @media (orientation: landscape) and (min-width: 681px) {
-  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #dock {
+  main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden]) #dock {
     position: absolute;
     z-index: 5;
     top: 12px;
@@ -1842,11 +1842,11 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     top: auto !important;
     bottom: 16%;
   }
-  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #people {
+  main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden]) #people {
     flex: auto;
     grid-auto-rows: auto;
   }
-  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden])
+  main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden])
     .tile:has(video.show) {
     height: max(
       62px,
@@ -1857,7 +1857,7 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     );
   }
   /* Over the film, people without a camera need only their name. */
-  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden])
+  main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden])
     .tile:not(:has(video.show)) {
     height: 34px;
     border-radius: 11px;
@@ -1931,9 +1931,9 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   #cameraTools {
     display: none !important;
   }
-  main:has(#welcome[hidden]):not(.pinned):not(:has(.tile video.show)):has(
-      #chat[hidden]
-    )
+  main:has(#welcome[hidden]):not(.pinned, .mini):not(
+      :has(.tile video.show)
+    ):has(#chat[hidden])
     #dock {
     display: none;
   }
@@ -2230,7 +2230,7 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     flex: 1;
     height: auto;
   }
-  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #dock {
+  main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden]) #dock {
     display: none;
   }
   [data-tsuki="demo"] body footer {
@@ -2879,7 +2879,8 @@ a.brand:focus-visible {
 }
 /* The strip over the film: one bar that belongs to the tiles in both themes. */
 @media (orientation: landscape) and (min-width: 681px) {
-  main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) #cameraTools {
+  main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden])
+    #cameraTools {
     gap: 4px;
     padding: 0 4px;
     height: 34px;
@@ -2972,7 +2973,7 @@ html:root #results li .add {
 
 /* Cameras over the film: every picture 16:10, clear of the player's buttons. */
 @media (min-width: 681px) and (min-height: 521px) and (orientation: landscape) {
-  html:root main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden]) {
+  html:root main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden]) {
     #dock:not(#main) {
       /* Both lines named, or the box would reach down over the toolbar. */
       grid-area: 1 / 1 / 2 / 2;
@@ -3083,7 +3084,7 @@ html:root #results li .add {
 /* Rows without a picture stay one line high over the film. */
 @media (orientation: landscape) and (min-width: 681px) and (min-height: 521px) {
   html:root
-    main:not(.pinned):has(#welcome[hidden]):has(#chat[hidden])
+    main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden])
     #people
     .tile:not(:has(video.show), #main) {
     > span {
@@ -3396,7 +3397,7 @@ main:has(#chat:not([hidden])) {
     }
   }
   /* Nobody to show below: the film takes that room as well. */
-  main:has(#chat[hidden]):is(
+  main:not(.mini):has(#chat[hidden]):is(
       .noTiles,
       .floated,
       :has(#welcome[hidden]):not(.pinned):not(:has(.tile video.show))
@@ -4060,5 +4061,33 @@ html:root #boardBar #drawColors button[aria-pressed="true"]::before {
 @media (max-width: 680px), (max-height: 520px) {
   html:root #menu :is(#viewTop, #viewGrid) {
     display: none;
+  }
+}
+
+/* Cameras over the film can be dragged anywhere; "free" is outside a corner. */
+@media (min-width: 681px) and (min-height: 521px) and (orientation: landscape) {
+  html:root main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden]) {
+    #dock[data-free]:not(#main) {
+      inset: auto !important;
+      left: calc(12px + var(--fx) * (100% - 24px)) !important;
+      top: calc(12px + var(--fy) * (100% - 76px)) !important;
+      translate: calc(var(--fx) * -100%) calc(var(--fy) * -100%);
+    }
+    .tile {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .dragging .tile,
+    .dragging #moveTiles {
+      cursor: grabbing;
+    }
+  }
+}
+/* On a phone the small film goes to the top, clear of the chat's field. */
+@media (max-width: 680px) {
+  html:root main.mini:has(#welcome[hidden]) #stage:not(#main) {
+    top: 96px;
+    bottom: auto;
   }
 }

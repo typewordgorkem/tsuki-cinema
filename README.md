@@ -39,7 +39,7 @@ For direct links, the host can add SRT or WebVTT captions up to 600 KB. For a lo
 
 ### Arrange your view
 
-Start a movie to expand the stage. Under **More → Cameras**, put the cameras over the video, in a row on top, beside it or in a grid, or hide them. The slider there sets their size, also when nothing is playing. While the cameras are over the video, point at them to move them to another corner. Your layout stays on your device. On a narrow screen, cameras sit below the movie.
+Start a movie to expand the stage. Under **More → Cameras**, put the cameras over the video, in a row on top, beside it or in a grid, or hide them. The slider there sets their size, also when nothing is playing. While the cameras are over the video, drag them anywhere. Near a corner or an edge they snap to it, and your place is remembered. Your layout stays on your device. On a narrow screen, cameras sit below the movie.
 
 **More → Show the video in a small window** keeps the film in a corner while you use other windows. YouTube and other embedded players shrink inside the page instead, and you can drag them.
 
@@ -63,7 +63,7 @@ Links in messages open in a new tab. Pick emoji from the smiley or type a name s
 
 Use **Sound** to adjust each person separately from the movie, even in full screen. The settings affect only what you hear, and this tab remembers them. A green ring marks whoever is talking, and the movie gets quieter while a guest or the host speaks. Turn that off with the checkbox in **Sound**. The slider also drives YouTube, Vimeo and Twitch players. A file, screen or stream that someone shares can go up to 200%. Adjust a film in a linked tab from that tab. Some phones only allow the device volume buttons for videos that play directly.
 
-Use **Full screen** to keep the room controls and cameras available. If someone’s camera is on, a player’s own full-screen button opens this view too. The controls disappear after three seconds without movement. Cameras stay in view. On wide screens, the chat lies over the film in full screen.
+Use **Full screen** to keep the room controls and cameras available. In a room with company, a player’s own full-screen button opens this view too. The controls disappear after three seconds without movement. Cameras stay in view. On wide screens, the chat lies over the film in full screen. Open it with its button or **T**.
 
 | Key          | Action                                            |
 | ------------ | ------------------------------------------------- |
@@ -72,6 +72,7 @@ Use **Full screen** to keep the room controls and cameras available. If someone�
 | J / L        | Seek 10 seconds                                   |
 | C            | Toggle shared subtitles                           |
 | M            | Mute or unmute the movie or stream on your device |
+| T            | Open or close the chat                            |
 | F            | Toggle the room's full-screen view                |
 
 Click the room first if the embedded player has keyboard focus.

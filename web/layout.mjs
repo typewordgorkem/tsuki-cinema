@@ -6,18 +6,31 @@ const main = document.querySelector("main"),
   handle = $("moveTiles"),
   size = $("tileSize");
 let corner = 0,
+  // Where the cameras were left when not in a corner, as parts of the way
+  // across and down, so it holds on any window size.
+  spot = null,
   drag;
-function position() {
+function lay() {
   dock.dataset.corner = corner;
+  dock.toggleAttribute("data-free", !!spot);
+  dock.style.setProperty("--fx", spot?.[0] ?? 0);
+  dock.style.setProperty("--fy", spot?.[1] ?? 0);
+}
+function position() {
+  lay();
   fit();
   try {
-    localStorage.setItem("tsuki-layout", JSON.stringify([corner, size.value]));
+    localStorage.setItem(
+      "tsuki-layout",
+      JSON.stringify([corner, size.value, spot]),
+    );
   } catch {}
 }
 try {
-  const [saved, width] = JSON.parse(localStorage.getItem("tsuki-layout"));
+  const [saved, width, at] = JSON.parse(localStorage.getItem("tsuki-layout"));
   if ([0, 1, 2, 3].includes(saved)) corner = saved;
   size.value = width;
+  if (at?.length === 2 && at.every((v) => v >= 0 && v <= 1)) spot = at;
 } catch {}
 // The preview page moves its base address into a version folder.
 $("home").href = location.pathname;
@@ -101,6 +114,8 @@ const leaves = () =>
   !film.hidden && film.videoWidth > 0 && document.pictureInPictureEnabled;
 let moved = [0, 0];
 function mini(on) {
+  // The people take the film's place, so they have to be there.
+  if (on && view === "hidden") arrange("over");
   main.classList.toggle("mini", on);
   bar.hidden = !on;
   moved = [0, 0];
@@ -152,28 +167,102 @@ bar.onpointermove = (e) => {
   stage.style.translate = moved.map((v) => v + "px").join(" ");
 };
 bar.onpointerup = bar.onpointercancel = () => (held = null);
-handle.onpointerdown = (e) => {
-  drag = [e.clientX, e.clientY];
-  handle.setPointerCapture(e.pointerId);
-};
-handle.onpointercancel = () => (drag = null);
-handle.onpointerup = (e) => {
-  if (!drag) return;
-  const [x, y] = drag;
-  drag = null;
-  const bounds = $("stage").getBoundingClientRect();
-  corner =
-    Math.hypot(x - e.clientX, y - e.clientY) < 6
-      ? (corner + 1) % 4
-      : Number(e.clientX < bounds.x + bounds.width / 2) +
-        2 * Number(e.clientY > bounds.y + bounds.height / 2);
+// Cameras over the film follow the pointer. Let go near a corner and they
+// settle in it; anywhere else they stay where they were put. The other
+// arrangements have fixed places, so nothing there can be dragged.
+const SNAP = 90,
+  EDGE = 36;
+const loose = () => getComputedStyle(dock).position === "absolute";
+// How far the strip can travel, and where it is, from 0 to 1 both ways.
+function travel() {
+  const area = $("stage").getBoundingClientRect(),
+    box = dock.getBoundingClientRect(),
+    room = [area.width - box.width - 24, area.height - box.height - 76];
+  return {
+    room: room.map((v) => Math.max(1, v)),
+    at: [box.left - area.left - 12, box.top - area.top - 12],
+  };
+}
+function put([x, y], room) {
+  spot = [x / room[0], y / room[1]].map((v) =>
+    Math.max(0, Math.min(1, v || 0)),
+  );
+  // The chat and captions keep to the other side.
+  corner = Number(spot[0] < 0.5) + 2 * Number(spot[1] > 0.5);
+  lay();
+}
+function settle() {
+  const before = dock.getBoundingClientRect(),
+    { room } = travel(),
+    // Distance to the nearer edge each way.
+    gap = spot.map((v, i) => Math.min(v, 1 - v) * room[i]);
+  if (Math.max(...gap) < SNAP) spot = null;
+  else spot = spot.map((v, i) => (gap[i] < EDGE ? Math.round(v) : v));
+  position();
+  const after = dock.getBoundingClientRect();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    dock.animate(
+      [
+        {
+          transform: `translate(${before.left - after.left}px, ${before.top - after.top}px)`,
+        },
+        { transform: "none" },
+      ],
+      { duration: 160, easing: "ease-out" },
+    );
+}
+dock.addEventListener("pointerdown", (e) => {
+  if (
+    e.button ||
+    !loose() ||
+    !e.target.closest("#moveTiles, .tile") ||
+    e.target.closest("input, .tile button")
+  )
+    return;
+  const { at, room } = travel();
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, at, room };
+  // At once: a quick first move may already be over an embedded player.
+  dock.setPointerCapture(e.pointerId);
+});
+// A tile's picture must not start the browser's own drag and drop.
+dock.addEventListener("dragstart", (e) => e.preventDefault());
+dock.addEventListener("pointermove", (e) => {
+  if (drag?.id !== e.pointerId) return;
+  const by = [e.clientX - drag.x, e.clientY - drag.y];
+  if (!drag.moving) {
+    if (Math.hypot(...by) < 5) return;
+    drag.moving = true;
+    dock.classList.add("dragging");
+  }
+  put([drag.at[0] + by[0], drag.at[1] + by[1]], drag.room);
+});
+for (const type of ["pointerup", "pointercancel"])
+  dock.addEventListener(type, () => {
+    const moved = drag?.moving;
+    drag = null;
+    dock.classList.remove("dragging");
+    if (moved) settle();
+  });
+handle.onclick = (e) => {
+  if (e.detail) return;
+  spot = null;
+  corner = (corner + 1) % 4;
   position();
 };
-handle.onclick = (e) => {
-  if (e.detail === 0) {
-    corner = (corner + 1) % 4;
-    position();
-  }
+handle.onkeydown = (e) => {
+  const by = {
+    ArrowLeft: [-24, 0],
+    ArrowRight: [24, 0],
+    ArrowUp: [0, -24],
+    ArrowDown: [0, 24],
+  }[e.key];
+  if (!by || !loose()) return;
+  // Here the arrows move the cameras, not the film.
+  e.preventDefault();
+  e.stopPropagation();
+  const { at, room } = travel();
+  put([at[0] + by[0], at[1] + by[1]], room);
+  position();
 };
 
 $("wide").onclick = async () => {
@@ -190,18 +279,20 @@ $("wide").onclick = async () => {
   }
 };
 
-// A player's own full screen would leave the cameras behind, so hand over to
-// ours. When nobody's camera is on there is nothing to lose.
-const withCameras = () => document.querySelector("#people video.show");
+// A player's own full screen would leave the cameras and the chat behind, so
+// hand over to ours. Someone alone has neither.
+const company = () =>
+  document.body.classList.contains("online") ||
+  document.querySelector("#people video.show");
 document.addEventListener("fullscreenchange", async () => {
   const el = document.fullscreenElement;
-  if (!el || el === main || !$("stage").contains(el) || !withCameras()) return;
+  if (!el || el === main || !$("stage").contains(el) || !company()) return;
   await document.exitFullscreen();
   if (!document.body.classList.contains("expanded")) $("wide").click();
 });
 // iPhones can only fill the screen with the bare video; fill the page instead.
 $("film").addEventListener("webkitbeginfullscreen", () => {
-  if (!withCameras()) return;
+  if (!company()) return;
   $("film").webkitExitFullscreen();
   document.body.classList.add("expanded");
 });
@@ -272,9 +363,17 @@ function rest() {
   )
     return wake();
   trays();
+  regain();
   main.classList.add("idle");
 }
+// A click on an embedded player leaves the keyboard in it, where the room's
+// keys do nothing. Once the pointer is out of the player, take it back.
+function regain() {
+  if (!tabbing && document.activeElement?.matches("#stage iframe"))
+    document.activeElement.blur();
+}
 document.addEventListener("pointermove", (e) => {
+  regain();
   // Hiding the controls moves the page under a still pointer.
   if (main.classList.contains("idle")) {
     const [x, y] = seen || [];

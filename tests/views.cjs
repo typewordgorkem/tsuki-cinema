@@ -156,6 +156,143 @@ const { chromium } = require("playwright"),
     await pick("viewTop");
     console.log("Cameras can be arranged and resized");
 
+    // Over the film the cameras follow the pointer.
+    await pick("viewOver");
+    const grab = async (from, dx, dy) => {
+      const start = await box("#dock"),
+        spot = await box(from),
+        [x, y] = [spot.left + 20, spot.top + spot.height / 2];
+      await h.mouse.move(x, y);
+      await h.mouse.down();
+      // Pressing alone moves nothing.
+      assert.deepEqual(await box("#dock"), start);
+      for (const part of [0.25, 0.5, 1]) {
+        await h.mouse.move(x + dx * part, y + dy * part);
+        const now = await box("#dock");
+        assert(
+          Math.abs(now.left - start.left - dx * part) < 2 &&
+            Math.abs(now.top - start.top - dy * part) < 2,
+          "follows: " + JSON.stringify([start, now, dx * part, dy * part]),
+        );
+      }
+      await h.mouse.up();
+      await h.waitForTimeout(250);
+      return [start, await box("#dock")];
+    };
+    const free = () =>
+      h.evaluate(() => document.querySelector("#dock").matches("[data-free]"));
+    assert.equal(await free(), false);
+    let [, now] = await grab("#own", -450, 130);
+    assert(await free());
+    if (process.env.SHOTS)
+      await h.screenshot({ path: process.env.SHOTS + "free.png" });
+    // It stays there after a reload of the layout and at the same part of
+    // another window size.
+    const part = (b, s) => (b.left - s.left - 12) / (s.width - b.width - 24);
+    const kept = part(now, await box("#stage"));
+    await h.setViewportSize({ width: 1700, height: 900 });
+    await h.waitForTimeout(200);
+    assert(
+      Math.abs(part(await box("#dock"), await box("#stage")) - kept) < 0.02,
+    );
+    await h.setViewportSize({ width: 1366, height: 768 });
+    await h.waitForTimeout(200);
+    assert.equal(
+      await h.evaluate(
+        () => JSON.parse(localStorage.getItem("tsuki-layout"))[2].length,
+      ),
+      2,
+    );
+    // Another arrangement has a fixed place; coming back finds this one.
+    await pick("participants");
+    const fixed = await box("#dock"),
+      tile = await box("#own");
+    await h.mouse.move(tile.left + 20, tile.top + 40);
+    await h.mouse.down();
+    await h.mouse.move(tile.left - 200, tile.top + 200, { steps: 3 });
+    await h.mouse.up();
+    assert.deepEqual(await box("#dock"), fixed);
+    await pick("viewOver");
+    const back = await box("#dock");
+    assert(
+      Math.abs(back.left - now.left) < 2 && Math.abs(back.top - now.top) < 2,
+    );
+    // Let go near the top left corner: it settles there.
+    const stage = await box("#stage");
+    await h.hover("#own");
+    [, now] = await grab(
+      "#moveTiles",
+      stage.left + 60 - now.left,
+      stage.top + 50 - now.top,
+    );
+    assert.equal(await free(), false);
+    assert.equal(await h.getAttribute("#dock", "data-corner"), "1");
+    assert(Math.abs(now.left - stage.left - 12) < 2, JSON.stringify(now));
+    // A click on the handle is not a move, and the arrow keys are one.
+    await h.click("#moveTiles");
+    assert.equal(await h.getAttribute("#dock", "data-corner"), "1");
+    await h.focus("#moveTiles");
+    for (let i = 0; i < 8; i++) await h.keyboard.press("ArrowRight");
+    assert((await box("#dock")).left > now.left + 150);
+    await h.keyboard.press("Enter");
+    assert.equal(await free(), false);
+    console.log("Cameras can be dragged and snap to the corners");
+
+    // A player's own full screen has no chat, so the room's takes over, also
+    // when no camera is on.
+    await c.bringToFront();
+    await c.waitForFunction(() => film.videoWidth > 0);
+    await c.evaluate(() => {
+      document
+        .querySelectorAll("#people video.show")
+        .forEach((v) => v.classList.remove("show"));
+      document.addEventListener("click", () => film.requestFullscreen(), {
+        once: true,
+      });
+    });
+    await c.click("#status");
+    await c.waitForFunction(
+      () =>
+        document.fullscreenElement === document.querySelector("main") ||
+        document.body.matches(".expanded"),
+    );
+    // The chat opens from the keyboard while the controls are hidden, and
+    // the letter that opened it is not typed.
+    await c.waitForSelector("main.idle", { timeout: 9000 });
+    await c.keyboard.press("t");
+    await c.waitForSelector("#overChat #chatText:focus");
+    await c.keyboard.type("tatil");
+    await c.keyboard.press("Enter");
+    await c.waitForSelector("#overChat .mine:has-text('tatil')");
+    if (process.env.SHOTS)
+      await c.screenshot({ path: process.env.SHOTS + "fschat.png" });
+    await c.click("#talk");
+    assert(await c.isHidden("#overChat"));
+    await c.click("#talk");
+    assert(await c.isVisible("#overChat"));
+    await c.click("#talk");
+    // An embedded player gives the keyboard back once the pointer leaves it.
+    await c.evaluate(() => {
+      const f = document.createElement("iframe");
+      f.id = "test";
+      f.srcdoc = "<button>x</button>";
+      f.style.cssText =
+        "position:absolute;z-index:9;inset:100px auto auto 100px";
+      document.querySelector("#stage").append(f);
+    });
+    await c.mouse.move(150, 160);
+    await c.mouse.click(150, 160);
+    await c.waitForFunction(() => document.activeElement.id === "test");
+    await c.mouse.move(700, 500, { steps: 3 });
+    await c.waitForFunction(() => document.activeElement === document.body);
+    await c.keyboard.press("T");
+    assert(await c.isVisible("#overChat"));
+    await c.click("#talk");
+    await c.evaluate(() => document.querySelector("#test").remove());
+    await c.click("#wide");
+    await h.bringToFront();
+    console.log("The chat opens in full screen");
+
     // An embedded player shrinks inside the page and can be moved.
     await h.evaluate(() =>
       Object.defineProperty(document, "pictureInPictureEnabled", {
@@ -181,6 +318,17 @@ const { chromium } = require("playwright"),
     await h.mouse.move(-900, -900, { steps: 4 });
     await h.mouse.up();
     assert((await box("#stage")).left >= -1 && (await box("#stage")).top >= -1);
+    // Also on an upright screen where nobody's camera is on.
+    await h.setViewportSize({ width: 1080, height: 1920 });
+    await h.click("#cam");
+    await g.click("#cam");
+    await h.waitForFunction(() => !document.querySelector(".tile video.show"));
+    await h.waitForTimeout(150);
+    assert((await box("#stage")).height < 500);
+    assert((await tiles()).every((a) => a.height > 150));
+    await h.click("#cam");
+    await g.click("#cam");
+    await h.setViewportSize({ width: 1366, height: 768 });
     await h.click("#miniClose");
     assert((await box("#stage")).width > 700);
     // The arrangement is this person's own and is remembered.

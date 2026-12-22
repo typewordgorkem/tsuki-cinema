@@ -83,8 +83,8 @@ const D = {
   "view.back": ["Videoyu büyüt", "Make the video big again"],
   "layout.hide": ["Kameraları gizle", "Hide cameras"],
   "layout.move": [
-    "Sürükle veya başka bir köşeye taşı",
-    "Drag or tap to change corners",
+    "Sürükle. Köşeye yaklaşınca yapışır",
+    "Drag. Near a corner it snaps in place",
   ],
   "layout.size": ["Kamera boyutu", "Camera size"],
   "demo.list": ["Sıra", "Queue"],
@@ -303,8 +303,8 @@ const D = {
   ],
   "help.keysTitle": ["Klavye kısayolları", "Keyboard shortcuts"],
   "help.keys": [
-    "Boşluk veya K oynatır ya da duraklatır. ←/→ ile 5, J/L ile 10 saniye sar. M video sesini, C altyazıyı, F tam ekranı açıp kapatır.",
-    "Space or K to play or pause. Skip 5 seconds with ←/→ or 10 seconds with J/L. M toggles video sound, C subtitles and F full screen.",
+    "Boşluk veya K oynatır ya da duraklatır. ←/→ ile 5, J/L ile 10 saniye sar. M video sesini, C altyazıyı, T sohbeti, F tam ekranı açıp kapatır.",
+    "Space or K to play or pause. Skip 5 seconds with ←/→ or 10 seconds with J/L. M toggles video sound, C subtitles, T the chat and F full screen.",
   ],
 
   "toast.copied": ["Davet bağlantısı kopyalandı", "Invite link copied"],
