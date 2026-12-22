@@ -14,16 +14,20 @@ Click **?** for help. Use the header to change the language and theme. Tsuki rem
 
 ## Choose a video
 
-| Source | How it plays |
-| --- | --- |
-| YouTube, Vimeo, Twitch channels and VODs | Each viewer loads an embedded player. The provider must allow embedding. Live channels have no shared seek position. |
-| Direct HTTPS MP4, WebM or M4V link | Each browser loads the same URL. Everyone needs access and a compatible codec. |
-| Local video file | One browser streams the file. Everyone can play, pause and seek. This requires browser support for `video.captureStream()`. |
-| Netflix, Apple TV and other services with separate players | Each person opens the title in their own account. Use the countdown or [link the tabs](#link-the-tabs). |
+| Source                                                     | How it plays                                                                                                                |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| YouTube, Vimeo, Twitch channels and VODs                   | Each viewer loads an embedded player. The provider must allow embedding. Live channels have no shared seek position.        |
+| Direct HTTPS MP4, WebM or M4V link                         | Each browser loads the same URL. Everyone needs access and a compatible codec.                                              |
+| Local video file                                           | One browser streams the file. Everyone can play, pause and seek. This requires browser support for `video.captureStream()`. |
+| Netflix, Apple TV and other services with separate players | Each person opens the title in their own account. Use the countdown or [link the tabs](#link-the-tabs).                     |
 
 ### Playback and queue
 
-Everyone can play, pause and seek a supported movie. Open **Choose a film** and use **Add to queue** to append an individual video link without interrupting playback. The host can remove entries. When a movie ends, the host browser starts the next entry for everyone.
+Everyone can play, pause and seek a supported movie. Open **Choose a film** and use **Add to queue** to append a video link without interrupting playback. The host can remove entries or play one right away. When a movie ends, the next entry starts for everyone.
+
+Paste a link anywhere in the room to open it. When a video ends, the end screen leads straight to the next choice. A server with a YouTube key also searches YouTube by name inside the room (see [YouTube search](#youtube-search)).
+
+Click the Tsuki logo to go back to the home screen. The host closes the film for everyone and keeps the room open. A guest leaves the room. Tsuki asks first in both cases. When the host leaves, the room closes and guests are told.
 
 When a guest wants to replace a playing title, the host can accept or decline. A screen share still needs the guest to select a source in the browser. Canceling leaves the movie running. When the share stops, the room returns to the paused movie with its captions and queue. Live streams have no fixed return position. A local file needs its sender to stay in the room. Separate provider tabs need Tsuki Sync for automatic pause and seek.
 
@@ -37,14 +41,14 @@ Use **Sound** to adjust each person separately from the movie, even in full scre
 
 Use **Full screen** to keep the room controls and cameras available. If someone’s camera is on, a player’s own full-screen button opens this view too. The controls disappear after three seconds without movement. Cameras stay in view.
 
-| Key | Action |
-| --- | --- |
-| Space or K | Play or pause |
-| Left / Right | Seek 5 seconds |
-| J / L | Seek 10 seconds |
-| C | Toggle shared subtitles |
-| M | Mute or unmute the movie or stream on your device |
-| F | Toggle the room's full-screen view |
+| Key          | Action                                            |
+| ------------ | ------------------------------------------------- |
+| Space or K   | Play or pause                                     |
+| Left / Right | Seek 5 seconds                                    |
+| J / L        | Seek 10 seconds                                   |
+| C            | Toggle shared subtitles                           |
+| M            | Mute or unmute the movie or stream on your device |
+| F            | Toggle the room's full-screen view                |
 
 Click the room first if the embedded player has keyboard focus.
 
@@ -84,8 +88,8 @@ The default target is 1080p60 with a 16 Mbit/s video budget shared across viewer
 
 If voices or chat messages lag during a share, restart it with **360p · For slow internet**. This caps shared video at 320 kbit/s. Camera and audio use additional bandwidth. Open **? → Connection details** to see the network delay to each person. The full delay between speaking and hearing a voice is a little higher.
 
-* **OBS Virtual Camera** works with the regular browser broadcast. Start the virtual camera, click **Show audio sources and cameras** in Tsuki and select the camera. Choose a separate audio input for the scene.
-* **OBS over WHIP** requires a self-hosted MediaMTX relay. Select WHIP in OBS, paste the server address from Tsuki and leave the bearer token empty. Under Output, select the H.264 encoder for your graphics card: NVENC for NVIDIA, AMD for AMD, QSV or QuickSync for Intel. If none is available, choose x264 to encode on the CPU. Start streaming in OBS and select **Show stream in room**. The address stays the same for this host browser. MediaMTX distributes the encoded stream to viewers over WHEP.
+- **OBS Virtual Camera** works with the regular browser broadcast. Start the virtual camera, click **Show audio sources and cameras** in Tsuki and select the camera. Choose a separate audio input for the scene.
+- **OBS over WHIP** requires a self-hosted MediaMTX relay. Select WHIP in OBS, paste the server address from Tsuki and leave the bearer token empty. Under Output, select the H.264 encoder for your graphics card: NVENC for NVIDIA, AMD for AMD, QSV or QuickSync for Intel. If none is available, choose x264 to encode on the CPU. Start streaming in OBS and select **Show stream in room**. The address stays the same for this host browser. MediaMTX distributes the encoded stream to viewers over WHEP.
 
 ## Self-hosting
 
@@ -119,6 +123,10 @@ Proxy HTTPS to port 8374 on the Mac. Forward TCP and UDP port 3478 and UDP ports
 ### Optional TURN relay
 
 For a separate coturn installation, set `TURN_URL` (for example `turn:turn.example.com:3478`) and the shared `TURN_SECRET` in the server environment. Keep the secret out of source control. Restrict site access before enabling TURN because visitors receive six-hour credentials. Set `TURN_ONLY=1` to route media through the relay and plan for the extra bandwidth. These settings do not apply to GitHub Pages.
+
+### YouTube search
+
+Search in the room is optional and needs a [YouTube Data API](https://developers.google.com/youtube/v3) key. On the macOS server, save the key in `~/.config/tsuki/youtube-key` and rerun the installer. Elsewhere, set `YOUTUBE_KEY` in the server environment. The key stays on the server. Google allows 100 searches a day by default, and the server reuses answers for 24 hours. Without a key, paste links as before.
 
 ## Privacy and connections
 
