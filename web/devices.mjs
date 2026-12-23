@@ -1,6 +1,7 @@
 // Which camera and microphone to use, and a place to try them out before
 // anyone sees or hears them. Index 0 is the camera, 1 the microphone.
 import { permission } from "./guide.mjs";
+import { t } from "./i18n.mjs";
 import { dress, choose, current, usable } from "./effects.mjs";
 const $ = (id) => document.getElementById(id);
 const store = "tsuki-devices",
@@ -11,7 +12,7 @@ try {
 } catch {}
 // Says why the camera's look was given up; the room shows it as a notice.
 let lost = () => {};
-// A device that is no longer plugged in falls back to the usual one.
+// A device that is unplugged or busy elsewhere falls back to the usual one.
 export async function capture(i, usual = !chosen[i]) {
   const device = !usual && { deviceId: { exact: String(chosen[i]) } };
   const stream = await navigator.mediaDevices
@@ -36,7 +37,9 @@ export async function capture(i, usual = !chosen[i]) {
     .catch((err) => {
       if (
         usual ||
-        !["OverconstrainedError", "NotFoundError"].includes(err.name)
+        !["OverconstrainedError", "NotFoundError", "NotReadableError"].includes(
+          err.name,
+        )
       )
         throw err;
     });
@@ -106,6 +109,9 @@ export function gear({ live, swap, note }) {
         return void (track !== live(i) && track.stop());
       tracks[i] = track;
       await fill(i);
+      const got = selects[i].selectedOptions[0];
+      if (chosen[i] && got && got.value !== chosen[i])
+        note.textContent = t("gear.fallback", { name: got.text });
     } catch (err) {
       if (turn === turns[i]) note.textContent = permission(names[i], err);
     }
@@ -171,4 +177,6 @@ export function gear({ live, swap, note }) {
     if (box.open) await show(0);
   };
   $("tryDevices").onclick = $("openGear").onclick = open;
+  // A device went away while its test is on screen.
+  return (i) => box.open && show(i);
 }

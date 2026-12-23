@@ -14,7 +14,10 @@ function youtube() {
       window.onYouTubeIframeAPIReady = resolve;
       const s = document.createElement("script");
       s.src = "https://www.youtube.com/iframe_api";
-      s.onerror = reject;
+      s.onerror = (e) => {
+        api = null;
+        reject(e);
+      };
       document.head.append(s);
     });
   return api;
@@ -417,7 +420,7 @@ export function createPlayer({
     // Nothing may resume a film that is over: it would start from 0:00.
     want = false;
     clearTimeout(stalling);
-    clearTimeout(blocked);
+    blocked = clearTimeout(blocked);
     unlock.hidden = true;
     if (!host || !item) return showNext();
     const choice = queue.length > 1 && crowd().length > 1;
@@ -441,7 +444,7 @@ export function createPlayer({
     $("addSound").hidden = true;
     clearInterval(timer);
     clearInterval(watch);
-    clearTimeout(blocked);
+    blocked = clearTimeout(blocked);
     clearTimeout(holding);
     clearTimeout(stalling);
     feed?.close();
@@ -460,6 +463,7 @@ export function createPlayer({
     yt?.destroy();
     yt = null;
     ended.hidden = true;
+    label(ended.querySelector("p"), "yt.ended");
     lines = [];
     $("subTools").hidden = true;
     subs = said = null;
@@ -501,11 +505,12 @@ export function createPlayer({
     if (ignore > Date.now() + 400) ignore = Date.now() + 300;
   }
   function play() {
-    clearTimeout(blocked);
     if (yt) {
       yt.playVideo();
       // Browsers refuse playback with sound until the page has been touched once.
-      blocked = setTimeout(() => {
+      // The host's reports ask again and again; the first wait counts.
+      blocked ||= setTimeout(() => {
+        blocked = 0;
         if (yt && ![1, 3].includes(yt.getPlayerState())) unlock.hidden = false;
       }, 2500);
     } else
@@ -791,7 +796,7 @@ export function createPlayer({
       else video.currentTime = target;
     }
     if (m.playing) return held || play();
-    clearTimeout(blocked);
+    blocked = clearTimeout(blocked);
     unlock.hidden = true;
     if (yt) yt.pauseVideo();
     else video.pause();
@@ -940,18 +945,21 @@ export function createPlayer({
           if (item === desc && speedy(e.data) && e.data !== paced)
             if (Date.now() - told > 1500) choose(e.data);
         },
-        onError: (e) =>
-          toast(
-            t(
-              [101, 150].includes(e.data)
-                ? "yt.blocked"
-                : e.data === 100
-                  ? "yt.missing"
-                  : e.data === 2
-                    ? "yt.link"
-                    : "yt.stopped",
-            ),
-          ),
+        onError: (e) => {
+          if (item !== desc) return;
+          const why = [101, 150].includes(e.data)
+            ? "yt.blocked"
+            : e.data === 100
+              ? "yt.missing"
+              : e.data === 2
+                ? "yt.link"
+                : "yt.stopped";
+          toast(t(why));
+          if (!["yt.blocked", "yt.missing"].includes(why)) return;
+          // It will never play here, so the queue moves on.
+          label(ended.querySelector("p"), why);
+          if (host) finish();
+        },
       };
       (item.kind === "youtube"
         ? youtube().then(
@@ -961,6 +969,7 @@ export function createPlayer({
                 playerVars: {
                   fs: 0,
                   playsinline: 1,
+                  ...(!Number.isFinite(desc.resume) && { start: desc.start }),
                   rel: 0,
                   origin: location.origin,
                 },
@@ -1294,9 +1303,10 @@ export function createPlayer({
     /^\S+:\/\/|^(www\.|m\.)?[\w-]+(\.[\w-]+)+\/\S/i.test(raw);
   const whole = (raw) =>
     /^\S+:\/\//.test(raw) ? raw.replace(/^http:/i, "https:") : "https://" + raw;
-  // Shared links often come with words around them.
+  // Shared links often come with words and punctuation around them.
   const linkIn = (text) =>
-    text.match(/https?:\/\/[^\s<>"]+/i)?.[0] || text.trim();
+    text.match(/https?:\/\/[^\s<>"]+/i)?.[0].replace(/[).,;:!?\]]+$/, "") ||
+    text.trim();
   $("urlForm").onsubmit = (e) => {
     e.preventDefault();
     const raw = linkIn($("url").value);

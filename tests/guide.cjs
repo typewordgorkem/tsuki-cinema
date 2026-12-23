@@ -6,6 +6,7 @@ const { chromium } = require("playwright"),
       "--allow-loopback-in-peer-connection",
       "--disable-features=WebRtcHideLocalIpsWithMdns",
       "--use-fake-ui-for-media-stream",
+      "--autoplay-policy=user-gesture-required",
       "--use-fake-device-for-media-stream",
     ],
   });
@@ -69,6 +70,84 @@ const { chromium } = require("playwright"),
     await g.click("#guideAction");
     await g.waitForSelector("#mic[aria-pressed=true]");
     assert(await g.isHidden("#guide"));
+    // Two failures at once are both named and both tried again.
+    await g.click("#mic");
+    const refuse = (name, message) =>
+      g.evaluate(
+        ([name, message]) =>
+          (navigator.mediaDevices.getUserMedia = async () => {
+            throw new DOMException(message, name);
+          }),
+        [name, message],
+      );
+    await refuse("NotAllowedError", "Denied");
+    await g.click("#mic");
+    await g.click("#cam");
+    await g.waitForSelector("#explain:has-text('Mikrofon ve kamera')");
+    assert.match(await g.innerText("#instruction"), /Mikrofon.*Kamera/s);
+    // Nothing is blocked after a passing error or an unanswered question.
+    await refuse("AbortError", "x");
+    await g.click("#guideAction");
+    await g.waitForSelector("#explain:has-text('başlatılamadı')");
+    await refuse("NotAllowedError", "Permission dismissed");
+    await g.click("#guideAction");
+    await g.waitForSelector("#explain:has-text('cevapsız')");
+    // A chosen device that is busy elsewhere gives way to the usual one.
+    await g.evaluate(() => {
+      delete navigator.mediaDevices.getUserMedia;
+      const real = navigator.mediaDevices.getUserMedia.bind(
+        navigator.mediaDevices,
+      );
+      navigator.mediaDevices.getUserMedia = async (c) => {
+        if (c.audio?.deviceId)
+          throw new DOMException("Busy", "NotReadableError");
+        const stream = await real(c);
+        if (c.audio) window.opened = stream.getTracks()[0];
+        return stream;
+      };
+    });
+    await g.click("#guideAction");
+    for (const id of ["mic", "cam"])
+      await g.waitForSelector(`#${id}[aria-pressed=true]`);
+    await g.click("#more");
+    await g.click("#openGear");
+    await g.waitForFunction(
+      () => document.querySelector("#gearMic").length > 1,
+    );
+    await g.evaluate(() => {
+      gearMic.selectedIndex = (gearMic.selectedIndex + 1) % gearMic.length;
+      gearMic.dispatchEvent(new Event("change"));
+    });
+    await g.waitForSelector("#gearMicNote:has-text('kullanılıyor')");
+    await g.waitForSelector("#mic[aria-pressed=true]");
+    await g.click("#gear .close");
+    // When the microphone goes away, the usual one takes over.
+    await g.evaluate(() => opened.dispatchEvent(new Event("ended")));
+    await g.waitForSelector("#notice:has-text('ile devam ediyorsun')");
+    assert.equal(await g.getAttribute("#mic", "aria-pressed"), "true");
+    // A browser that keeps voices quiet at first offers one clear button.
+    const q = await (await b.newContext({ locale: "tr-TR" })).newPage();
+    await q.addInitScript(() =>
+      localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
+    );
+    await q.goto(link + ").");
+    // Looking at the page from here would count as touching it.
+    await new Promise((r) => setTimeout(r, 7000));
+    assert(await q.isVisible("#hear"));
+    await q.click("#hear");
+    assert(await q.isHidden("#hear"));
+    await q.waitForFunction(() =>
+      [...document.querySelectorAll(".peer audio")].every((a) => !a.paused),
+    );
+    // The same room in a second tab takes over the seat of the first.
+    const twin = await q.context().newPage();
+    await twin.goto(link);
+    await q.waitForSelector("#end[open]:has-text('başka bir sekmede')");
+    await twin.waitForSelector("body.online");
+    // Leaving by mistake has a way back.
+    await twin.click("#exit");
+    await twin.click("#rejoin");
+    await twin.waitForSelector("body.online");
     await g.click("#more");
     await g.click("#helpGuide");
     assert(await g.isVisible("#helpBox"));

@@ -26,6 +26,14 @@ test("movie sources", () => {
     "youtube.com/shorts/abcdefghijk",
   ])
     assert.equal(source("https://" + link).id, "abcdefghijk");
+  for (const [query, start] of [
+    ["?t=90", 90],
+    ["?si=x&t=1h2m3s", 3723],
+    ["?start=5", 5],
+    ["?t=0", undefined],
+    ["?t=abc", undefined],
+  ])
+    assert.equal(source("https://youtu.be/abcdefghijk" + query).start, start);
   assert.equal(source("https://example.org/movie.mp4?a=1").kind, "video");
   assert.equal(source("https://vimeo.com/76979871").id, "76979871");
   assert.equal(
@@ -133,6 +141,9 @@ test("profiles from other participants are sanitized", () => {
   });
   assert.equal(profile({ name: "x".repeat(40) }).name.length, 24);
   assert.equal(profile({ name: "🌙".repeat(30) }).name, "🌙".repeat(24));
+  assert.equal(profile({ name: "👨‍👩‍👧 🏳️‍🌈" }).name, "👨‍👩‍👧 🏳️‍🌈");
+  assert.equal(profile({ name: "A‍y‍" }).name, "Ay");
+  assert.equal(profile({ name: "ㅤ" }, "Davetli").name, "Davetli");
   assert.deepEqual(profile(null, "Ev sahibi"), {
     name: "Ev sahibi",
     avatar: 0,

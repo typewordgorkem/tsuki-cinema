@@ -320,6 +320,7 @@ hr {
   color: var(--peach);
 }
 #notice,
+#hear,
 #unlock {
   position: fixed;
   bottom: 20px;
@@ -334,9 +335,15 @@ hr {
   color: white;
   z-index: 5;
 }
+#hear {
+  bottom: 120px;
+}
 #unlock {
   position: absolute;
   bottom: 42%;
+}
+#hear,
+#unlock {
   background: var(--peach);
   color: #231727;
 }

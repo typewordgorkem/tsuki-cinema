@@ -7,7 +7,7 @@ Watch a film or share a game with up to four guests. Video calls, chat and react
 ## Start a watch party
 
 1. Open [Tsuki](https://tsuki.gorkemagkurt.workers.dev/) or your own server, choose a nickname and avatar, then click **Invite friends**. Pick **Mic** or **Camera** first if you want them on when you join. Send the private link to your guests. Your room keeps the same link in this browser, so guests can use it again next time. On devices with a share menu, **Send with an app** passes it on directly.
-2. Keep the host tab open. Reloading it closes the room for a moment, so the browser asks first. Guests return with **Join the room again**. A second host tab gets a temporary room. A guest can reload at any time and the share continues. A guest’s microphone and camera come back on if they were on before the reload.
+2. Keep the host tab open. Reloading it interrupts the room for a moment, so the browser asks first. Guests reconnect by themselves. A second host tab gets a temporary room. A guest can reload at any time and the share continues. A guest’s microphone and camera come back on if they were on before the reload.
 3. Click **Choose a film**, paste a link and select **Watch together**. If the browser blocks playback with sound, click play once in that browser.
 
 Use **Choose and test devices** before joining, or **More → Choose mic and camera** later, to pick devices and check the microphone level.

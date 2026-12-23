@@ -32,8 +32,21 @@ export function source(raw) {
         ? url.pathname.split("/")[1]
         : url.searchParams.get("v") ||
           url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1];
-    if (!/^[\w-]{11}$/.test(id)) throw Error(t("picker.badYoutube"));
-    return { kind: "youtube", id };
+    if (!/^[\w-]{11}$/.test(id))
+      throw Error(
+        t(
+          url.pathname.startsWith("/playlist")
+            ? "picker.playlist"
+            : "picker.badYoutube",
+        ),
+      );
+    // "90", "90s" or "1h2m3s"
+    const [, h = 0, m = 0, s = 0] =
+      (url.searchParams.get("t") || url.searchParams.get("start") || "").match(
+        /^(?:(\d{1,2})h)?(?:(\d{1,3})m)?(?:(\d{1,5})s?)?$/,
+      ) || [];
+    const start = h * 3600 + m * 60 + Number(s);
+    return { kind: "youtube", id, ...(start && { start }) };
   }
   if (domain === "vimeo.com" || domain === "player.vimeo.com") {
     const [, id, hash = url.searchParams.get("h")] =
@@ -102,9 +115,18 @@ const photo = /^data:image\/jpeg;base64,[a-z0-9+/]+={0,2}$/i;
 export function profile(raw, fallback = t("guide.guest")) {
   const name =
     typeof raw?.name === "string"
-      ? [...raw.name.replace(/[\p{Cc}\p{Cf}]/gu, "").trim()]
+      ? [
+          ...raw.name
+            .replace(/(?!\u200d)[\p{Cc}\p{Cf}\u2800\u3164]/gu, "")
+            .trim(),
+        ]
           .slice(0, 24)
           .join("")
+          // This joiner builds family and flag emoji; elsewhere it is invisible.
+          .replace(
+            /(?<![\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f])\u200d|\u200d(?!\p{Extended_Pictographic})/gu,
+            "",
+          )
       : "";
   const avatar =
     Number.isInteger(raw?.avatar) &&

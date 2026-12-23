@@ -7,7 +7,10 @@ function script(src) {
     const s = document.createElement("script");
     s.src = src;
     s.onload = resolve;
-    s.onerror = reject;
+    s.onerror = (e) => {
+      delete scripts[src];
+      reject(e);
+    };
     document.head.append(s);
   });
   return scripts[src];

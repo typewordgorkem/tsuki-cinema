@@ -1,7 +1,7 @@
 import "./layout.mjs";
 import { voiceControl, duck } from "./mixer.mjs";
 import { capture, gear, meter } from "./devices.mjs";
-import { guide, permission } from "./guide.mjs";
+import { guide } from "./guide.mjs";
 import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media, seats } from "./room.mjs";
@@ -20,7 +20,11 @@ document.documentElement.dataset.tsuki = "room";
 $("mix").hidden = false;
 // Embedded players report the page's address to their own servers, so the
 // invitation leaves the address bar and stays with this history entry.
-const invitation = location.hash.slice(1) || history.state?.room || "";
+// Links pasted from a sentence can carry its closing punctuation along.
+const invitation =
+  location.hash.slice(1).replace(/(?:%..|[^\w])+$/, "") ||
+  history.state?.room ||
+  "";
 if (location.hash)
   history.replaceState(
     { room: invitation },
@@ -62,15 +66,17 @@ const status = (key, vars) => {
 };
 status(...said);
 // The room's password, never kept as typed: only what proves knowing it. The
-// host's stays with the room, a guest's with this tab.
-const lockStore = host ? localStorage : sessionStorage;
+// host's stays with the lasting room, any other with this tab.
+const lockStore = lasting ? localStorage : sessionStorage;
 let pass = null;
 try {
   const [room, key] = JSON.parse(lockStore.getItem("tsuki-pass")) || [];
   if (room === secret && /^[0-9a-f]{64}$/.test(key)) pass = key;
 } catch {}
 async function lock(text) {
-  pass = text ? await sign(secret, "password:" + text.normalize("NFC")) : null;
+  pass = text
+    ? await sign(secret, "password:" + text.normalize("NFC").trim())
+    : null;
   try {
     if (pass) lockStore.setItem("tsuki-pass", JSON.stringify([secret, pass]));
     else lockStore.removeItem("tsuki-pass");
@@ -94,12 +100,15 @@ $("lockOff").onclick = async () => {
   await lock("");
   lockState();
 };
+let tried = false;
 $("locked").oncancel = (e) => e.preventDefault();
 $("unlockForm").onsubmit = async (e) => {
   e.preventDefault();
   await lock($("unlockText").value);
   $("unlockText").value = "";
   $("locked").close();
+  tried = true;
+  status("status.joining");
   room.unlock();
 };
 let hide;
@@ -136,11 +145,15 @@ $("send").onclick = () =>
     .catch(() => {});
 $("renew").hidden = !lasting;
 $("renew").onclick = () =>
-  confirmed(t("share.renewAsk"), "share.renewYes", () => {
-    localStorage.setItem(keep, token());
-    depart();
-    restart();
-  });
+  confirmed(
+    t("share.renewAsk") + (pass ? " " + t("share.renewLock") : ""),
+    "share.renewYes",
+    () => {
+      localStorage.setItem(keep, token());
+      depart({ closed: true, renewed: true });
+      restart();
+    },
+  );
 document
   .querySelectorAll(".close")
   .forEach((el) => (el.onclick = () => el.closest("dialog").close()));
@@ -189,6 +202,13 @@ function title(peer) {
 }
 let warned = false;
 const peers = new Map();
+// Turned on but kept quiet by the browser until the page is touched.
+const silent = (p) =>
+  p.audio.paused && p.tile.querySelector(".mic").hidden === true;
+const listen = (p) =>
+  p.audio.play().catch((e) => {
+    if (e.name === "NotAllowedError" && silent(p)) $("hear").hidden = false;
+  });
 const send = (m) => room?.send(m);
 const state = (to) => send({ av: devices.map(Boolean), to });
 // One connection per participant: every upload is encoded once per viewer.
@@ -279,6 +299,21 @@ async function restore() {
   if (back.length)
     toast(t("toast.back" + (back.length > 1 ? "" : "." + back[0])));
 }
+// When a headset goes away, the computer's own microphone takes over. Another
+// camera could show something unexpected, so that one stays off.
+async function lost(i) {
+  draw(i, null);
+  const next = i && (await capture(1, true).catch(() => null));
+  if (next && !ended && !devices[1]) {
+    next.onended = () => lost(1);
+    draw(1, next);
+    toast(t("mic.swapped", { name: next.label }));
+  } else {
+    next?.stop();
+    toast(t(i ? "mic.lost" : "cam.lost"));
+  }
+  retest(i);
+}
 for (const [i, key] of ["cam", "mic"].entries())
   $(key).onclick = async () => {
     if (devices[i]) {
@@ -294,21 +329,18 @@ for (const [i, key] of ["cam", "mic"].entries())
         return;
       }
       // Fires only when the device goes away, not for our own stop().
-      track.onended = () => {
-        draw(i, null);
-        toast(t(i ? "mic.lost" : "cam.lost"));
-      };
+      track.onended = () => lost(i);
       draw(i, track);
       tour.done(key);
     } catch (err) {
       tour.blocked(key, err);
       // The panel with the instructions is outside the full-screen view.
-      if (document.fullscreenElement) toast(permission(key, err));
+      if (document.body.classList.contains("expanded")) $("wide").click();
     } finally {
       $(key).disabled = false;
     }
   };
-gear({
+const retest = gear({
   note: (key) => toast(t(key)),
   live: (i) => devices[i],
   async swap(i) {
@@ -330,6 +362,8 @@ function refresh() {
   $("friends").hidden = !host || n > 0;
   $("friends").classList.toggle("accent", !n);
   $("choose").classList.toggle("accent", !host || n > 0);
+  // Without the host there is nobody to open a film for.
+  $("choose").hidden = !host && !n;
   label($("lead"), n ? "lead.pick" : host ? "lead.invite" : "lead.wait");
 }
 function drop(id) {
@@ -343,6 +377,7 @@ function drop(id) {
   player?.left(id);
   talk?.left(id);
   if (!peers.size) player?.offline();
+  if (![...peers.values()].some(silent)) $("hear").hidden = true;
   tune();
   refresh();
 }
@@ -382,7 +417,8 @@ function join(id, initiator, iceServers) {
       ]) {
         if (!tracks.length || el.srcObject) continue;
         el.srcObject = new MediaStream(tracks);
-        el.play().catch(() => {});
+        if (el === audio) listen(p);
+        else el.play().catch(() => {});
       }
       p.voice.attach();
     },
@@ -405,16 +441,17 @@ function join(id, initiator, iceServers) {
 function clear() {
   for (const id of [...peers.keys()]) drop(id);
 }
-function leave() {
+function leave(last) {
   ended = true;
   clear();
-  room?.close();
+  room?.close(last);
   devices.forEach((t) => t?.stop());
   player?.close();
   status("status.left");
 }
-window.addEventListener("pagehide", leave);
-// Reloading the host's tab closes the room for everyone.
+// The host may only be reloading, so the guests are not told it is over.
+window.addEventListener("pagehide", () => leave());
+// Until the host's tab is back nobody can watch.
 window.addEventListener("beforeunload", (e) => {
   if (host && peers.size && !ended) e.preventDefault();
 });
@@ -437,18 +474,19 @@ function confirmed(question, action, yes) {
   };
   $("kickAsk").showModal();
 }
-function depart() {
+function depart(last = { closed: true }) {
   try {
     sessionStorage.removeItem("tsuki-av");
   } catch {}
-  leave();
+  leave(last);
 }
 const restart = () =>
   location.replace(location.pathname + "?new=" + Date.now());
 function over(key) {
   status(key);
   // The host may open the same room again, and this link still leads there.
-  $("rejoin").hidden = key !== "status.closed";
+  $("rejoin").hidden =
+    host || !["status.closed", "status.moved", "end.left"].includes(key);
   $("restart").classList.toggle("accent", $("rejoin").hidden);
   label($("end").querySelector("h2"), key);
   if (!$("end").open) $("end").showModal();
@@ -456,7 +494,7 @@ function over(key) {
 $("exit").onclick = () => {
   const go = () => {
     depart();
-    $("end").showModal();
+    over("end.left");
   };
   // A guest can come back; when the host leaves, the room is gone.
   if (host && peers.size) confirmed(t("exit.host"), "cap.exit", go);
@@ -482,6 +520,25 @@ if (lasting) label($("restart"), "end.again");
 if (!valid(secret)) {
   over("status.invalid");
   throw Error("Invalid invitation");
+}
+// Removed people do not come back by reloading this tab.
+let out;
+try {
+  out = sessionStorage.getItem("tsuki-out");
+} catch {}
+if (out === secret) {
+  over("status.removed");
+  throw Error("Removed from this room");
+}
+// One seat per browser: the tab opened last takes over.
+if (!host) {
+  const tabs = new BroadcastChannel("tsuki-guest");
+  tabs.postMessage(secret);
+  tabs.onmessage = (e) => {
+    if (e.data !== secret || ended) return;
+    leave();
+    over("status.moved");
+  };
 }
 const you = profiles(host, (me) => {
   self();
@@ -590,15 +647,18 @@ room = await connect(secret, host, {
     else status(host ? "status.invite" : "status.joining");
   },
   pass: () => pass,
-  locked(wrong) {
+  locked({ wrong, wait }) {
     clearTimeout(hint);
     status("status.locked");
-    label($("lockedNote"), wrong ? "lock.wrong" : "lock.note");
+    // A reload tries the last password by itself; it may just be outdated.
+    const note = !tried ? "note" : wait ? "wait" : wrong ? "wrong" : "note";
+    label($("lockedNote"), "lock." + note);
     if (!$("locked").open) $("locked").showModal();
     $("unlockText").focus();
   },
   join(id, initiator, iceServers) {
     clearTimeout(hint);
+    $("locked").close();
     join(id, initiator, iceServers);
   },
   leave: drop,
@@ -614,12 +674,9 @@ room = await connect(secret, host, {
     )
       p.rtc.handle(m).catch(() => toast(t("toast.mediaLost")));
     if (Array.isArray(m.av)) {
-      if (m.av[1] && p.audio.paused)
-        p.audio
-          .play()
-          .catch((e) => e.name === "NotAllowedError" && toast(t("toast.tap")));
       p.video.classList.toggle("show", !!m.av[0]);
       p.tile.querySelector(".mic").hidden = !!m.av[1];
+      if (m.av[1] && p.audio.paused) listen(p);
     }
     if (host && Number.isFinite(m.ping))
       send({ pong: m.ping, at: Date.now(), to: from });
@@ -665,17 +722,22 @@ room = await connect(secret, host, {
   busy() {
     clearTimeout(hint);
     status("status.full");
+    label($("lead"), "toast.full");
     // Asked again every few seconds; once is enough to say.
     if (!document.body.classList.contains("refused")) toast(t("toast.full"));
     document.body.classList.add("refused");
   },
   removed() {
     depart();
+    lock("");
+    try {
+      sessionStorage.setItem("tsuki-out", secret);
+    } catch {}
     over("status.removed");
   },
-  closed() {
+  closed(renewed) {
     depart();
-    over("status.closed");
+    over(renewed ? "status.renewed" : "status.closed");
   },
   error(type) {
     // Once connected, a lost network keeps being retried.
@@ -689,6 +751,7 @@ room = await connect(secret, host, {
   },
 });
 document.addEventListener("click", () => {
+  $("hear").hidden = true;
   for (const { video, audio } of peers.values())
     for (const el of [video, audio])
       if (el.srcObject && el.paused) el.play().catch(() => {});

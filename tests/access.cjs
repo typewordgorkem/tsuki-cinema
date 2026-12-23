@@ -145,12 +145,15 @@ const { chromium } = require("playwright"),
     await b.waitForSelector("#approval", { state: "hidden" });
     await people(b, 2);
     await plays("uc", [h, b]);
-    // Without the password again the link is enough.
+    // Without the password again the link is enough, also for those already
+    // looking at the question.
+    const c = await open(url, "Ece");
+    await c.waitForSelector("#locked[open]");
     await h.click("#invite");
     await h.click("#lockOff");
     await h.click("#share .close");
-    const c = await open(url, "Ece");
     await people(c, 3);
+    assert(await c.isHidden("#locked"));
     assert.deepEqual(errors, []);
     console.log("The room votes on replacing the video");
   } finally {

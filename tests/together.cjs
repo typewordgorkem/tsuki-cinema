@@ -358,11 +358,10 @@ const { chromium } = require("playwright"),
     h.on("dialog", (d) => d.accept());
     await h.reload();
     assert.equal(await h.inputValue("#address"), url);
-    await g.waitForSelector("#rejoin:not([hidden])");
-    await shot(g, "closed");
-    await g.click("#rejoin");
-    await online(g, 2);
-    await online(h, 2);
+    // The guest is back without a click once the host's page has reloaded.
+    await online(g, 3);
+    assert(await g.isHidden("#end"));
+    await online(h, 3);
     // A second tab gets a room of its own instead of a clash.
     const twin = await h.context().newPage();
     await twin.goto(base);
@@ -374,14 +373,13 @@ const { chromium } = require("playwright"),
     await h.click("#invite");
     await h.click("#renew");
     await h.click("#kickYes");
-    await g.waitForSelector("#rejoin:not([hidden])");
+    await g.waitForSelector("#end[open]:has-text('bağlantısını değiştirdi')");
+    assert(await g.isHidden("#rejoin"));
+    await shot(g, "closed");
     await h.waitForFunction((old) => {
       const now = document.querySelector("#address")?.value;
       return now && now !== old;
     }, url);
-    await g.click("#rejoin");
-    await g.waitForTimeout(3000);
-    assert.equal(await g.evaluate(() => document.body.dataset.people), "1");
     console.log(
       "Together: devices, voices, speed, queue, chat and link passed",
     );

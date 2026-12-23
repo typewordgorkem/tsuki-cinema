@@ -10,6 +10,11 @@ export function permission(name, err) {
     return t("perm.displayFail");
   if (err?.name === "NotFoundError") return t("perm.missing", { device });
   if (err?.name === "NotReadableError") return t("perm.busy", { device });
+  if (name !== "display") {
+    if (/dismiss/i.test(err?.message)) return t("perm.dismissed");
+    if (err && !["NotAllowedError", "SecurityError"].includes(err.name))
+      return t("perm.again", { device });
+  }
   const ua = navigator.userAgent;
   const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|CriOS/.test(ua);
   const mac = /Macintosh/.test(ua);
@@ -20,6 +25,7 @@ export function permission(name, err) {
     : "";
   if (name === "display")
     return t("perm.display") + system + (/Linux/.test(ua) ? t("perm.kde") : "");
+  if (/CriOS|FxiOS|EdgiOS/.test(ua)) return t("perm.iosApp", { device });
   if (/iPhone|iPad/.test(ua)) return t("perm.ios", { device });
   if (/Firefox/.test(ua)) return t("perm.firefox", { device }) + system;
   if (safari) return t("perm.safari", { device }) + system;
@@ -29,30 +35,35 @@ export function permission(name, err) {
 export function guide() {
   const panel = $("guide"),
     help = $("helpBox");
-  let issue, focus;
+  // What went wrong, by button: both can fail in one go.
+  const issues = new Map();
   function render() {
-    focus?.classList.remove("guided");
-    panel.hidden = !issue;
-    if (!issue) return;
-    $("instruction").textContent = t(
-      issue.granted ? "guide.granted" : issue.id + ".fail",
-    );
-    $("explain").textContent = issue.granted
+    for (const id of ["mic", "cam"])
+      $(id).classList.toggle("guided", issues.has(id));
+    panel.hidden = !issues.size;
+    if (!issues.size) return;
+    const all = [...issues],
+      [[id, error]] = all,
+      both = all.length > 1 && all[1][1]?.name === error?.name;
+    $("instruction").textContent = !error
+      ? t("guide.granted")
+      : all.map(([id]) => t(id + ".fail")).join(" ");
+    $("explain").textContent = !error
       ? t("guide.grantedBody")
-      : permission(issue.id, issue.error);
-    focus = $(issue.id);
-    focus.classList.add("guided");
-  }
-  function set(next) {
-    issue = next;
-    render();
+      : both
+        ? permission("both", error)
+        : all.map(([id, error]) => permission(id, error)).join(" ");
   }
   $("guideAction").onclick = () => {
-    const { id } = issue;
-    set(null);
-    $(id).click();
+    const ids = [...issues.keys()];
+    issues.clear();
+    render();
+    for (const id of ids) $(id).click();
   };
-  $("skip").onclick = () => set(null);
+  $("skip").onclick = () => {
+    issues.clear();
+    render();
+  };
   $("info").onclick = $("helpGuide").onclick = () => help.showModal();
   for (const [id, name] of [
     ["mic", "microphone"],
@@ -62,18 +73,21 @@ export function guide() {
       ?.query({ name })
       .then((s) => {
         s.onchange = () => {
-          if (s.state === "granted" && issue?.id === id)
-            set({ id, granted: true });
+          if (s.state !== "granted" || !issues.has(id)) return;
+          issues.clear();
+          issues.set(id, null);
+          render();
         };
       })
       .catch(() => {});
   onLang(render);
   return {
     done(id) {
-      if (issue?.id === id) set(null);
+      if (issues.delete(id)) render();
     },
     blocked(id, error) {
-      set({ id, error });
+      issues.set(id, error);
+      render();
       panel.scrollIntoView({ block: "nearest" });
     },
   };

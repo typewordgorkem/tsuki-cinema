@@ -15,7 +15,7 @@ const player = `window.YT = { Player: class {
   }
   set(state) { this.state = state; this.events.onStateChange({ data: state }); }
   end() { this.time = 60; this.set(0); if (!this.stays) this.time = 0; }
-  playVideo() { if (this.state !== 1) { this.starts++; this.set(1); } }
+  playVideo() { if (this.state !== 1 && !this.refuses) { this.starts++; this.set(1); } }
   pauseVideo() { if (this.state === 1) this.set(2); }
   seekTo(t) { this.seeks.push(t); this.time = t; if (this.state !== 2) this.playVideo(); }
   getCurrentTime() { return this.time; }
@@ -103,7 +103,28 @@ const player = `window.YT = { Player: class {
     // The other suggestion stays in line.
     await g.click("#change");
     assert.equal(await g.locator("#queue li").count(), 1);
+    await g.click("#picker .close");
     console.log("A finished video stays finished and the vote picks the next");
+
+    // A browser that waits for a click gets one clear button, although the
+    // host's reports keep arriving.
+    await g.evaluate(() => {
+      fake.refuses = true;
+      fake.state = 2;
+    });
+    await g.waitForSelector("#unlock:not([hidden])");
+    await g.evaluate(() => (fake.refuses = false));
+    await g.click("#unlock");
+    await g.waitForFunction(() => fake.state === 1);
+    // A video that may not play here says why and makes room for the next.
+    for (const p of [h, g])
+      await p.evaluate(() => fake.events.onError({ data: 101 }));
+    for (const p of [h, g])
+      await p.waitForSelector("#ended:has-text('başka sitelerde')");
+    for (const p of [h, g])
+      await p.waitForFunction(() => fake.id === "bbbbbbbbbbb");
+    assert(await g.isHidden("#ended"));
+    console.log("Blocked playback and blocked videos do not stop the evening");
   } finally {
     await browser.close();
   }

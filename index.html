@@ -335,6 +335,7 @@
       </nav>
     <section id="approval" hidden role="status"><p></p><small id="tally"></small><button id="accept" class="accent" data-i18n="request.allow"></button><button id="deny" data-i18n="request.reject"></button></section>
     <div id="notice" role="status" hidden></div>
+    <button id="hear" type="button" data-icon="speaker" data-i18n="hear" hidden></button>
     <button id="peek" type="button" hidden data-i18n-attr="title:chat.open"><div class="avatar"></div><strong></strong><span></span></button>
     </main>
     <footer>
@@ -547,7 +548,7 @@
         <label for="lockText" data-i18n="lock.title"></label>
         <p id="lockState"></p>
         <div>
-          <input id="lockText" type="password" maxlength="64" autocomplete="new-password" data-i18n-attr="placeholder:lock.hint" />
+          <input id="lockText" type="text" maxlength="64" autocomplete="off" data-i18n-attr="placeholder:lock.hint" />
           <button id="lockSet" data-i18n="lock.set"></button>
           <button type="button" id="lockOff" data-i18n="lock.off" hidden></button>
         </div>

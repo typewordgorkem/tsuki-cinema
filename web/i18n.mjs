@@ -128,6 +128,15 @@ const D = {
     "The room is full. You’ll join by yourself when a seat opens.",
   ],
   "status.full": ["Oda dolu", "The room is full"],
+  "status.renewed": [
+    "Ev sahibi oda bağlantısını değiştirdi. Yenisini iste.",
+    "The host changed the room’s link. Ask for the new one.",
+  ],
+  "status.moved": [
+    "Bu oda başka bir sekmede açıldı",
+    "This room was opened in another tab",
+  ],
+  hear: ["Sesi açmak için dokun", "Tap to hear sound"],
   "status.removed": [
     "Ev sahibi seni odadan çıkardı",
     "The host removed you from the room",
@@ -217,8 +226,8 @@ const D = {
   "peer.volumeOf": ["Ses seviyesi · {name}", "Volume for {name}"],
   "peer.kick": ["Çıkar", "Remove"],
   "peer.kickAsk": [
-    "{name} odadan çıkarılsın mı?",
-    "Remove {name} from the room?",
+    "{name} odadan çıkarılsın mı? Bağlantı değişmezse geri gelebilir.",
+    "Remove {name} from the room? They can come back unless you change the link.",
   ],
   "peer.someone": ["Biri", "Someone"],
   "peer.left": ["{name} ayrıldı", "{name} left"],
@@ -252,6 +261,10 @@ const D = {
   "mic.lost": [
     "Mikrofonun bağlantısı kesildi. Seni duyamıyorlar.",
     "Your microphone disconnected. Others can’t hear you.",
+  ],
+  "mic.swapped": [
+    "Mikrofonun bağlantısı kesildi. {name} ile devam ediyorsun.",
+    "Your microphone disconnected. You’re now on {name}.",
   ],
   "cam.lost": ["Kameranın bağlantısı kesildi.", "Your camera disconnected."],
   "cam.fail": ["Kamera açılamadı.", "Couldn’t turn on the camera."],
@@ -309,14 +322,13 @@ const D = {
     "Ses ve görüntü kesildi.",
     "Audio and video disconnected.",
   ],
-  "toast.tap": ["Sesi açmak için ekrana dokun", "Tap the screen to hear sound"],
   "toast.build": [
     "Odada farklı Tsuki sürümleri açık. Sorun çıkarsa yeni bir oda açmak çözebilir.",
     "People here have different versions of Tsuki. If something goes wrong, a new room may fix it.",
   ],
   "toast.slow": [
-    "Hâlâ bağlanmaya çalışıyoruz. Ev sahibinin odayı açık tuttuğundan emin ol.",
-    "Still connecting. Check that the host has the room open.",
+    "Hâlâ bağlanmaya çalışıyoruz. Ev sahibinin odası kapalı veya bağlantı eski olabilir.",
+    "Still connecting. The host’s room may be closed, or the link may be old.",
   ],
   "end.left": ["Odadan ayrıldın", "You left the room"],
   "end.new": ["Kendi odanı aç", "Open your own room"],
@@ -326,6 +338,10 @@ const D = {
   "gear.note": [
     "Konuşunca çubuk hareket etmeli. Buradaki deneme odaya gitmez.",
     "The bar should move when you talk. Nobody in the room gets this test.",
+  ],
+  "gear.fallback": [
+    "Seçtiğin cihaz açılamadı. {name} kullanılıyor.",
+    "The device you picked didn’t open. Using {name}.",
   ],
   "gear.level": ["Mikrofon seviyesi", "Microphone level"],
   "gear.try": ["Cihazları seç ve dene", "Choose and test devices"],
@@ -543,6 +559,10 @@ const D = {
     "Adres https:// ile başlamalı",
     "The address must start with https://",
   ],
+  "picker.playlist": [
+    "Oynatma listeleri açılmıyor. Listeden tek bir videonun bağlantısını yapıştır.",
+    "Playlists don’t open here. Paste the link of one video from it.",
+  ],
   "picker.badYoutube": [
     "YouTube bağlantısını kontrol et",
     "Check the YouTube link",
@@ -576,9 +596,10 @@ const D = {
     "Şifreyi seni davet eden kişiye sor.",
     "Ask the person who invited you for it.",
   ],
-  "lock.wrong": [
-    "Şifre yanlış. Tekrar dene. Çok denendiyse bir dakika bekle.",
-    "Wrong password. Try again. After many tries, wait a minute.",
+  "lock.wrong": ["Şifre yanlış. Tekrar dene.", "Wrong password. Try again."],
+  "lock.wait": [
+    "Çok fazla yanlış deneme oldu. Bir dakika sonra tekrar dene.",
+    "Too many wrong tries. Try again in a minute.",
   ],
   "lock.enter": ["Odaya gir", "Enter the room"],
   "status.locked": ["Oda şifresi bekleniyor", "Waiting for the password"],
@@ -645,6 +666,10 @@ const D = {
   "share.renewAsk": [
     "Eski bağlantı artık çalışmaz ve odadakilerin bağlantısı kesilir. Değiştirilsin mi?",
     "The old link stops working and everyone here is disconnected. Change it?",
+  ],
+  "share.renewLock": [
+    "Oda şifresi de silinir. Yeni odada yeniden koyabilirsin.",
+    "The room password goes too. You can set one again in the new room.",
   ],
   "share.renewYes": ["Değiştir", "Change"],
   "share.copy": ["Bağlantıyı kopyala", "Copy link"],
@@ -720,6 +745,7 @@ const D = {
 
   "perm.device.mic": ["Mikrofon", "Microphone"],
   "perm.device.cam": ["Kamera", "Camera"],
+  "perm.device.both": ["Mikrofon ve kamera", "Microphone and camera"],
   "perm.device.display": ["Ekran paylaşımı", "Screen sharing"],
   "perm.https": [
     "Odayı https:// ile başlayan bir bağlantıdan aç.",
@@ -728,6 +754,18 @@ const D = {
   "perm.missing": [
     "{device} bulunamadı. Cihazı bağlayıp tekrar dene.",
     "{device} not found. Connect the device and try again.",
+  ],
+  "perm.dismissed": [
+    "İzin sorusu cevapsız kaldı. Yeniden dene ve İzin ver’i seç.",
+    "The permission question was closed. Try again and choose Allow.",
+  ],
+  "perm.again": [
+    "{device} başlatılamadı. Yeniden dene.",
+    "{device} didn’t start. Try again.",
+  ],
+  "perm.iosApp": [
+    "iPhone’da Ayarlar → Uygulamalar → tarayıcın bölümünü aç ve {device} iznini ver. Sonra yeniden dene.",
+    "In the iPhone’s Settings → Apps, open your browser and allow {device}. Then try again.",
   ],
   "perm.busy": [
     "{device} başka bir uygulamada açık olabilir. O uygulamayı kapatıp tekrar dene.",

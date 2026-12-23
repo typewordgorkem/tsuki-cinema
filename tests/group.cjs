@@ -11,17 +11,18 @@ const { chromium } = require("playwright"),
     ],
   });
   try {
-    const ctx = await b.newContext({ locale: "tr-TR" });
-    await ctx.addInitScript(() =>
-      localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
-    );
-    await ctx.addInitScript(() => {
-      const devices = navigator.mediaDevices;
-      devices.getDisplayMedia = () =>
-        devices.getUserMedia({ video: { width: 640, height: 360 } });
-    });
     const errors = [];
     const open = async (url) => {
+      // A browser of their own: one browser holds one seat.
+      const ctx = await b.newContext({ locale: "tr-TR" });
+      await ctx.addInitScript(() =>
+        localStorage.setItem("tsuki-profile", '{"name":"Test","avatar":1}'),
+      );
+      await ctx.addInitScript(() => {
+        const devices = navigator.mediaDevices;
+        devices.getDisplayMedia = () =>
+          devices.getUserMedia({ video: { width: 640, height: 360 } });
+      });
       const p = await ctx.newPage();
       p.setDefaultTimeout(30000);
       p.on("pageerror", (e) => errors.push(e.message));
@@ -144,11 +145,13 @@ const { chromium } = require("playwright"),
         ),
       ),
     );
-    // The removed tab does not dial back in.
+    // The removed tab does not dial back in, not even after a reload.
     await gone.waitForTimeout(5000);
     assert.equal(await gone.locator(".peer").count(), 0);
     assert.equal(await h.innerText("#status"), "3 kişi odada");
     assert.deepEqual(errors, []);
+    await gone.reload();
+    await gone.waitForSelector("#end[open]:has-text('seni odadan çıkardı')");
     console.log(
       "Five seats, full-room refusal, volumes, guest broadcast, departure and removal passed",
     );
