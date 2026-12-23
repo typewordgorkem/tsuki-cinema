@@ -490,8 +490,8 @@ const D = {
     "Easiest fix: stop sharing, then share again with audio turned on. If there’s no such option, pick a source below that carries your computer’s sound. Notifications may be heard too. If friends hear themselves, use headphones.",
   ],
   "cast.script": [
-    "dosyası Linux’ta işe yarar. İndir, terminalde bash game-audio.sh komutuyla çalıştır ve ses kaynaklarından Tsuki_Game_Audio’yu seç. Paylaşım boyunca terminali açık tut.",
-    "works on Linux. Download it, run bash game-audio.sh in a terminal and select Tsuki_Game_Audio. Keep the terminal open while sharing.",
+    "dosyası Linux’ta işe yarar. İndir, terminalde bash game-audio.sh komutuyla çalıştır ve ses kaynaklarından Tsuki_Game_Audio’yu seç. PipeWire’da tüm ekranı paylaşınca kendiliğinden eklenir. Paylaşım boyunca terminali açık tut.",
+    "works on Linux. Download it, run bash game-audio.sh in a terminal and select Tsuki_Game_Audio. With PipeWire, sharing a whole screen adds it by itself. Keep the terminal open while sharing.",
   ],
   "cast.sound": ["Paylaşım sesi", "Shared sound"],
   "cast.soundAuto": ["Ekran veya sekme sesi", "Screen or tab audio"],
@@ -519,6 +519,10 @@ const D = {
   "cast.noSound": [
     "Paylaşımda ses yok. Eklemek için “Ses ekle”ye bas.",
     "There is no sound in your share. Choose Add audio to fix it.",
+  ],
+  "cast.echoes": [
+    "Bu tarayıcı arkadaşlarının sesini sistem sesinden ayıramıyor. Yankı olmasın diye ses kapatıldı. Sekme paylaş, tarayıcını ve sistemini güncelle veya “Ses ekle”ye bas.",
+    "This browser can’t keep your friends’ voices out of the system sound, so the sound was left out to avoid an echo. Share a tab, update your browser and system, or choose Add audio.",
   ],
   "cast.soundLost": [
     "Paylaşımın sesi kesildi. “Ses ekle” ile yeniden ekleyebilirsin.",

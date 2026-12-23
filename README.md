@@ -95,17 +95,19 @@ Select **Share screen → Choose a screen, window or tab**. Quality and sound so
 
 If the browser sends a silent screen, click **Add audio → Show audio sources** on the stream bar. Select a loopback input and confirm. This works during a broadcast without restarting video or running OBS. The browser may ask for microphone permission to list and open audio inputs.
 
-### Linux with PipeWire-Pulse or PulseAudio
+Sharing a whole screen with system sound also picks up the voices of the call. Chrome and Edge 141 or later leave them out on Windows 11 and on macOS 14.2 or later. Where the browser cannot, Tsuki drops the system sound and says so, so nobody hears an echo. Tab sound is not affected.
 
-Run [game-audio.sh](scripts/game-audio.sh) in a terminal to expose a temporary input for your default output.
+### Linux with PipeWire or PulseAudio
+
+Run [game-audio.sh](scripts/game-audio.sh) in a terminal to add a temporary input.
 
 ```sh
 bash scripts/game-audio.sh
 ```
 
-Choose **Tsuki_Game_Audio** in the audio input list. Leave the terminal open and press Enter when finished. To use a specific output, run `pactl list short sinks` and pass its name as the first argument to the script.
+With PipeWire, share a whole screen and Tsuki adds the input by itself once microphone access is allowed. Otherwise choose **Tsuki_Game_Audio** in the audio input list. Leave the terminal open and press Enter when finished.
 
-**Every sound on that output is shared**, including notifications and the call. Route the call to another output to avoid echo.
+With PipeWire, the input carries every program except browsers, so the call stays out of it. Notifications are shared. With PulseAudio, or with the name of an output from `pactl list short sinks` as the first argument, **every sound on that output is shared**, including the call. Route the call to another output to avoid echo.
 
 ### Quality and OBS
 

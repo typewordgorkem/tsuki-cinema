@@ -726,6 +726,8 @@ room = await connect(
         p.rtc.handle(m).catch(() => toast(t("toast.mediaLost")));
       if (Array.isArray(m.av)) {
         p.video.classList.toggle("show", !!m.av[0]);
+        // Safari may have stopped the picture while it was hidden.
+        if (m.av[0] && p.video.paused) p.video.play().catch(() => {});
         p.tile.querySelector(".mic").hidden = !!m.av[1];
         if (m.av[1] && p.audio.paused) listen(p);
       }

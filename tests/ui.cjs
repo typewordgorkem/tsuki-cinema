@@ -225,6 +225,15 @@ const { chromium, webkit } = require("playwright"),
         );
       await g.click("#cam");
       await h.waitForSelector(".peer video.show", { state: "detached" });
+      // A picture the browser stopped meanwhile runs again with the camera.
+      await h.evaluate(() => document.querySelector(".peer video").pause());
+      await g.click("#cam");
+      await h.waitForSelector(".peer video.show");
+      await h.waitForFunction(
+        () => !document.querySelector(".peer video").paused,
+        null,
+        { timeout: 5000 },
+      );
     }
     await g.click("#exit");
     await h.waitForSelector("body.online", { state: "detached" });

@@ -244,6 +244,15 @@ export function broadcast({ player, toast, link, studio }) {
       picker.open &&
       stream.getVideoTracks()[0]?.readyState === "live";
     try {
+      // On Linux, scripts/game-audio.sh adds an input with every program but the
+      // browser. A whole screen takes its sound from there.
+      const clean =
+        include &&
+        !useOBS &&
+        (await navigator.mediaDevices.enumerateDevices()).find(
+          (d) =>
+            d.kind === "audioinput" && /Tsuki_Game_Audio_Clean/.test(d.label),
+        );
       if (useOBS) {
         stream = await navigator.mediaDevices.getUserMedia({
           video: {
@@ -257,8 +266,9 @@ export function broadcast({ player, toast, link, studio }) {
         stream = await navigator.mediaDevices.getDisplayMedia({
           video: size,
           // Without this, a whole screen sends friends their own voices back.
+          // Chrome obeys it on Windows 11 and macOS 14.2 or later only.
           audio: include && { restrictOwnAudio: true },
-          systemAudio: include ? "include" : "exclude",
+          systemAudio: include && !clean ? "include" : "exclude",
           windowAudio: include ? "window" : "exclude",
           selfBrowserSurface: "exclude",
           surfaceSwitching: "include",
@@ -270,6 +280,23 @@ export function broadcast({ player, toast, link, studio }) {
         source = "mic";
         const sound = await captureAudio(selected);
         stream.addTrack(sound.getAudioTracks()[0]);
+      }
+      let echoes = false;
+      if (
+        !useOBS &&
+        include &&
+        stream.getVideoTracks()[0].getSettings().displaySurface === "monitor"
+      ) {
+        const [own] = stream.getAudioTracks();
+        echoes = !!own && !own.getSettings().restrictOwnAudio;
+        if (echoes) {
+          own.stop();
+          stream.removeTrack(own);
+        }
+        if (clean) {
+          const sound = await captureAudio(clean.deviceId).catch(() => {});
+          if (sound) stream.addTrack(sound.getAudioTracks()[0]);
+        }
       }
       if (!active()) return release(stream);
       const video = stream.getVideoTracks()[0];
@@ -301,7 +328,8 @@ export function broadcast({ player, toast, link, studio }) {
       request.stream = null;
       picker.close();
       if (player.stream !== stream) return release(stream);
-      if (!hasSound() && selected !== "none") toast(t("cast.noSound"));
+      if (!hasSound() && selected !== "none")
+        toast(t(echoes ? "cast.echoes" : "cast.noSound"));
       else if (fallback) toast(t("cast.codecFallback"));
       let sounded = hasSound(),
         strained = 0;

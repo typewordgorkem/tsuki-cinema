@@ -134,9 +134,78 @@ const { chromium } = require("playwright"),
       await p.click("#cast");
       await p.locator("#castOptions").evaluate((d) => (d.open = true));
     }
+    // A whole screen may only carry sound without the voices of the call.
+    const share = async (surface, restricted, input) => {
+      await p.evaluate(
+        ([surface, restricted, input]) => {
+          const d = navigator.mediaDevices,
+            context = (test.context ??= new AudioContext()),
+            sound = () =>
+              context.createMediaStreamDestination().stream.getAudioTracks()[0];
+          test.notices.length = 0;
+          d.enumerateDevices = async () =>
+            input
+              ? [{ deviceId: "g", kind: "audioinput", label: input }]
+              : [{ deviceId: "", kind: "audioinput", label: "" }];
+          d.getUserMedia = async () =>
+            new MediaStream([(test.input = sound())]);
+          d.getDisplayMedia = async (opts) => {
+            test.opts = opts;
+            const stream = document.createElement("canvas").captureStream();
+            stream.getVideoTracks()[0].getSettings = () => ({
+              displaySurface: surface,
+            });
+            test.own = null;
+            if (opts.systemAudio === "include" || surface === "browser") {
+              test.own = sound();
+              test.own.getSettings = () => ({ restrictOwnAudio: restricted });
+              stream.addTrack(test.own);
+            }
+            return stream;
+          };
+        },
+        [surface, restricted, input],
+      );
+      await p.click("#display");
+      await p.waitForFunction(() => !document.querySelector("#broadcast").open);
+      const result = await p.evaluate(() => {
+        const [track] = test.player.stream.getAudioTracks(),
+          from = !track ? "none" : track === test.own ? "own" : "input",
+          ended = test.own?.readyState === "ended";
+        test.player.stream.getTracks().forEach((t) => t.stop());
+        test.player.stream = null;
+        return { from, ended, notices: test.notices.join() };
+      });
+      await p.click("#cast");
+      return result;
+    };
+    // Recent Windows and macOS, then everything else.
+    assert.equal((await share("monitor", true)).from, "own");
+    for (const answer of [false, undefined]) {
+      const refused = await share("monitor", answer);
+      assert.equal(refused.from, "none");
+      assert(refused.ended);
+      assert.match(refused.notices, /avoid an echo/);
+    }
+    assert.equal((await share("browser", false)).from, "own");
+    // The plain helper input carries the call, so it is never added unasked.
+    assert.equal(
+      (await share("monitor", false, "Tsuki_Game_Audio")).from,
+      "none",
+    );
+    const clean = await share("monitor", false, "Tsuki_Game_Audio_Clean");
+    assert.deepEqual([clean.from, clean.notices], ["input", ""]);
+    assert.equal(
+      (await share("browser", false, "Tsuki_Game_Audio_Clean")).from,
+      "own",
+    );
+    assert.equal(
+      (await share("window", false, "Tsuki_Game_Audio_Clean")).from,
+      "none",
+    );
     assert.deepEqual(errors, []);
     console.log(
-      "Device reuse, cancellation, denied audio, codec fallback and slow probes passed",
+      "Device reuse, cancellation, denied audio, echo-free sound, codec fallback and slow probes passed",
     );
   } finally {
     await b.close();
