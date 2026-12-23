@@ -39,7 +39,7 @@ For direct links, the host can add SRT or WebVTT captions up to 600 KB. For a lo
 
 ### Arrange your view
 
-Start a movie to expand the stage. Under **More → Cameras**, put the cameras over the video, in a row on top, beside it or in a grid, or hide them. The slider there sets their size, also when nothing is playing. While the cameras are over the video, drag them anywhere. Near a corner or an edge they snap to it, and your place is remembered. Your layout stays on your device. On a narrow screen, cameras sit below the movie.
+Start a movie to expand the stage. Under **More → Cameras**, put the cameras over the video, in a row on top, beside it or in a grid, or hide them. The slider there sets their size, also when nothing is playing. While the cameras are over the video, drag them anywhere. Near a corner or an edge they snap to it, and your place is remembered. You can also hide your own picture there while the others still see you. Your layout stays on your device. On a narrow screen, cameras sit below the movie.
 
 **More → Show the video in a small window** keeps the film in a corner while you use other windows. YouTube and other embedded players shrink inside the page instead, and you can drag them.
 
@@ -129,6 +129,7 @@ Open [localhost](http://127.0.0.1:8374/) for testing. For remote access, serve t
 
 ```caddy
 cinema.example.com {
+    encode zstd gzip
     reverse_proxy 127.0.0.1:8374
 }
 ```

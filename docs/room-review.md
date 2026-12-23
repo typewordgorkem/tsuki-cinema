@@ -1,64 +1,124 @@
-# Room review · baseline f30a955
+# Room review for 2.7.0
 
-| Priority | How to reproduce | Impact | Change and regression check |
-|---|---|---|---|
-| High | Join a playing room and open a different link | A guest interrupts everyone | Bind one proposal to the current title and sender. Check rejection and expired grants in play and group tests. |
-| High | Add a second video and switch source | The list disappears and guests cannot contribute | Keep an ordered list on the host and send snapshots on edits and joins. |
-| High | Stop a screen share during a movie | The room loses its position and captions | Keep a paused checkpoint and restore it on stop or departure. |
-| High | Lose the media route while chat works | Audio can stay silent | Retry ICE independently of the invitation channel. |
-| High | Open Pages with an invitation fragment | The static client can attempt a real connection | Ship a standalone preview and test its network requests. |
-| Medium | Open chat while watching | Messages cover the movie | Give chat its own column and let the viewer move cameras. |
-| Medium | Turn a phone sideways | Help and invitations disappear | Keep controls reachable and test at landscape widths. |
-| Medium | Pair the extension after a layout change | Recognition depends on unrelated selectors | Identify live rooms explicitly and exclude the preview. |
-| Medium | Push an edit to main | Pages can publish before browser checks finish | Require both browser jobs for the same revision. |
+The whole room was tested on 2.6.1 as a first-time host, an invited guest, a phone user, a keyboard user and a hostile visitor, on eight screen sizes, in both languages and both themes. "Test" names the file in `tests/` that keeps a point fixed. Points without one were checked by hand or by the wider room tests.
 
-## Bandwidth check
+## Fixed
 
-Two local Chromium pages shared a synthetic high-motion screen. After warmup, an isolated namespace limited loopback to 650 kbit/s with 18 ms of one-way delay. Both runs requested 1080p60. Values are the longest observed delays in each 22-sample run. Missing samples are excluded from the maxima.
+### Joining and staying together
 
-| Run | Voice | Messages | Missing voice / messages |
-|---|---:|---:|---:|
-| Before earlier backoff | 4503 ms | 3512 ms | 5 / 2 |
-| With earlier backoff | 479 ms | 357 ms | 0 / 0 |
+1. A removed tab cannot rejoin by reloading, and a second tab of the same person takes over the seat instead of using another. Test: `group`, `guide`.
+2. A guest who left by mistake had no way back. The last screen now offers to join again. Escape can no longer close it. Test: `guide`.
+3. A host reload threw away the film, its position and the queue. They return within ten minutes. Test: `ending`.
+4. Changing the room link removed the password, and a second tab could erase it.
+5. The password screen could stop asking after the host dropped, and blamed people who had typed nothing. Test: `access`.
+6. A password with a space at its end was refused.
+7. Two people arriving together could take a sixth seat.
+8. One visitor could fill the room's seats or the server's connection slots. Test: `server`.
+9. Somebody who drops is announced as disconnected, not as having left. "Can 2" becomes "Can" again once the old seat is gone.
+10. If a person drops right after you wrote, the chat says they may have missed it.
+11. After a reload, voices could stay silent without a hint. The room asks for one click. Test: `guide`.
+12. A second host tab opens a temporary room. It now says so at once.
 
-The sender reduced picture quality to protect speech. The second run reported 180p at 7 FPS after congestion. This synthetic check does not predict a particular internet route. Run `RATE=650kbit CHECK_UI=1 bash tests/network.sh` to repeat it.
+### Watching
 
-## Theme, sound and sharing follow-up
+13. A broken link replaced a running film with a black player. Links are tried first, and the film stays. Test: `play`.
+14. Two people loading at the same time could freeze the room for 15 seconds. Test: `sync`.
+15. The note about waiting for a slow person vanished while the film was still held. It now stays, tells the slow person too, and has a button to go on without them. Test: `sync`.
+16. A seek or pause made during such a wait was undone.
+17. A slow seek was sent back to the person who made it.
+18. A removed or private video stopped the queue. Test: `ending`.
+19. YouTube, Vimeo and Twitch could not load again after one failure.
+20. Start times, punctuation around pasted links, Twitch clips and Vimeo speed changes were ignored. Test: `core`.
+21. A film with a sound format the browser cannot decode played silently. The room explains it.
+22. A film or link can be dropped onto the room, and everyone can see and move the position of a shared file. Test: `play`.
+23. Subtitles covered most of a phone screen. UTF-16 files, entities and broken line breaks are read now, and captions added by the host reach every guest. Test: `play`.
+24. Muting the film while somebody spoke left it quiet for good.
 
-| Reproduction | Impact | Check |
-|---|---|---|
-| Toggle the theme on a phone | The room kept the night scene | Verify the selected scene at six phone sizes. |
-| Open the room in full screen and turn on cameras | Small screens could hide cameras or clip the toolbar | Check both cameras, chat and controls in two and five-seat sessions, including 320×568 and 568×320. |
-| Lower a guest’s voice, then turn up the shared file | Audio controls were tied to visible camera tiles. The M shortcut skipped remote files | Check both browsers’ levels and mute state for a shared file and a direct video. |
-| Simulate a browser that ignores volume changes | Sliders could move without changing sound | Verify separate Web Audio gain nodes for received tracks, and device volume guidance for direct videos. |
-| Close a guest tab without pressing Leave | Their tile and audio control could remain visible | Close a guest page and verify the room releases its seat. |
-| Cancel capture while checking hardware support or deny the second audio source | Capture could continue without an active share | Check released tracks, reused device permissions and automatic format selection with synthetic capability reports. |
+### Voting and the queue
 
-## Interruptions and full screen follow-up
+25. The ballot was four pixels tall on a sideways phone, and the vote card covered the film picker.
+26. Picking a film during a vote removed your own card. Test: `ending`.
+27. The next film could start behind an open picker. Test: `ending`.
+28. The same link could be queued twice, and nobody could take back their own.
+29. The room says who opened, queued, paused or stopped something. Test: `ending`.
 
-| Reproduction | Impact | Check |
-|---|---|---|
-| Cut a guest’s network for nine seconds | The guest never dialed the room again and later saw a ghost of the old seat | `recover.cjs` drops signaling and media, then checks one tile per person. |
-| Reload the only guest during a share | The host’s share ended | Check that the picture returns on the guest and the host keeps sharing. |
-| Share a second window as a guest | Everyone saw black | Check the new picture size and the frame-rate limit on the host. |
-| Reload the host by accident | The room closed without a warning | Check for the browser’s confirmation. |
-| Set a person to 20% and a shared film to 150%, then reload | Levels were lost and films stopped at 100% | Check the gain node and the element volume before and after the reload. |
-| Leave the mouse still in full screen | The toolbar stayed over the film and a click left Space bound to a button | Check the resting layout, how it wakes, and that keyboard focus keeps it visible. |
-| Start a film on an upright phone with cameras on | Cameras disappeared | Check that the camera is reachable at 390×844. |
-| Play a local file, then receive two shares from a guest | The second share stayed black in Chrome | Check the received picture after a file, a share and a second share. |
-| Ask for a share while the host has a dialog open | The request could not be clicked and expired | Accept the request from inside the open dialog. |
-| Fill the room with five cameras on | The fifth camera was cut off | Check that every tile is reachable at 1280×720, 390×844 and 844×390. |
+### Interface
 
-## Simpler controls follow-up
+30. Toolbar buttons have one size at every width, and labels fit in both languages.
+31. The More menu is grouped, has one icon per item, and scrolls when the screen is low.
+32. Notices have one place, stay above dialogs, and no longer cover cameras.
+33. Grid, row and side views keep every face in an even frame. Four or more cameras on a low laptop screen use two columns. Test: `views`.
+34. Upright monitors only offer the views that differ there, and the row on top fills the free height. Test: `views`.
+35. You can hide your own picture while others still see you. Test: `views`.
+36. The small film window could end up outside the browser window.
+37. The size slider moved away from the pointer. Buttons now change the size too.
+38. With chat open, faces became slivers. Test: `views`.
+39. On phones the emoji box covered the chat, the field was 62 pixels wide when held sideways, and the keyboard hid it.
+40. Corners and text sizes in the style sheet follow one short scale.
 
-| Reproduction | Impact | Check |
-|---|---|---|
-| Open a room for the first time | Nine toolbar icons had no names, and the guide repeated buttons already on the page | `guide.cjs` checks that the welcome screen offers the next step: invite first, then pick a film. |
-| Join with the microphone on | It took a separate step after joining | Choose it in the profile dialog and check that it stays off until Join. |
-| Reload as a guest with devices on | Microphone, camera and chat disappeared without a word | Check that both devices return and the empty chat explains itself. |
-| Remove a guest in full screen | The browser’s confirmation closed full screen | Cancel, then confirm, and check that full screen stays on. |
-| Use the player’s own full-screen button | Cameras stayed behind | Request full screen on the video and check that the room takes over. |
+### Chat, reactions and drawing
 
-The congestion guard now waits for three late answers in a row instead of one. In two runs at 650 kbit/s the longest voice delay was 584 and 600 ms, against 487 to 602 ms in three runs without the change.
+41. Chat keeps your place while you read older messages and shows that new ones arrived. Test: `chat`.
+42. Reactions work in full screen, and keys 1 to 8 send them.
+43. Two people can use the same emote name for different pictures.
+44. Drawings belong to the film they were drawn on. Undo removes a whole line. Test: `board`.
+45. A mistyped command stays private and explains itself. Test: `commands`.
 
-These are browser sessions with generated media. They do not certify a physical phone, a particular graphics card or an internet path.
+### Devices, sharing and Tsuki Sync
+
+46. A busy camera or microphone left the lists empty. Test: `guide`.
+47. If a new camera fails, the old one stays on.
+48. An OBS stream that stops says so within seconds and reconnects. Before, the last frame stood for about 20 seconds.
+49. "Smooth motion" gave up frames before sharpness. It now does the opposite.
+50. The numbers on the sharing bar follow whoever gets the least.
+51. Tsuki Sync ignored the size of ads and previews, so an ad could move the whole room. Test: `extension`.
+52. The room notices when the extension was updated or a linked tab closed. Test: `extension`.
+
+### Accessibility
+
+53. The keyboard focus is visible in the light theme and is not lost when a button disappears.
+54. A vote is the first thing the keyboard reaches. Before, it took 28 presses.
+55. Screen readers announce messages while the chat is closed, and microphone and camera say on or off once.
+
+### Server
+
+56. One broken signaling message could stop the server. Test: `server`.
+57. A content security policy limits what the page may load.
+58. Error pages no longer show server paths. Test: `server`.
+
+### Found again in the cross-check
+
+Two more passes on the changed code found faults of its own before release. All are fixed.
+
+- A film closed for everyone when the person who had queued it left. Test: `play`.
+- A slow link could still take over after something else was chosen.
+- A host reload during a screen share lost the film behind it. Test: `play`.
+- Five cameras over the film overlapped at some laptop sizes. Test: `views`.
+- The row on top covered the film in upright full screen and vanished in narrow windows. Test: `views`.
+- An unplugged camera went unnoticed. Test: `guide`.
+
+## Later
+
+| Point                                       | Reason                                                   |
+| ------------------------------------------- | -------------------------------------------------------- |
+| A list of what was watched tonight          | The queue covers most of it, and it needs its own screen |
+| Subtitles added by a guest to a linked film | Needs a rule for whose file wins                         |
+| One subtitle delay for the room             | Players differ, so one value fits only some people       |
+| Own emotes as flying reactions              | Pictures would have to reach everyone first              |
+| Fading pointer strokes                      | Drawing covers the need                                  |
+| Names of the people with a linked tab       | The count is shown                                       |
+| Players inside another site's frame         | The extension would need access to every site            |
+| Larger browser text                         | Sizes are in pixels. Page zoom works                     |
+| Notes placed with the keyboard              | Drawing itself needs a pointer                           |
+| OBS bitrate and keyframe advice             | Needs a check against a real OBS stream first            |
+
+## Not a bug
+
+- A removed person can return from another browser while they have the link. Set a password or change the link.
+- A direct link opens paused, so everyone starts together. The notice says to press play.
+- Ten wrong passwords in a minute pause new attempts for everyone, or guessing would be free.
+- YouTube asks sites not to cover its player. Tsuki puts cameras on it only in the "Over the video" view. The other views leave it free.
+
+## Not tested
+
+A real iPhone, real cameras, AMD and Intel encoders, and services that need an account.
