@@ -52,6 +52,8 @@ const { chromium } = require("playwright"),
     await h.click("#share .close");
     const b = await open(url, "Can");
     await b.waitForSelector("#locked[open]");
+    for (let i = 0; i < 3; i++) await b.keyboard.press("Escape");
+    assert(await b.isVisible("#locked"));
     await b.fill("#unlockText", "yanlış");
     await b.press("#unlockText", "Enter");
     await b.waitForSelector("#locked[open] #lockedNote:has-text('yanlış')");
@@ -79,7 +81,7 @@ const { chromium } = require("playwright"),
       p.waitForSelector(`#messages .system:has-text("${text}")`);
     for (const p of [h, a, b]) await p.click("#talk");
     await type(a, "!yardım");
-    await said(a, "!youtube <bağlantı>");
+    await said(a, "!oynat <bağlantı>");
     await type(a, "!nedir bu");
     await said(a, "!nedir");
     assert.equal(await a.inputValue("#chatText"), "!nedir bu");

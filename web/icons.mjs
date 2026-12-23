@@ -10,6 +10,9 @@ const icons = {
   mic: "M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8",
   off: "M2 2l20 20M3 6h3m4 0h5v5l6-4v10l-3-2M3 6v12h12v-3",
   cam: "M2 6h13v12H2ZM15 11l7-4v10l-7-4",
+  unseen:
+    "M2 2l20 20M10 5.2q7-1.2 12 6.8-1 1.7-2.500 3M6 7q-2.500 2-4 5 7 10 15 6",
+  shrink: "M21 10V5H3v14h7M13 14h8v6h-8zM6 8l4 4m0-3.500V12H6.500",
   float: "M3 5h18v14H3zM12 12h6v4h-6z",
   cc: "M3 5h18v14H3zM11 10H8v4h3m6-4h-3v4h3",
   wide: "M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6",

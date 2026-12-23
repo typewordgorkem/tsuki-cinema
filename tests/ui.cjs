@@ -39,7 +39,7 @@ const { chromium, webkit } = require("playwright"),
     await g.waitForSelector("#profile[open]");
     await h.waitForSelector("body.online");
     await h.waitForTimeout(600);
-    assert.equal(await h.innerText(".peer .name"), "Katılımcı");
+    assert.equal(await h.innerText(".peer .name"), "Davetli");
     assert(!(await h.innerText("#notice")).includes("katıldı"));
     await g.fill("#nick", "  Yıldız\u202e  ");
     await g.click("#faces [data-face='5']");

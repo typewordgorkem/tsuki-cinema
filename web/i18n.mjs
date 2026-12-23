@@ -1,7 +1,7 @@
 // Every user-facing string lives here as [Turkish, English].
 // Static HTML uses data-i18n / data-i18n-attr; script code calls t().
 const D = {
-  "mix.title": ["Ses ayarları", "Audio controls"],
+  "mix.title": ["Ses ayarları", "Sound settings"],
   "mix.movie": ["Video sesi", "Video sound"],
   "mix.local": [
     "Bu ayarlar yalnızca senin duyduğun sesi değiştirir.",
@@ -11,9 +11,11 @@ const D = {
     "Biri konuşurken videonun sesini kıs",
     "Lower the video while someone talks",
   ],
+  "mix.ring": ["Mesaj gelince ses çal", "Play a sound for new messages"],
+  "chat.new": ["Yeni mesaj ↓", "New message ↓"],
   "mix.provider": [
-    "Filmin sesini açık olduğu sekmeden ayarla.",
-    "Adjust the film’s sound in the tab where it plays.",
+    "Videonun sesini açık olduğu sekmeden ayarla.",
+    "Adjust the video’s sound in the tab where it plays.",
   ],
   "mix.empty": [
     "Video başlayınca veya biri odaya katılınca sesi buradan ayarlayabilirsin.",
@@ -25,6 +27,11 @@ const D = {
   ],
   "mix.mute": ["Videonun sesini kapat", "Mute video"],
   "mix.unmute": ["Videonun sesini aç", "Unmute video"],
+  "file.seek": ["Filmde konum", "Position in the film"],
+  "file.deaf": [
+    "Bu dosyanın sesi tarayıcıda çalmıyor (AC3 veya DTS olabilir). AAC, MP3 veya Opus sesli bir dosya dene.",
+    "The browser can’t play this file’s sound (maybe AC3 or DTS). Try a file with AAC, MP3 or Opus sound.",
+  ],
   "file.left": [
     "Dosyayı paylaşan kişi ayrıldı. Dosya artık oynatılamıyor.",
     "The person sharing the file left, so it can no longer play.",
@@ -46,8 +53,8 @@ const D = {
     "The board is full. Clear some marks.",
   ],
   "draw.started": [
-    "{name} çizim yapıyor. Gizlemek için: Daha fazla",
-    "{name} is drawing. To hide it, open More",
+    "{name} çiziyor. Gizlemek istersen “Daha fazla” menüsünü aç.",
+    "{name} is drawing. You can hide it under More.",
   ],
   "look.title": ["Kamera efekti", "Camera effect"],
   "look.none": ["Efekt yok", "No effect"],
@@ -71,6 +78,7 @@ const D = {
   ],
   "view.title": ["Kameralar", "Cameras"],
   "view.over": ["Video üstünde", "Over the video"],
+  "view.below": ["Videonun altında", "Below the video"],
   "view.top": ["Üstte sıralı", "Row on top"],
   "view.side": ["Yanda", "Beside it"],
   "view.grid": ["Izgara", "Grid"],
@@ -82,12 +90,24 @@ const D = {
   "view.drag": ["Sürükle", "Drag to move"],
   "view.back": ["Videoyu büyüt", "Make the video big again"],
   "layout.hide": ["Kameraları gizle", "Hide cameras"],
+  "layout.show": ["Kameraları göster", "Show cameras"],
+  "layout.smaller": ["Kameraları küçült", "Smaller cameras"],
+  "layout.bigger": ["Kameraları büyüt", "Bigger cameras"],
+  "layout.self": ["Kendi görüntümü gizle", "Hide my own picture"],
   "layout.move": [
     "Sürükle. Köşeye yaklaşınca yapışır",
     "Drag. Near a corner it snaps in place",
   ],
   "layout.size": ["Kamera boyutu", "Camera size"],
   "request.allow": ["İzin ver", "Allow"],
+  "request.late": [
+    "Yeterince yanıt gelmedi. Yeniden isteyebilirsin.",
+    "Not enough people answered. You can ask again.",
+  ],
+  "queue.twice": [
+    "Bu video zaten sırada",
+    "This video is already in the queue",
+  ],
   "request.reject": ["Reddet", "Decline"],
   "request.wait": [
     "Ev sahibinin onayı bekleniyor",
@@ -99,8 +119,48 @@ const D = {
   ],
   "request.no": ["İsteğin kabul edilmedi.", "Your request wasn’t accepted."],
   "request.busy": [
-    "Şu an açılamadı. Yeniden isteyebilirsin.",
-    "That couldn’t open right now. You can ask again.",
+    "Bu arada başka bir video açıldı. Yeniden isteyebilirsin.",
+    "Something else was put on meanwhile. You can ask again.",
+  ],
+  "request.asked": [
+    "Önce açık olan istek yanıtlanmalı. Sonra yeniden dene.",
+    "Another request is still open. Try again once it’s answered.",
+  ],
+  "video.goOn": ["Beklemeden devam et", "Go on without waiting"],
+  "video.slow": [
+    "Videon yükleniyor. Diğerleri seni bekliyor…",
+    "Your video is loading. The others are waiting for you…",
+  ],
+  "video.waited": [
+    "{name} hâlâ yüklüyor. Film devam ediyor.",
+    "{name} is still loading. The film goes on.",
+  ],
+  "did.open": [
+    "{name} yeni bir video açtı. Hazır olunca oynatın.",
+    "{name} put on a new video. Press play when you’re ready.",
+  ],
+  "did.queued": [
+    "{name} sıraya bir video ekledi",
+    "{name} added a video to the queue",
+  ],
+  "did.stopped": ["{name} videoyu kapattı", "{name} closed the video"],
+  "did.paused": ["{name} duraklattı", "{name} paused"],
+  "vote.kept": [
+    "Oylama bitti, video değişmiyor.",
+    "The vote is over. The video stays.",
+  ],
+  "did.now": [
+    "{name} sıradaki videoyu başlattı",
+    "{name} started the next video",
+  ],
+  "did.held": ["{name} geri sayımı durdurdu", "{name} stopped the countdown"],
+  "did.again": [
+    "{name} videoyu baştan başlattı",
+    "{name} started the video over",
+  ],
+  "did.back": [
+    "Kaldığınız filme dönüldü. Hazır olunca oynatın.",
+    "Back to your film. Press play when you’re ready.",
   ],
   "request.screen": [
     "{name} ekranını paylaşmak istiyor.",
@@ -113,9 +173,9 @@ const D = {
   "theme.dark": ["Koyu temaya geç", "Switch to dark theme"],
 
   "status.connecting": ["Bağlanıyor…", "Connecting…"],
-  "status.invite": ["Arkadaşların bekleniyor", "Waiting for guests"],
+  "status.invite": ["Arkadaşların bekleniyor", "Waiting for your friends"],
   "status.host": ["Ev sahibi bekleniyor…", "Waiting for the host…"],
-  "status.joining": ["Odaya katılıyor…", "Joining the room…"],
+  "status.joining": ["Odaya katılıyorsun…", "Joining the room…"],
   "status.people": ["{n} kişi odada", "{n} people in the room"],
   "status.left": ["Ayrıldın", "You left"],
   "status.again": ["Yeniden bağlanıyor…", "Reconnecting…"],
@@ -136,7 +196,7 @@ const D = {
     "Bu oda başka bir sekmede açıldı",
     "This room was opened in another tab",
   ],
-  hear: ["Sesi açmak için dokun", "Tap to hear sound"],
+  hear: ["Sesi açmak için tıkla veya dokun", "Click or tap to hear sound"],
   "status.removed": [
     "Ev sahibi seni odadan çıkardı",
     "The host removed you from the room",
@@ -150,7 +210,11 @@ const D = {
     "Mesaj gönderilmedi. Şu an bağlı kimse yok.",
     "Message not sent. Nobody is connected right now.",
   ],
-  "chat.unread": ["{n} okunmamış mesaj", "{n} unread messages"],
+  "chat.lost": [
+    "{name} bağlantısını kaybetti. Son mesajların ona ulaşmamış olabilir.",
+    "{name} lost the connection and may have missed your last messages.",
+  ],
+  "chat.unread": ["Okunmamış mesaj: {n}", "Unread messages: {n}"],
   "peer.muted": ["Mikrofonu kapalı", "Muted"],
   "queue.play": ["Şimdi oynat", "Play now"],
   "status.renew": [
@@ -179,16 +243,23 @@ const D = {
 
   "platform.small": ["AYRI SEKMEDE İZLE", "WATCH IN ANOTHER TAB"],
   "platform.open": ["Platformu aç ↗", "Open service ↗"],
+  sec: ["{n} sn", "{n} s"],
+  "file.back": ["−10 sn", "−10 s"],
+  "file.ahead": ["+10 sn", "+10 s"],
+  turn: [
+    "Daha büyük görmek için telefonu yan çevir.",
+    "Turn your phone sideways for a bigger picture.",
+  ],
   "platform.count": ["Geri sayımı başlat", "Start countdown"],
   "platform.go": ["Oynat!", "Play!"],
   "platform.setup": [
-    "İsteğe bağlı: otomatik eşitleme",
-    "Optional: automatic sync",
+    "Otomatik oynatma için eklentiyi kur (isteğe bağlı)",
+    "Set up automatic play and pause (optional)",
   ],
   "platform.other": ["Diğer platform", "Other service"],
   "platform.noAddon": [
-    "İstersen eklentiyle oynatma kendiliğinden eşitlenir.",
-    "With the extension, playback stays in sync by itself.",
+    "Eklentiyi kurarsanız film herkeste aynı anda oynar ve durur.",
+    "With the extension, the film plays and pauses for everyone at once.",
   ],
   "platform.you": ["Sekmen bağlı", "Your tab is connected"],
   "platform.youWait": ["Film sekmeni bağla", "Connect your film tab"],
@@ -198,6 +269,14 @@ const D = {
     "Waiting for the others",
   ],
   "platform.players": ["{n} kişi bağlı", "{n} people connected"],
+  "platform.lost": [
+    "Film sekmenin bağlantısı koptu. O sekmede eklenti simgesine yeniden bas.",
+    "Your film tab got disconnected. Click the extension’s icon there again.",
+  ],
+  "platform.lostOther": [
+    "{name} film sekmesinin bağlantısını kaybetti",
+    "{name}’s film tab got disconnected",
+  ],
   "platform.blocked": [
     "Film sekmesinde oynat düğmesine bas.",
     "Press play in the film tab.",
@@ -210,7 +289,7 @@ const D = {
   unlock: ["İzlemeye başla", "Start watching"],
   "stream.obsWait": ["Yayın bekleniyor…", "Waiting for the stream…"],
   "stream.obs": ["Canlı yayın", "Live stream"],
-  "stream.guest": ["Davetlinin paylaşımı", "A guest is sharing"],
+  "stream.guest": ["Bir arkadaşın paylaşıyor", "A friend is sharing"],
   "stream.file": ["Video dosyası", "Video file"],
   "stream.ready": ["Yayın hazır", "Stream ready"],
   "stream.target": ["Seçilen", "Selected"],
@@ -221,8 +300,8 @@ const D = {
   you: ["Sen", "You"],
   own: ["{name} · sen", "{name} · you"],
   waiting: ["Bekleniyor", "Waiting…"],
-  "peer.name": ["Katılımcı", "Guest"],
-  "peer.volume": ["Katılımcının sesi", "Participant volume"],
+  "peer.name": ["Davetli", "Guest"],
+  "peer.volume": ["Arkadaşının sesi", "Friend’s volume"],
   "peer.volumeOf": ["Ses seviyesi · {name}", "Volume for {name}"],
   "peer.kick": ["Çıkar", "Remove"],
   "peer.kickAsk": [
@@ -231,13 +310,20 @@ const D = {
   ],
   "peer.someone": ["Biri", "Someone"],
   "peer.left": ["{name} ayrıldı", "{name} left"],
+  "peer.lost": [
+    "{name} bağlantısını kaybetti. Geri gelmesi bekleniyor.",
+    "{name} lost the connection and may be back soon.",
+  ],
   "peer.joined": ["{name} katıldı", "{name} joined"],
 
   "mic.on": ["Mikrofonu aç", "Turn on mic"],
   "mic.off": ["Mikrofonu kapat", "Turn off mic"],
   "cam.on": ["Kamerayı aç", "Turn on camera"],
   "cam.off": ["Kamerayı kapat", "Turn off camera"],
-  float: ["Kameraları ayrı pencerede göster", "Show cameras in a small window"],
+  float: [
+    "Kameraları ayrı pencerede göster",
+    "Show cameras in a separate window",
+  ],
   "yt.ended": ["Video bitti", "The video has ended"],
   "subs.toggle": ["Altyazıyı göster veya gizle", "Show or hide subtitles"],
   "subs.earlier": [
@@ -278,8 +364,8 @@ const D = {
   info: ["Yardım", "Help"],
   "help.title": ["Tsuki nasıl kullanılır?", "How Tsuki works"],
   "help.invite": [
-    "Odaya dört arkadaşını davet edebilirsin. Bağlantı değişmez. Ev sahibi Tsuki’yi açınca aynı bağlantıyla yeniden girersiniz.",
-    "Invite up to four friends. The link stays the same: whenever the host opens Tsuki, it leads to the room again.",
+    "Odayı açan kişi “Davet et” ile dört arkadaşını çağırabilir. Bağlantı değişmez: oda sahibi Tsuki’yi yeniden açınca aynı bağlantıyla girersiniz.",
+    "The host can invite up to four friends with Invite. The link never changes: once the host opens Tsuki again, the same link brings you back.",
   ],
   "help.avTitle": ["Mikrofon ve kamera", "Microphone and camera"],
   "help.av": [
@@ -291,12 +377,12 @@ const D = {
     "Open Sound to adjust the video and each person separately. The video gets quieter while someone talks, and you can turn that off there. When someone shares a file or screen, you can turn it up to twice as loud. Only you hear these changes.",
   ],
   "help.view": [
-    "Kameraların yerini ve boyutunu “Daha fazla” menüsünden seç. Oradan videonun üstüne çizim yapıp not da yazabilirsin. Tam ekranda kameralar da görünür.",
-    "Choose where the cameras are and how big under More. You can also draw and write notes on the video there. Cameras stay in view in full screen.",
+    "Kameraların yerini ve boyutunu “Daha fazla” menüsünden seç. Oradan videonun üstüne çizim yapıp not da yazabilirsin. “Tam ekran”da kameralar ve sohbet de görünür, “Küçült” ile çıkarsın.",
+    "Choose where the cameras are and how big under More. You can also draw and write notes on the video there. Full screen keeps the cameras and the chat. Leave it with Shrink.",
   ],
   "help.film": [
-    "Herkes videoyu duraklatabilir, sarabilir ve sıraya video ekleyip oy verebilir. Oynatma hızı “Daha fazla” menüsünde ve herkes için değişir. Bir davetli filmi değiştirmek isterse odadakiler oylar, yarısından fazlası evet derse açılır.",
-    "Anyone can pause, seek, add to the queue and vote on it. Playback speed is under More and changes for everyone. When a guest wants to replace the current film, the room votes and more than half must say yes.",
+    "“Film seç”e bas ve videonun bağlantısını yapıştır. Herkes videoyu duraklatabilir, sarabilir ve sıraya video ekleyip oy verebilir. Oynatma hızı “Daha fazla” menüsünde ve herkes için değişir. Bir davetli filmi değiştirmek isterse odadakiler oylar, yarısından fazlası evet derse açılır.",
+    "Press Choose a film and paste the video’s link. Anyone can pause, seek, add to the queue and vote on it. Playback speed is under More and changes for everyone. When a guest wants to replace the current film, the room votes and more than half must say yes.",
   ],
   "help.castTitle": ["Ekran paylaş", "Share screen"],
   "help.cast": [
@@ -309,8 +395,8 @@ const D = {
   ],
   "help.keysTitle": ["Klavye kısayolları", "Keyboard shortcuts"],
   "help.keys": [
-    "Boşluk veya K oynatır ya da duraklatır. ←/→ ile 5, J/L ile 10 saniye sar. M video sesini, C altyazıyı, T sohbeti, F tam ekranı açıp kapatır.",
-    "Space or K to play or pause. Skip 5 seconds with ←/→ or 10 seconds with J/L. M toggles video sound, C subtitles, T the chat and F full screen.",
+    "Boşluk veya K: oynat ya da duraklat. ←/→: 5 saniye, J/L: 10 saniye sar. M: video sesi. C: altyazı. T: sohbet. F: tam ekran. 1-8: tepki.",
+    "Space or K: play or pause. ←/→: skip 5 seconds, J/L: skip 10 seconds. M: video sound. C: subtitles. T: chat. F: full screen. 1-8: react.",
   ],
 
   "toast.copied": ["Davet bağlantısı kopyalandı", "Invite link copied"],
@@ -323,8 +409,8 @@ const D = {
     "Audio and video disconnected.",
   ],
   "toast.build": [
-    "Odada farklı Tsuki sürümleri açık. Sorun çıkarsa yeni bir oda açmak çözebilir.",
-    "People here have different versions of Tsuki. If something goes wrong, a new room may fix it.",
+    "Odada eski ve yeni Tsuki karışık. Herkes sayfayı yenilesin.",
+    "The room mixes old and new versions of Tsuki. Ask everyone to reload.",
   ],
   "toast.slow": [
     "Hâlâ bağlanmaya çalışıyoruz. Ev sahibinin odası kapalı veya bağlantı eski olabilir.",
@@ -334,17 +420,27 @@ const D = {
   "end.new": ["Kendi odanı aç", "Open your own room"],
   "end.again": ["Odanı yeniden aç", "Open your room again"],
   "end.rejoin": ["Odaya yeniden katıl", "Join the room again"],
-  "gear.title": ["Mikrofon ve kamera seç", "Choose mic and camera"],
+  "gear.title": [
+    "Mikrofon ve kamerayı seç, dene",
+    "Choose and test mic and camera",
+  ],
+  "gear.live": [
+    "Şu an açıksın: burada yaptığın değişiklik odaya hemen yansır.",
+    "You’re on right now: what you change here reaches the room at once.",
+  ],
   "gear.note": [
-    "Konuşunca çubuk hareket etmeli. Buradaki deneme odaya gitmez.",
-    "The bar should move when you talk. Nobody in the room gets this test.",
+    "Konuşunca çubuk oynamalı. Bu denemeyi odadakiler görmez ve duymaz.",
+    "The bar should move when you talk. The room can’t see or hear this test.",
   ],
   "gear.fallback": [
     "Seçtiğin cihaz açılamadı. {name} kullanılıyor.",
     "The device you picked didn’t open. Using {name}.",
   ],
   "gear.level": ["Mikrofon seviyesi", "Microphone level"],
-  "gear.try": ["Cihazları seç ve dene", "Choose and test devices"],
+  "gear.try": [
+    "Mikrofon ve kamerayı seç, dene",
+    "Choose and test mic and camera",
+  ],
 
   "cast.title": ["Ekranını paylaş", "Share your screen"],
   "cast.quality": ["Görüntü kalitesi", "Video quality"],
@@ -352,11 +448,20 @@ const D = {
     "Bu tarayıcı ekran paylaşımını desteklemiyor. Bilgisayarda dene.",
     "This browser can’t share your screen. Try a desktop browser.",
   ],
+  "cast.ended": [
+    "Ekran paylaşımın sona erdi. Arkadaşların artık ekranını görmüyor.",
+    "Your screen share ended. Your friends no longer see your screen.",
+  ],
+  "did.screen": ["{name} ekranını paylaşıyor", "{name} is sharing a screen"],
   "cast.cancelled": [
     "Paylaşımı iptal ettin. İstersen tekrar deneyebilirsin.",
     "Sharing canceled. You can try again.",
   ],
   "cast.cameraSource": ["Kamera veya OBS", "Camera or OBS"],
+  "cast.cameraSound": [
+    "Kameranın sesi yoktur. Ses de gitsin istersen önce “Paylaşım sesi”nden bir kaynak seç.",
+    "A camera has no sound. To send some, first pick a source under “Shared sound”.",
+  ],
   "cast.codecFallback": [
     "Seçtiğin biçim kullanılamıyor. Otomatik seçim açık.",
     "That format is unavailable. Tsuki will choose one automatically.",
@@ -381,14 +486,14 @@ const D = {
   "cast.add": ["Ses ekle", "Add audio"],
   "cast.inputs": ["Ses kaynaklarını göster", "Show audio sources"],
   "cast.monitor": [
-    "En kolayı: yayını durdur, yeniden paylaşırken ses seçeneğini aç. O seçenek yoksa aşağıdan bilgisayar sesini veren bir kaynak seç. Bildirim sesleri de duyulabilir. Arkadaşların kendi sesini duyarsa kulaklık tak.",
-    "Easiest fix: stop the stream and turn on audio when you share again. If there’s no such option, pick a source below that carries your computer’s sound. Notifications may be heard too. If friends hear themselves, use headphones.",
+    "En kolayı: paylaşımı durdur, yeniden paylaşırken ses seçeneğini aç. O seçenek yoksa aşağıdan bilgisayar sesini veren bir kaynak seç. Bildirim sesleri de duyulabilir. Arkadaşların kendi sesini duyarsa kulaklık tak.",
+    "Easiest fix: stop sharing, then share again with audio turned on. If there’s no such option, pick a source below that carries your computer’s sound. Notifications may be heard too. If friends hear themselves, use headphones.",
   ],
   "cast.script": [
-    "dosyasını indirip terminalde bash game-audio.sh komutuyla çalıştır. Ses kaynaklarından Tsuki_Game_Audio’yu seç. Yayın boyunca terminali açık tut.",
+    "dosyası Linux’ta işe yarar. İndir, terminalde bash game-audio.sh komutuyla çalıştır ve ses kaynaklarından Tsuki_Game_Audio’yu seç. Paylaşım boyunca terminali açık tut.",
     "works on Linux. Download it, run bash game-audio.sh in a terminal and select Tsuki_Game_Audio. Keep the terminal open while sharing.",
   ],
-  "cast.sound": ["Yayın sesi", "Stream audio"],
+  "cast.sound": ["Paylaşım sesi", "Shared sound"],
   "cast.soundAuto": ["Ekran veya sekme sesi", "Screen or tab audio"],
   "cast.soundNone": ["Kapalı", "Off"],
   "cast.devices": [
@@ -412,20 +517,20 @@ const D = {
     "Couldn’t open that source. Try another one or check browser permissions.",
   ],
   "cast.noSound": [
-    "Yayında ses yok. Eklemek için “Ses ekle”ye bas.",
-    "The stream has no sound. Choose Add audio to fix it.",
+    "Paylaşımda ses yok. Eklemek için “Ses ekle”ye bas.",
+    "There is no sound in your share. Choose Add audio to fix it.",
   ],
   "cast.soundLost": [
-    "Yayının sesi kesildi. “Ses ekle”ye basarak yeniden ekleyebilirsin.",
-    "The stream lost its sound. Choose Add audio to bring it back.",
+    "Paylaşımın sesi kesildi. “Ses ekle” ile yeniden ekleyebilirsin.",
+    "Your share lost its sound. Choose Add audio to bring it back.",
   ],
   "cast.strained": [
     "Bilgisayarın bu kalitede zorlanıyor. Yayını 720p ile yeniden açmayı dene.",
     "Your computer is struggling at this quality. Try sharing again at 720p.",
   ],
   "cast.drm": [
-    "Netflix gibi platformlarda ekran siyah görünebilir. “Film seç”e bas; herkes filmi kendi sekmesinde açar.",
-    "Netflix and similar services may show a black screen. Use Choose a film instead, so everyone opens it in their own tab.",
+    "Netflix gibi platformlarda ekran siyah görünebilir. Bunun yerine oda sahibi “Film seç”ten platformu açsın; herkes kendi sekmesinde izler.",
+    "Netflix and similar services may show a black screen. Ask the host to pick the service under Choose a film, so everyone watches in their own tab.",
   ],
   "cast.display": [
     "Ekran, pencere veya sekme seç",
@@ -455,8 +560,8 @@ const D = {
   "cast.obsCopied": ["OBS adresi kopyalandı", "OBS address copied"],
 
   "setup.intro": [
-    "Geri sayım çoğu zaman yeterli. Oynatma kendiliğinden eşitlensin istersen herkes Chrome’a bu eklentiyi kursun.",
-    "The countdown is usually enough. To keep playback in sync automatically, everyone installs this Chrome extension.",
+    "Geri sayım çoğu zaman yeterli. Oynatma kendiliğinden eşitlensin istersen herkes bilgisayarında Chrome veya Edge’e bu eklentiyi kursun. Telefonlarda çalışmaz.",
+    "The countdown is usually enough. To keep playback in sync automatically, everyone installs this extension in Chrome or Edge on a computer. It doesn’t work on phones.",
   ],
   "setup.download": ["Eklentiyi indir", "Download the extension"],
   "setup.unzip": [
@@ -513,8 +618,8 @@ const D = {
   ],
   "home.closeYes": ["Kapat ve dön", "Close and go back"],
   "home.leave": [
-    "Bu odadan ayrılıp ana sayfaya dönmek istiyor musun?",
-    "Leave this room and go to your home page?",
+    "Bu odadan ayrılıp ana ekrana dönmek istiyor musun?",
+    "Leave this room and go to your home screen?",
   ],
   "home.leaveYes": ["Odadan ayrıl", "Leave the room"],
   "queue.remove": ["Kaldır", "Remove"],
@@ -530,7 +635,7 @@ const D = {
   ],
   "next.title": ["Sıradaki video için oy ver", "Vote for the next video"],
   "next.suggest": ["Oylamaya ekle", "Add to the vote"],
-  "next.wait": ["Beklet", "Wait"],
+  "next.wait": ["Geri sayımı durdur", "Stop countdown"],
   speed: ["Oynatma hızı", "Playback speed"],
   "speed.changed": [
     "{name} oynatma hızını {rate}× yaptı",
@@ -542,8 +647,8 @@ const D = {
   ],
   "picker.watch": ["Birlikte izle", "Watch together"],
   "picker.note": [
-    "YouTube, Vimeo ve Twitch videoları burada açılır.",
-    "YouTube, Vimeo and Twitch videos play right here.",
+    "YouTube, Vimeo, Twitch ve doğrudan video dosyası (.mp4, .webm) bağlantıları burada açılır.",
+    "YouTube, Vimeo, Twitch and direct video file (.mp4, .webm) links play right here.",
   ],
   "picker.any": ["Başka bir site", "Another site"],
   "picker.file": ["Cihazından video aç", "Open a video from your device"],
@@ -555,9 +660,10 @@ const D = {
     "Platformu ev sahibi seçer.",
     "Only the host picks the service.",
   ],
+  "picker.trying": ["Bağlantı deneniyor…", "Trying the link…"],
   "picker.badUrl": [
-    "Adres https:// ile başlamalı",
-    "The address must start with https://",
+    "Bu bir bağlantı değil. Videoyu tarayıcıda aç, adresini kopyalayıp buraya yapıştır.",
+    "This isn’t a link. Open the video in your browser, copy its address and paste it here.",
   ],
   "picker.playlist": [
     "Oynatma listeleri açılmıyor. Listeden tek bir videonun bağlantısını yapıştır.",
@@ -568,10 +674,14 @@ const D = {
     "Check the YouTube link",
   ],
   "picker.badVideo": [
-    "Bu bağlantı burada açılamıyor. YouTube, Vimeo veya Twitch bağlantısı dene.",
-    "This link can’t play here. Try a YouTube, Vimeo or Twitch link.",
+    "Bu bağlantı burada açılamıyor. YouTube, Vimeo, Twitch ya da .mp4 veya .webm ile biten bir bağlantı dene. Olmazsa ekranını paylaş.",
+    "This link can’t play here. Try YouTube, Vimeo, Twitch or a link ending in .mp4 or .webm. Or share your screen.",
   ],
   "picker.badVimeo": ["Vimeo bağlantısını kontrol et", "Check the Vimeo link"],
+  "picker.twitchClip": [
+    "Twitch klipleri burada açılmıyor. Yayının veya videonun bağlantısını dene.",
+    "Twitch clips don’t play here. Try the link of the stream or video.",
+  ],
   "picker.badTwitch": [
     "Twitch kanal veya video bağlantısı gir",
     "Enter a Twitch channel or video link",
@@ -613,7 +723,10 @@ const D = {
     "{name} cihazından bir video açmak istiyor",
     "{name} wants to play a video from their device",
   ],
-  "vote.own": ["Önerin oylanıyor: {raw}", "The room is voting: {raw}"],
+  "vote.own": [
+    "Önerin oylanıyor: {raw}",
+    "The room is voting on your link: {raw}",
+  ],
   "vote.ownFile": ["Videon oylanıyor", "The room is voting on your video"],
   "vote.tally": [
     "Evet {yes} · Hayır {no} · {need} evet gerekiyor",
@@ -627,6 +740,7 @@ const D = {
     "Bu komutu yalnızca ev sahibi kullanabilir.",
     "Only the host can use this command.",
   ],
+  "cmd.kickHow": ["!çıkar <ad>", "!kick <name>"],
   "cmd.usage": ["Şöyle yaz: {how}", "Type it like this: {how}"],
   "cmd.youtube": [
     "Bu bir YouTube bağlantısı değil.",
@@ -641,12 +755,12 @@ const D = {
   "cmd.nobody": ["Odada bu adda biri yok", "Nobody here has that name"],
   "cmd.kick": ["Onay bekleniyor", "Waiting for your confirmation"],
   "cmd.help": [
-    "!youtube <bağlantı> · !oynat <bağlantı> · !sıra <bağlantı> · !temizle",
-    "!youtube <link> · !play <link> · !queue <link> · !clear",
+    "!oynat <bağlantı>: video aç · !sıra <bağlantı>: sıraya ekle · !temizle: sohbeti temizle",
+    "!play <link>: open a video · !queue <link>: add to the queue · !clear: clear your chat",
   ],
   "cmd.helpHost": [
-    "!geç · !kapat · !çıkar <ad>",
-    "!skip · !stop · !kick <name>",
+    "!geç: sıradaki video · !kapat: videoyu kapat · !çıkar <ad>: odadan çıkar",
+    "!skip: next video · !stop: close the video · !kick <name>: remove from the room",
   ],
   "share.title": ["Davet bağlantısı", "Invite link"],
   "share.note": [
@@ -690,6 +804,7 @@ const D = {
   "chat.open": ["Sohbeti aç", "Open chat"],
   "emoji.title": ["Emoji ve emote", "Emoji and emotes"],
   "emoji.name": ["Emote adı", "Emote name"],
+  "emoji.sure": ["Sil?", "Delete?"],
   "emoji.add": ["Resimden emote ekle", "Add emote from a picture"],
   "emoji.drop": ["{name} emote’unu sil", "Remove {name}"],
   "emoji.badName": [
@@ -721,6 +836,10 @@ const D = {
   ],
   "yt.missing": ["Video bulunamadı veya gizli", "Video not found or private"],
   "yt.link": ["YouTube bağlantısını kontrol et", "Check the YouTube link"],
+  "embed.stopped": [
+    "Oynatıcı videoyu açamadı. Yeniden dene veya başka bir video seç.",
+    "The player couldn’t play this video. Try again or pick another one.",
+  ],
   "yt.stopped": [
     "YouTube videoyu açamadı. Yeniden dene veya başka bir video seç.",
     "YouTube couldn’t play this video. Try again or pick another one.",
@@ -739,7 +858,7 @@ const D = {
     "Host’s video quality: {q}. You can change yours in ⚙.",
   ],
   "video.loading": [
-    "{name} için video yükleniyor…",
+    "{name} videoyu yüklüyor, bekleniyor…",
     "Waiting for {name}’s video to load…",
   ],
 
@@ -756,7 +875,7 @@ const D = {
     "{device} not found. Connect the device and try again.",
   ],
   "perm.dismissed": [
-    "İzin sorusu cevapsız kaldı. Yeniden dene ve İzin ver’i seç.",
+    "İzin penceresi kapandı. Yeniden dene ve “İzin ver”i seç.",
     "The permission question was closed. Try again and choose Allow.",
   ],
   "perm.again": [
@@ -814,7 +933,8 @@ const D = {
   "cap.mix": ["Ses", "Sound"],
   "cap.exit": ["Ayrıl", "Leave"],
   "cap.more": ["Daha fazla", "More"],
-  "wide.exit": ["Küçült", "Exit full screen"],
+  "cap.wideExit": ["Küçült", "Shrink"],
+  "wide.exit": ["Tam ekrandan çık", "Exit full screen"],
   "file.play": ["Oynat", "Play"],
   "file.pause": ["Duraklat", "Pause"],
   "welcome.invite": ["Arkadaşını davet et", "Invite friends"],
@@ -823,8 +943,12 @@ const D = {
     "Send the invite link first. Once your friends are here, pick a film together.",
   ],
   "lead.pick": [
-    "YouTube bağlantısı yapıştır ya da cihazındaki bir videoyu aç.",
-    "Paste a YouTube link or open a video from your device.",
+    "YouTube bağlantısı yapıştır. Bilgisayarda kendi videonu da açabilirsin.",
+    "Paste a YouTube link. On a computer you can also open your own video.",
+  ],
+  "lead.back": [
+    "Bağlantı koptu. Yeniden bağlanılıyor, film kaldığı yerden geri gelecek.",
+    "The connection dropped. Reconnecting, and your film will come back.",
   ],
   "lead.wait": [
     "Ev sahibi odadaysa birazdan bağlanacaksın.",
@@ -870,8 +994,8 @@ const D = {
     "Press play when the countdown ends.",
   ],
   "region.note": [
-    "Bu platforma Türkiye’den erişim sınırlı olabilir. Herkesin erişebildiğini kontrol et.",
-    "Access from Türkiye may be limited. Check that everyone can open this service.",
+    "Bu platform Türkiye’de ve bazı ülkelerde açılmayabilir. Herkesin erişebildiğini kontrol et.",
+    "This service may not open in some countries, including Türkiye. Check that everyone can open it.",
   ],
   "region.hulu": [
     "Hulu adresi Disney+ sayfasına yönleniyor. ",
@@ -933,8 +1057,7 @@ function chrome() {
     theme.setAttribute("aria-label", text);
     theme.title = text;
   }
-  const button = doc.getElementById("lang");
-  if (button) {
+  for (const button of doc.querySelectorAll(".lang")) {
     button.textContent = lang === "tr" ? "EN" : "TR";
     button.setAttribute("aria-label", t("lang.switch"));
     button.title = t("lang.switch");
@@ -956,7 +1079,6 @@ export function setLang(next) {
 if (globalThis.document) {
   refresh();
   addEventListener("tsuki-theme", chrome);
-  document
-    .getElementById("lang")
-    ?.addEventListener("click", () => setLang(lang === "tr" ? "en" : "tr"));
+  for (const button of document.querySelectorAll(".lang"))
+    button.onclick = () => setLang(lang === "tr" ? "en" : "tr");
 }

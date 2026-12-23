@@ -4,6 +4,12 @@
 :root {
   --scene: url(harbor.svg);
   --pad: clamp(10px, 2vw, 40px);
+  /* Corners: chips, buttons and fields, cards and tiles, dialogs. Text uses
+     11 12 13 14 15 16 20 22 24 26 28 40. */
+  --round-s: 8px;
+  --round-m: 12px;
+  --round-l: 16px;
+  --round-xl: 22px;
   color-scheme: dark;
   --peach: #ffb6ae;
   --dim: #a6a3b4;
@@ -36,7 +42,7 @@ header {
   gap: 24px;
 }
 .brand {
-  font-size: 23px;
+  font-size: 22px;
   letter-spacing: -1px;
   font-weight: 650;
   gap: 5px;
@@ -49,7 +55,7 @@ button,
 input {
   font: inherit;
   border: var(--border);
-  border-radius: 14px;
+  border-radius: var(--round-l);
   padding: 0 19px;
   height: 46px;
 }
@@ -119,7 +125,7 @@ main {
 nav,
 dialog {
   border: var(--border);
-  border-radius: 24px;
+  border-radius: var(--round-xl);
   overflow: hidden;
 }
 #stage,
@@ -192,7 +198,7 @@ aside {
   bottom: 14px;
   background: #101019bb;
   padding: 7px 11px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   font-size: 13px;
   color: #fff;
   left: 14px;
@@ -239,37 +245,11 @@ nav {
   background: #191922;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  border-radius: 22px;
-}
-.tools {
-  gap: 12px;
-}
-.tools button,
-#wide {
-  width: 50px;
-  height: 48px;
-  padding: 0;
-  border-radius: 16px;
+  border-radius: var(--round-xl);
 }
 #exit {
   color: #ff9d9d;
   background: #492933;
-}
-#wide {
-  justify-self: end;
-}
-#wide,
-#change {
-  background: transparent;
-  border: 0;
-}
-#change {
-  justify-self: start;
-  padding: 0 10px;
-}
-#change:hover,
-#wide:hover {
-  background: #ffffff10;
 }
 /* Outranks the hover and light theme colors so an active device stays obvious. */
 html:root button[aria-pressed="true"] {
@@ -292,13 +272,29 @@ dialog::backdrop {
 dialog h2 {
   margin: 0 0 22px;
 }
-dialog button:not(.close),
+dialog button:not(.close, .lang),
 input {
   width: 100%;
 }
 input {
   background: #101019;
   margin: 10px 0 16px;
+}
+dialog .lang {
+  float: right;
+  margin: -6px 0 0 12px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+#profile .close:not([hidden]) ~ h2 {
+  margin-right: 90px;
+}
+#profile .lang {
+  margin-right: 34px;
+}
+#profile:has(.close[hidden]) .lang {
+  margin-right: 0;
 }
 .close {
   position: absolute;
@@ -320,6 +316,7 @@ hr {
   color: var(--peach);
 }
 #notice,
+#waitFor,
 #hear,
 #unlock {
   position: fixed;
@@ -327,7 +324,7 @@ hr {
   left: 50%;
   transform: translateX(-50%);
   padding: 14px 20px;
-  border-radius: 16px;
+  border-radius: var(--round-l);
   font-size: 14px;
   width: max-content;
   max-width: 90vw;
@@ -370,10 +367,11 @@ hr {
   left: 50%;
   bottom: 12%;
   transform: translateX(-50%);
+  width: max-content;
   max-width: 84%;
   z-index: 2;
   padding: 0.15em 0.6em;
-  border-radius: 8px;
+  border-radius: var(--round-s);
   background: #000b;
   color: #fff;
   text-align: center;
@@ -414,7 +412,7 @@ body.expanded {
     height: 84px;
   }
   .brand {
-    font-size: 19px;
+    font-size: 20px;
   }
   .brand img {
     width: 32px;
@@ -429,7 +427,7 @@ body.expanded {
   #stage,
   .tile,
   nav {
-    border-radius: 18px;
+    border-radius: var(--round-l);
   }
   #welcome button,
   header button {
@@ -439,14 +437,6 @@ body.expanded {
   }
   nav {
     padding: 8px;
-  }
-  .tools {
-    gap: 7px;
-  }
-  .tools button,
-  #wide {
-    width: 42px;
-    height: 42px;
   }
   .tile label,
   .tile > span {
@@ -470,10 +460,6 @@ body.expanded {
     height: 106px;
     padding-bottom: 32px;
   }
-  #change {
-    font-size: 0;
-    gap: 0;
-  }
   footer {
     font-size: 11px;
     gap: 14px;
@@ -483,7 +469,7 @@ body.expanded {
   }
   .avatar {
     height: 52px;
-    font-size: 29px;
+    font-size: 28px;
     margin-bottom: 12px;
   }
   #welcome button {
@@ -491,7 +477,7 @@ body.expanded {
     font-size: 12px;
   }
   small {
-    font-size: 8px;
+    font-size: 11px;
   }
 }
 @media (orientation: landscape) and (max-height: 520px) {
@@ -511,7 +497,7 @@ body.expanded {
   }
   .avatar {
     height: 42px;
-    font-size: 23px;
+    font-size: 22px;
   }
 }
 @media (max-width: 560px) {
@@ -531,7 +517,7 @@ body.expanded {
   align-items: center;
   gap: 12px;
   background: #11121cef;
-  border-radius: 14px;
+  border-radius: var(--round-l);
   padding-left: 12px;
   font-size: 12px;
 }
@@ -539,23 +525,13 @@ body.expanded {
   background: #622c39;
   height: 38px;
 }
-.right {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 6px;
-}
-#cast {
-  background: #302636;
-  color: #ffbdb4;
-}
 select {
   display: block;
   width: 100%;
   background: #11111a;
   border: var(--border);
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--round-m);
   margin: 8px 0 16px;
   color: inherit;
   font: inherit;
@@ -567,33 +543,9 @@ select {
 dialog {
   overflow: auto;
 }
-@media (max-width: 680px) {
-  #cast {
-    font-size: 0;
-    padding: 0;
-    width: 40px;
-    gap: 0;
-    height: 42px;
-  }
-  #wide {
-    width: 36px;
-  }
-  .right {
-    gap: 2px;
-  }
-}
 @media (max-width: 365px) {
-  .tools button {
-    width: 36px;
-  }
-  .tools {
-    gap: 4px;
-  }
   nav {
     padding: 4px;
-  }
-  #change {
-    padding: 0 4px;
   }
 }
 #platformPanel {
@@ -688,12 +640,7 @@ dialog {
   margin: 0 0 16px;
   background: #211f2b;
   border: var(--border);
-  border-radius: 18px;
-}
-#progress {
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  margin-right: 12px;
+  border-radius: var(--round-l);
 }
 #guide strong {
   font-size: 14px;
@@ -809,7 +756,7 @@ dialog {
   padding: 0;
   justify-content: center;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: #101019bb;
   color: #fff;
   opacity: 0.75;
@@ -882,7 +829,7 @@ footer > span:nth-child(2) {
   color: #fff;
   background: #101019bb;
   padding: 3px 8px;
-  border-radius: 8px;
+  border-radius: var(--round-s);
   max-width: 14ch;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -928,7 +875,7 @@ footer > span:nth-child(2) {
   margin: 0;
   padding: 8px;
   border: var(--border);
-  border-radius: 20px;
+  border-radius: var(--round-xl);
   background: #1c1b26f2;
   color: inherit;
 }
@@ -960,7 +907,7 @@ footer > span:nth-child(2) {
   #reactions button {
     width: 40px;
     height: 40px;
-    font-size: 21px;
+    font-size: 20px;
   }
 }
 #talk {
@@ -974,7 +921,7 @@ footer > span:nth-child(2) {
   min-width: 20px;
   height: 20px;
   padding: 0 5px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: #ffb6ae;
   color: #211722;
   font-size: 11px;
@@ -987,7 +934,7 @@ footer > span:nth-child(2) {
   margin: 0;
   padding: 0;
   border: var(--border);
-  border-radius: 22px;
+  border-radius: var(--round-xl);
   background: #1c1b26;
   box-shadow: 0 18px 50px #0008;
   color: inherit;
@@ -1003,7 +950,7 @@ footer > span:nth-child(2) {
 }
 #chat h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
 }
 #chatClose {
   width: 36px;
@@ -1053,7 +1000,7 @@ html:root #messages#messages .avatar {
   justify-self: start;
   margin: 0;
   padding: 8px 12px;
-  border-radius: 14px 14px 14px 4px;
+  border-radius: var(--round-l) var(--round-l) var(--round-l) 4px;
   background: #ffffff0d;
   color: inherit;
   font-size: inherit;
@@ -1085,7 +1032,7 @@ html:root #messages#messages .mine .avatar {
 #messages .mine .body {
   grid-area: 2 / 1;
   justify-self: end;
-  border-radius: 14px 14px 4px 14px;
+  border-radius: var(--round-l) var(--round-l) 4px var(--round-l);
   background: #ffe0d8;
   color: #211722;
 }
@@ -1127,7 +1074,7 @@ html:root #messages#messages .mine .avatar {
   gap: 6px;
   align-items: center;
   padding: 6px 8px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: #101019cc;
   opacity: 0;
   transition: opacity 0.15s;
@@ -1149,7 +1096,7 @@ html:root #messages#messages .mine .avatar {
 .kick {
   font-size: 12px;
   padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: var(--round-s);
   background: #5a2a36;
   color: #fff;
 }
@@ -1182,7 +1129,7 @@ html:root #messages#messages .mine .avatar {
 #info {
   width: 46px;
   padding: 0;
-  font-size: 19px;
+  font-size: 20px;
 }
 #lang {
   font-size: 13px;
@@ -1273,11 +1220,7 @@ html:root #messages#messages .mine .avatar {
   color: #b23b3b;
   background: #fbe1e1;
 }
-.light #change,
-.light #wide {
-  background: transparent;
-}
-.light #change:hover,
+
 .light #wide:hover,
 .light #reactions button:hover,
 .light #reactions button:focus-visible {
@@ -1333,10 +1276,6 @@ html:root #messages#messages .mine .avatar {
 }
 .light .note {
   color: #9a5b00;
-}
-.light #cast {
-  background: #ffe9e4;
-  color: #a5463c;
 }
 .light #unlock {
   background: #fff;
@@ -1416,26 +1355,6 @@ dialog h3 {
     gap: 8px;
     padding: 10px;
   }
-  .tools {
-    grid-row: 1;
-    grid-column: 1 / -1;
-    justify-content: space-evenly;
-    gap: 4px;
-  }
-  #change,
-  #cast {
-    font-size: 13px;
-    gap: 6px;
-    width: auto;
-    height: 40px;
-    padding: 0 9px;
-  }
-  #wide {
-    width: 40px;
-  }
-  .right {
-    gap: 6px;
-  }
   #ended div {
     flex-wrap: wrap;
     justify-content: center;
@@ -1462,21 +1381,13 @@ dialog h3 {
   .brand {
     font-size: 0;
   }
-  #cast,
-  #change {
-    padding: 0 5px;
-  }
-  #cast svg,
-  #change svg {
-    display: none;
-  }
 }
 
 #subTools {
   display: flex;
   align-items: center;
   gap: 4px;
-  border-radius: 12px;
+  border-radius: var(--round-m);
   background: #11121cef;
   color: white;
   padding: 3px;
@@ -1486,7 +1397,7 @@ dialog h3 {
   padding: 0;
   width: 32px;
   height: 32px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
 }
 #delay {
   min-width: 42px;
@@ -1512,9 +1423,6 @@ dialog h3 {
     font-size: 12px;
     padding: 0 8px;
   }
-  #stage:has(#subs:not([hidden])) #stop {
-    max-width: 88px;
-  }
 }
 #approval {
   position: fixed;
@@ -1527,7 +1435,7 @@ dialog h3 {
   color: white;
   padding: 18px;
   border: 1px solid #fc9;
-  border-radius: 20px;
+  border-radius: var(--round-xl);
   overflow-wrap: anywhere;
 }
 #approval p {
@@ -1593,7 +1501,7 @@ select,
 .tools button,
 #wide,
 #participants {
-  border-radius: 12px;
+  border-radius: var(--round-m);
 }
 .accent,
 .light .accent {
@@ -1606,7 +1514,7 @@ nav,
 dialog,
 #chat,
 .light :is(nav, dialog, #chat) {
-  border-radius: 18px;
+  border-radius: var(--round-l);
   background: var(--surface);
   box-shadow: none;
 }
@@ -1640,7 +1548,7 @@ dialog :is(input:not([type="range"]), select),
 }
 #queue li {
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   margin-block: 5px;
 }
 #faces button {
@@ -1665,7 +1573,7 @@ main #stage {
   height: 100%;
   aspect-ratio: auto;
   min-height: 0;
-  border-radius: 22px;
+  border-radius: var(--round-xl);
   background: #08090d;
 }
 #stage #welcome {
@@ -1709,7 +1617,7 @@ main #stage {
   gap: 10px;
   background: var(--surface);
   border: var(--border);
-  border-radius: 14px;
+  border-radius: var(--round-l);
   padding: 3px;
 }
 #cameraTools button {
@@ -1725,14 +1633,6 @@ main #stage {
   touch-action: none;
   cursor: move;
 }
-#tileSize {
-  min-width: 0;
-  flex: 1;
-  width: 0;
-  height: 26px;
-  accent-color: #f99c76;
-  padding: 0;
-}
 #people,
 body[data-people] #people {
   flex: 1;
@@ -1742,7 +1642,7 @@ body[data-people] #people {
   overflow: auto;
 }
 #people .tile {
-  border-radius: 17px;
+  border-radius: var(--round-l);
   min-height: 0;
 }
 #people #own {
@@ -1757,10 +1657,6 @@ body[data-people] #people {
 .light #people .tile:not(#own) {
   background: linear-gradient(135deg, #ffe6ce, #ecc9c0);
 }
-#participants {
-  width: 44px;
-  padding: 0;
-}
 #participants[aria-pressed="true"],
 #talk[aria-expanded="true"] {
   background: #ffaf88;
@@ -1769,9 +1665,6 @@ body[data-people] #people {
 nav {
   padding: 10px 14px;
   overflow: visible;
-}
-nav .tools {
-  gap: 8px;
 }
 main:is(.noTiles, .floated):not(:has(#chat:not([hidden]))),
 main:has(#welcome[hidden]):not(.pinned):not(:has(#chat:not([hidden]))) {
@@ -1857,7 +1750,7 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden])
     .tile:not(:has(video.show)) {
     height: 34px;
-    border-radius: 11px;
+    border-radius: var(--round-m);
     aspect-ratio: auto;
     background: #1d1e25e0 !important;
     :is(.avatar, .peerTools, #ownEdit) {
@@ -1890,7 +1783,7 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     padding: 0;
   }
   .brand {
-    font-size: 19px;
+    font-size: 20px;
   }
   body > header button:not(.accent) {
     width: 33px;
@@ -1898,15 +1791,6 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   }
   nav {
     padding: 7px;
-  }
-  nav .tools {
-    gap: 4px;
-  }
-  nav .tools button,
-  #participants,
-  #wide {
-    width: 36px;
-    height: 38px;
   }
   #status {
     margin: 0;
@@ -1934,16 +1818,8 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     #dock {
     display: none;
   }
-  #participants {
-    width: 36px;
-  }
   nav {
     grid-row: 3;
-  }
-  #change,
-  #cast {
-    font-size: 12px;
-    padding: 0 6px;
   }
   #status {
     top: 56px;
@@ -1965,9 +1841,6 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
 @media (max-width: 370px) {
   .brand {
     font-size: 0;
-  }
-  .right {
-    gap: 3px;
   }
   #invite {
     padding: 0 7px;
@@ -2002,22 +1875,8 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   #dock:has(#chat:not([hidden])) #people {
     display: none;
   }
-  nav .tools button,
-  #wide,
-  #participants {
-    height: 34px;
-    width: 34px;
-  }
   nav {
     padding: 3px;
-  }
-  #cast,
-  #change {
-    font-size: 0;
-    gap: 0;
-    padding: 0;
-    width: 39px;
-    height: 36px;
   }
 }
 #streamBar {
@@ -2065,17 +1924,9 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
     height: 36px;
   }
 }
-#notice {
-  pointer-events: none;
-}
 @media (orientation: landscape) and (max-height: 520px) {
   #choose {
     flex: none;
-  }
-  #notice {
-    bottom: auto;
-    top: 8px;
-    max-width: 55vw;
   }
 }
 #fileControls {
@@ -2087,6 +1938,19 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   gap: 4px;
   z-index: 3;
   white-space: nowrap;
+}
+#fileControls {
+  align-items: center;
+}
+#fileSeek {
+  width: clamp(70px, 24vw, 420px);
+  margin: 0 6px;
+}
+#fileTime {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-shadow: 0 1px 3px #000;
 }
 #fileControls button {
   padding: 0 9px;
@@ -2111,12 +1975,6 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   body > header button:not(.accent) {
     height: 38px;
     width: 38px;
-  }
-  nav .tools button,
-  #participants,
-  #wide {
-    height: 42px;
-    width: 42px;
   }
   #welcome {
     background-position: center;
@@ -2173,27 +2031,10 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   }
   main.pinned,
   main:has(#chat:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) minmax(190px, 28%);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 34%);
   }
 }
 @media (max-width: 680px) and (orientation: portrait) {
-  #notice {
-    bottom: auto;
-    top: max(10px, env(safe-area-inset-top));
-    max-width: 92vw;
-    overflow-wrap: anywhere;
-  }
-}
-
-/* Audio controls stay inside the fullscreen element, independent of camera visibility. */
-#mix {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-}
-#mix[aria-expanded="true"] {
-  background: var(--peach);
-  color: #23150e;
 }
 #mixer {
   position: absolute;
@@ -2209,7 +2050,7 @@ main:is(.noTiles, .floated):has(#chat[hidden]) #dock {
   color: inherit;
   background: var(--surface);
   border: var(--border);
-  border-radius: 18px;
+  border-radius: var(--round-l);
   box-shadow: 0 10px 38px #0005;
 }
 .mixHead {
@@ -2277,12 +2118,6 @@ main:fullscreen {
   height: 100dvh;
   align-content: center;
 }
-@media (max-width: 990px) {
-  #mix {
-    width: 40px;
-    height: 40px;
-  }
-}
 @media (max-width: 680px) and (orientation: portrait) {
   #mixer {
     grid-area: auto;
@@ -2297,9 +2132,6 @@ main:fullscreen {
   html[data-tsuki="room"] nav {
     display: flex;
     justify-content: space-between;
-    gap: 4px;
-  }
-  html[data-tsuki="room"] nav .tools {
     gap: 4px;
   }
   html[data-tsuki="room"]
@@ -2348,9 +2180,11 @@ main:fullscreen {
   color: white;
 }
 @media (orientation: portrait) {
-  :is(main:fullscreen, body.expanded main):not(.noTiles, .floated):has(
-      #welcome[hidden]
-    ):has(.tile video.show):has(#chat[hidden])
+  :is(main:fullscreen, body.expanded main):not(
+      .noTiles,
+      .floated,
+      .viewTop
+    ):has(#welcome[hidden]):has(.tile video.show):has(#chat[hidden])
     #dock {
     display: flex;
   }
@@ -2359,21 +2193,11 @@ main:fullscreen {
 #stage:has(#fileControls:not([hidden])) #caption {
   bottom: max(12%, 54px);
 }
-#notice {
-  z-index: 20;
-}
-main:not(.pinned):has(:is(#subTools, #subs):not([hidden]))
-  #dock[data-corner="1"] {
-  top: 100px !important;
-  max-height: calc(100% - 180px) !important;
-}
-@media (min-width: 681px) {
-  main #notice {
-    top: 150px;
-    bottom: auto;
-  }
-  :is(main:fullscreen, body.expanded main) #notice {
-    top: 70px;
+@media (min-width: 681px) and (orientation: landscape) {
+  main:not(.pinned):has(:is(#subTools, #subs):not([hidden]))
+    #dock[data-corner="1"] {
+    top: 100px !important;
+    max-height: calc(100% - 180px) !important;
   }
 }
 
@@ -2472,30 +2296,40 @@ main:has(:is(#subTools, #subs):not([hidden])) #dock[data-corner="3"] {
   }
 }
 
-/* The toolbar: every icon carries its name. */
+/* The toolbar: every icon carries its name, and all buttons of a group are as
+   wide as the widest, so a name fits in both languages. */
 html:root nav {
   gap: 8px;
   .left,
   .tools,
   .right {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 4px;
   }
   .left {
     justify-self: start;
   }
+  .right {
+    justify-self: end;
+  }
   :is(.left, .tools, .right) > button {
+    display: flex;
     flex-direction: column;
     justify-content: center;
     gap: 4px;
     width: auto;
     min-width: 68px;
     height: 54px;
+    margin: 0;
     padding: 0 8px;
     font-size: 11.5px;
     font-weight: 500;
+    line-height: 1.2;
     white-space: nowrap;
     border: 0;
+    border-radius: var(--round-m);
     position: relative;
   }
   :is(.left, .tools, .right) > button[data-cap]::after {
@@ -2508,9 +2342,13 @@ html:root nav {
     margin: 0;
   }
   :is(.left, .tools, .right)
-    > button:not(:hover, [aria-pressed="true"], [aria-expanded="true"], #exit) {
+    > button:not([aria-pressed="true"], [aria-expanded="true"], #exit) {
     background: none;
     color: inherit;
+  }
+  :is(.left, .tools, .right)
+    > button:not([aria-pressed="true"], [aria-expanded="true"], #exit):hover {
+    background: #8883;
   }
   #unread {
     top: 0;
@@ -2526,7 +2364,7 @@ html:root nav {
   margin: 0;
   padding: 6px;
   border: var(--border);
-  border-radius: 16px;
+  border-radius: var(--round-l);
   background: var(--surface);
   color: inherit;
 }
@@ -2573,18 +2411,15 @@ html:root #menu button[aria-pressed="true"] {
     .tools {
       grid-row: 1;
       grid-column: 1 / -1;
-      justify-content: space-between;
     }
     .left,
     .right {
       width: 100%;
     }
-    :is(.left, .right) > button {
-      flex: 1;
-    }
-    .tools > button {
-      flex: 1;
+    :is(.left, .tools, .right) > button {
       min-width: 0;
+      padding: 0 2px;
+      overflow: hidden;
     }
   }
 }
@@ -2620,7 +2455,7 @@ html:root body > header #invite {
   height: 40px;
   padding: 0 16px;
   gap: 8px;
-  border-radius: 12px;
+  border-radius: var(--round-m);
   white-space: nowrap;
 }
 html:root #welcome .start button {
@@ -2691,9 +2526,6 @@ html[data-tsuki="room"] body > footer {
   #welcome #lead {
     max-width: 17em;
   }
-  html:root nav :is(#change, #cast) {
-    font-size: 10.5px;
-  }
 }
 
 /* Cameras stay put while the full-screen controls come and go. */
@@ -2734,10 +2566,6 @@ html[data-tsuki="room"] body > footer {
 }
 /* On phones messages appear below the header, not on its buttons. */
 @media (max-width: 680px) and (orientation: portrait) {
-  main:not(:fullscreen) #notice {
-    top: 92px;
-    bottom: auto;
-  }
 }
 /* A countdown everyone can read from the sofa. */
 #platformPanel[data-count]:not([data-count=""])::after {
@@ -2762,14 +2590,8 @@ html:root #serviceLink {
   height: 46px;
   padding: 0 18px;
   border: 1px solid currentColor;
-  border-radius: 12px;
+  border-radius: var(--round-m);
   text-decoration: none;
-}
-/* Small phones, and phones with large text, keep both welcome buttons whole. */
-@media (max-width: 680px) and (orientation: portrait) {
-  html:root nav :is(#change, #cast) svg {
-    display: block;
-  }
 }
 @media (max-width: 370px) {
   #welcome small {
@@ -2779,7 +2601,7 @@ html:root #serviceLink {
 a.brand {
   color: inherit;
   text-decoration: none;
-  border-radius: 12px;
+  border-radius: var(--round-m);
 }
 a.brand:focus-visible {
   outline: 2px solid var(--peach);
@@ -2793,7 +2615,7 @@ a.brand:focus-visible {
     padding: 0 4px;
     height: 34px;
     border: 0;
-    border-radius: 11px;
+    border-radius: var(--round-m);
     background: #1d1e25e0;
     color: #fff;
   }
@@ -2859,7 +2681,7 @@ html:root #results li .add {
   width: 112px;
   aspect-ratio: 16/9;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--round-s);
   flex: none;
 }
 #results span {
@@ -3022,17 +2844,17 @@ html:root #results li .add {
 #people .tile.speaking::after {
   opacity: 1;
 }
-#mixer #duckRow {
+#mixer :is(#duckRow, #ringRow) {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-top: 12px;
   cursor: pointer;
 }
-#duckRow span {
+:is(#duckRow, #ringRow) span {
   white-space: normal !important;
 }
-#duck {
+:is(#duck, #ring) {
   flex: none;
   width: 20px;
   height: 20px;
@@ -3078,9 +2900,9 @@ html:root #results li .add {
   display: block;
   height: auto;
   aspect-ratio: 4/3;
-  max-height: 34vh;
+  max-height: 26vh;
   object-fit: contain;
-  border-radius: 12px;
+  border-radius: var(--round-m);
   background: #08090d;
   transform: scaleX(-1);
 }
@@ -3097,7 +2919,7 @@ html:root #results li .add {
   width: 84px;
   aspect-ratio: 16/9;
   object-fit: cover;
-  border-radius: 6px;
+  border-radius: var(--round-s);
 }
 #queue li span {
   grid-column: 2;
@@ -3200,7 +3022,7 @@ html:root #overChat #messages .mine .body {
 #overChat #chatEmpty {
   margin: 0;
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: var(--round-m);
   background: #101019c9;
   color: #ddd6e4;
   text-align: left;
@@ -3214,6 +3036,35 @@ html:root #overChat #chatText {
 }
 main:has(#overChat:not([hidden])) #caption {
   max-width: calc(100% - 2 * min(320px, 32vw) - 48px);
+}
+#overChat #messages .sender {
+  color: #fff;
+  opacity: 1;
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+main.idle #overChat:not(:focus-within) #messages .old {
+  visibility: hidden;
+}
+#chatForm #chatNew {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--round-l);
+  font-size: 13px;
+  white-space: nowrap;
+}
+/* Phones cannot install the extension. */
+@media (pointer: coarse) {
+  #howSync,
+  #pair {
+    display: none;
+  }
 }
 main.idle #overChat #chatForm:not(:focus-within),
 main.idle #overChat #chatEmpty {
@@ -3261,7 +3112,10 @@ main:has(#chat:not([hidden])) {
   body:is([data-people="4"], [data-people="5"]) #people {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  body[data-people="5"] main:has(#chat[hidden]) #people .tile:first-child {
+  body[data-people="5"]
+    main:has(#chat[hidden])
+    #people:not(.pair)
+    .tile:first-child {
     grid-column: 1 / -1;
   }
 }
@@ -3389,7 +3243,7 @@ main:has(#chat:not([hidden])) {
   overflow: auto;
   padding: 8px;
   border: var(--border);
-  border-radius: 14px;
+  border-radius: var(--round-l);
   background: var(--surface);
   color: inherit;
   box-shadow: 0 8px 30px #0006;
@@ -3409,9 +3263,9 @@ html:root :is(#emojiList, #ownEmotes, #emojiHints) button {
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--round-s);
   background: none;
-  font-size: 21px;
+  font-size: 20px;
 }
 html:root :is(#emojiList, #ownEmotes) button:is(:hover, :focus-visible),
 html:root #emojiHints [aria-selected="true"] {
@@ -3458,9 +3312,9 @@ html:root #emojiHints button {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 8px;
+  margin-bottom: 8px;
 }
-html:root .addEmote :is(input, button) {
+html:root #chatForm .addEmote :is(input, button) {
   flex: 1 1 120px;
   width: auto;
   height: 38px;
@@ -3483,9 +3337,8 @@ html:root #overChat #chatForm #emojiOpen {
   color: #fff;
 }
 html:root #peek {
-  position: absolute;
+  position: fixed;
   z-index: 21;
-  top: 150px;
   left: 50%;
   transform: translateX(-50%);
   display: grid;
@@ -3494,7 +3347,7 @@ html:root #peek {
   width: min(360px, 88vw);
   height: auto;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: var(--round-l);
   background: #323142;
   color: #fff;
   text-align: left;
@@ -3506,7 +3359,7 @@ html:root #peek .avatar {
   width: 36px;
   height: 36px;
   margin: 0;
-  font-size: 19px;
+  font-size: 20px;
 }
 #peek strong {
   font-size: 12px;
@@ -3521,14 +3374,7 @@ html:root #peek .avatar {
   height: 20px;
   vertical-align: middle;
 }
-:is(main:fullscreen, body.expanded main) #peek {
-  top: 70px;
-}
 @media (max-width: 680px), (max-height: 520px) {
-  html:root #peek {
-    position: fixed;
-    top: 92px;
-  }
 }
 /* A short notice above it keeps its place. */
 #notice:not([hidden]) ~ #peek {
@@ -3565,7 +3411,7 @@ html:root #ballot button {
   width: 76px;
   height: 43px;
   margin: 0;
-  border-radius: 8px;
+  border-radius: var(--round-s);
   object-fit: cover;
   background: #8883;
 }
@@ -3581,7 +3427,7 @@ html:root #ballot button {
   align-self: center;
   max-width: 100%;
   padding: 4px 10px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: #8882;
   font-size: 12.5px;
   text-align: center;
@@ -3649,7 +3495,7 @@ html:root #menu #views button {
   height: 34px;
   padding: 0 12px;
   border: var(--border);
-  border-radius: 10px;
+  border-radius: var(--round-m);
   font-size: 13px;
 }
 #views label {
@@ -3668,7 +3514,7 @@ html:root #menu #views button {
   padding: 0;
   accent-color: #e37e52;
 }
-main.viewGrid:has(#welcome[hidden]) {
+main.viewGrid:has(#welcome[hidden]):has(#chat[hidden]) {
   --side: clamp(300px, 46vw * var(--zoom, 1), 64vw);
 }
 @media (orientation: landscape) and (min-width: 681px) {
@@ -3779,7 +3625,7 @@ html:root #miniBar button {
   height: 26px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--round-s);
   background: none;
   color: #fff;
 }
@@ -3794,7 +3640,7 @@ html:root main.mini:has(#welcome[hidden]) {
     width: clamp(260px, 27vw, 560px);
     height: auto;
     aspect-ratio: 16/10;
-    border-radius: 16px;
+    border-radius: var(--round-l);
     box-shadow: 0 12px 40px #000a;
   }
   #stage > :is(#film, #youtube) {
@@ -3872,7 +3718,7 @@ html:root main.boarded:not(.mini) #stage > :is(#film, #youtube) {
   width: fit-content;
   max-width: 100%;
   padding: 4px 12px;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: #101019d9;
   font-size: 26px;
   line-height: 1.3;
@@ -3885,7 +3731,7 @@ html:root main.boarded:not(.mini) #stage > :is(#film, #youtube) {
   margin: 0;
   padding: 0 12px;
   border: 2px solid #ffad86;
-  border-radius: 10px;
+  border-radius: var(--round-m);
   background: #101019;
   color: #fff;
   font-size: 26px;
@@ -3903,7 +3749,7 @@ html:root main.boarded:not(.mini) #stage > :is(#film, #youtube) {
   width: max-content;
   max-width: calc(100% - 16px);
   padding: 5px;
-  border-radius: 14px;
+  border-radius: var(--round-l);
   background: #17171ff2;
   color: #fff;
   translate: -50%;
@@ -3917,7 +3763,7 @@ html:root #boardBar button {
   height: 34px;
   padding: 0 9px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--round-s);
   background: none;
   color: #fff;
   font-size: 13px;
@@ -3998,4 +3844,302 @@ html:root #boardBar #drawColors button[aria-pressed="true"]::before {
     top: 96px;
     bottom: auto;
   }
+}
+
+/* Everyone beside the film in equal frames; the sizes come from layout.mjs. */
+html:root #dock #people.gallery:not(#main, #main, #main) {
+  display: flex;
+  flex-flow: row wrap;
+  place-content: center;
+  gap: 8px;
+  overflow: hidden;
+  .tile:not(#main) {
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    min-width: 0;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+}
+html:root
+  #dock:has(#chat:not([hidden]))
+  #people.gallery:not(#main, #main, #main) {
+  flex: none;
+  height: var(--all);
+  max-height: none;
+}
+body.online main.noSelf #own {
+  display: none;
+}
+#showTiles {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  right: 12px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  background: #1d1e25e0;
+  color: #fff;
+}
+main.noTiles:not(.idle, .drawing):has(#welcome[hidden]):has(.peer video.show)
+  #showTiles {
+  display: flex;
+}
+
+/* Messages have one place: the free middle of the header, away from the film,
+   the cameras and the buttons. Phones have no such middle; there they appear
+   right below the header. */
+#notice,
+#waitFor,
+html:root #peek {
+  position: fixed;
+  z-index: 40;
+  top: max(8px, env(safe-area-inset-top));
+  bottom: auto;
+}
+#waitFor {
+  z-index: 39;
+}
+:is(#notice, #waitFor) {
+  pointer-events: none;
+  padding: 11px 18px;
+  max-width: min(560px, 92vw);
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 24px #0006;
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  main:not(:fullscreen) :is(#notice, #waitFor, #peek):not(#main) {
+    top: 92px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #notice {
+    max-width: 55vw;
+  }
+}
+
+#menu hr {
+  margin: 6px 14px;
+}
+#menu:not(
+    :has(#pop:not([hidden]), #drawOpen:not([hidden]), #float:not([hidden]))
+  )
+  hr:first-of-type {
+  display: none;
+}
+/* The arrangements that only a large screen has room for. */
+@media (max-width: 680px), (max-height: 520px) {
+  html:root #menu :is(#participants, #sizeRow) {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #ended {
+    gap: 6px;
+    align-content: start;
+  }
+  #ended:has(#ballot:not([hidden])) > p,
+  #ended:has(#ballot:not([hidden])) #nextName {
+    display: none;
+  }
+  #ballot {
+    flex: none;
+    min-height: 58px;
+    max-height: 40svh;
+  }
+}
+
+/* A person without a camera can still be removed from their name. */
+html:root
+  main
+  #people
+  .tile:not(:has(video.show)):is(:hover, :focus-within)
+  .peerTools:has(.kick:not([hidden])) {
+  display: flex;
+  top: 3px;
+  right: 34px;
+  padding: 0;
+  background: none;
+  .volume {
+    display: none;
+  }
+}
+/* The tools at the top of the film are one family. */
+html:root #subs,
+html:root #streamBar button {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--round-m);
+  font-size: 13px;
+  white-space: nowrap;
+}
+html:root #subs {
+  border: 0;
+  background: #11121cef;
+  color: #fff;
+}
+
+/* A question that arrives while a dialog is open goes above its content. */
+html:root dialog > #approval {
+  position: static;
+  transform: none;
+  width: auto;
+  margin: 0 0 16px;
+  /* The dialog's close button sits in this corner. */
+  margin-right: 48px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#notice[popover] {
+  margin: 0;
+  right: auto;
+  border: 0;
+}
+
+html:root #ownEmotes .drop.sure {
+  z-index: 1;
+  width: auto;
+  padding: 0 6px;
+  font-size: 11px;
+}
+
+@media (min-width: 681px) and (min-height: 521px) and (orientation: landscape) {
+  html:root
+    main:not(.pinned, .mini):has(#welcome[hidden]):has(#chat[hidden])
+    #dock:has(.pair):not(#main) {
+    width: calc(var(--tile) * 2 + 8px);
+    .pair:not(#main, #main) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-rows: auto;
+    }
+    .tile:not(#main) {
+      width: auto;
+    }
+  }
+}
+@media (orientation: portrait) {
+  html:root #menu :is(#participants, #viewGrid) {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (min-width: 681px) and (min-height: 521px) {
+  /* On an upright monitor the film keeps its shape and the row above it takes
+     everything else. */
+  html:root
+    main.pinned.viewTop:not(.floated, .mini):has(#welcome[hidden]):has(
+      #chat[hidden]
+    ):not(#dock) {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    #stage {
+      height: auto;
+      aspect-ratio: 16 / 9;
+    }
+    #people:not(#main, #main, #main) {
+      height: 100%;
+      max-height: none;
+    }
+  }
+}
+/* With the keyboard open, what is being typed matters more than the buttons. */
+@media (hover: none) and (max-height: 520px) {
+  html:root
+    main:has(#chatText:focus)
+    :is(nav, #people, #cameraTools, #chatEmpty):not(#main) {
+    display: none !important;
+  }
+}
+@media (hover: none) and (orientation: portrait) and (max-height: 520px) {
+  html:root main:has(#chatText:focus) #stage:not(#main) {
+    height: 30svh;
+    min-height: 0;
+  }
+}
+/* Without a picture the title gets the whole row. */
+#ballot i {
+  display: none;
+}
+html:root #ballot button:has(i) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: 12px;
+}
+html:root #approval button[aria-pressed="true"] {
+  color: #3b1d10;
+}
+/* One line of tools, or they cover the film they draw on. */
+@media (max-width: 680px) and (orientation: portrait) {
+  #boardBar {
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    overflow-x: auto;
+    > * {
+      flex: none;
+    }
+  }
+}
+#devices {
+  margin-bottom: 14px;
+}
+#gearLevel {
+  margin-bottom: 14px;
+}
+@media (max-height: 640px) {
+  #profile {
+    padding-block: 14px;
+    h2 {
+      margin-block: 0 6px;
+    }
+    p {
+      margin-block: 6px;
+    }
+  }
+}
+
+#streamBar #stats:not(:empty) {
+  margin-right: 12px;
+}
+
+main:focus {
+  outline: 0;
+}
+/* Read out, not shown. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.light :focus-visible:not(main) {
+  outline-color: #b5522e;
+}
+
+#waitFor {
+  align-items: center;
+  gap: 12px;
+  &:not([hidden]) {
+    display: flex;
+  }
+  button {
+    pointer-events: auto;
+    padding: 6px 12px;
+    border-radius: var(--round-m);
+    white-space: nowrap;
+    background: #ffffff24;
+    color: inherit;
+  }
+  button[hidden] {
+    display: none;
+  }
+}
+/* The browser's own bar would take the strokes that are drawn over it. */
+main:has(#boardBar:not([hidden])) #film::-webkit-media-controls {
+  display: none !important;
 }

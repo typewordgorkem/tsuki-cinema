@@ -164,7 +164,7 @@ const api = http.createServer((req, res) => {
     assert.equal(await h.innerText("#enqueue"), "Oylamaya ekle");
     await h.click("#enqueue");
     // With company there is a vote first; anyone may end it.
-    await g.waitForSelector("#ballot button:has-text('b.webm')");
+    await g.waitForSelector("#nextName:has-text('b.webm')");
     await g.click("#nextNow");
     await g.waitForFunction(() =>
       document.querySelector("#film").src.endsWith("b.webm"),

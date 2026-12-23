@@ -58,6 +58,20 @@ const { chromium } = require("playwright"),
     await g.waitForFunction(
       () => document.getElementById("film").readyState >= 2,
     );
+    // A link that does not play leaves the running film alone.
+    await h.route("https://video.example/broken.webm", (r) =>
+      r.fulfill({ status: 404, body: "" }),
+    );
+    await h.click("#change");
+    await h.fill("#url", "https://video.example/broken.webm");
+    await h.click("#urlForm button");
+    await h.waitForSelector("#warning:not(:empty)");
+    await h.click("#picker .close");
+    for (const p of [h, g])
+      assert.match(
+        await p.evaluate(() => document.getElementById("film").src),
+        /movie/,
+      );
     await h.locator("#film").evaluate((v) => v.play());
     await g.waitForFunction(
       () => document.querySelector("#film").currentTime > 0.6,
@@ -156,12 +170,32 @@ const { chromium } = require("playwright"),
     await h.waitForFunction(
       () => document.querySelector("#film").currentTime < 10,
     );
+    // The guest sees where the film is and may jump anywhere.
+    await g.waitForFunction(() =>
+      /^0:0\d \/ \d+:\d\d$/.test(document.querySelector("#fileTime").value),
+    );
+    await g.locator("#fileSeek").evaluate((r) => {
+      r.value = 12;
+      r.dispatchEvent(new Event("change"));
+    });
+    await h.waitForFunction(
+      () => document.querySelector("#film").currentTime === 12,
+    );
+    await g.waitForFunction(() =>
+      document.querySelector("#fileTime").value.startsWith("0:12"),
+    );
+    await g.focus("#fileSeek");
+    await g.keyboard.press("Home");
+    await h.waitForFunction(
+      () => document.querySelector("#film").currentTime < 1,
+    );
     await g.click("#toggleFile");
     await h.waitForFunction(() => !document.querySelector("#film").paused);
     console.log("File stream and guest controls passed");
     // Subtitles reach the guest and follow the sender's time.
     await h.click("#subs", { trial: true });
-    await h.setInputFiles("#subsFile", {
+    // Anyone may add them; the sender passes them on.
+    await g.setInputFiles("#subsFile", {
       name: "film.srt",
       mimeType: "text/plain",
       buffer: Buffer.from(
@@ -174,8 +208,8 @@ const { chromium } = require("playwright"),
           document.getElementById("caption").textContent === "Merhaba dünya",
       );
     await g.click("#later");
-    assert.equal(await g.innerText("#delay"), "+0.5 s");
-    assert.equal(await h.innerText("#delay"), "0 s");
+    assert.equal(await g.innerText("#delay"), "+0.5 sn");
+    assert.equal(await h.innerText("#delay"), "0 sn");
     await g.click("#captions");
     assert(await g.isHidden("#caption"));
     assert(await h.isVisible("#caption"));
@@ -189,7 +223,9 @@ const { chromium } = require("playwright"),
     await h.waitForSelector("#approval");
     await late.click("#cast");
     await late.waitForFunction(() =>
-      document.querySelector("#notice").innerText.includes("Şu an açılamadı"),
+      document
+        .querySelector("#notice")
+        .innerText.includes("Önce açık olan istek"),
     );
     await h.click("#accept");
     await g.click("#display");
@@ -203,6 +239,45 @@ const { chromium } = require("playwright"),
     console.log(
       "Concurrent request rejected and local file restored after guest left",
     );
+    // A film somebody queued stays when that person is gone.
+    await late.click("#change");
+    await late.fill("#url", "https://video.example/movie.webm");
+    await late.click("#enqueue");
+    await late.click("#picker .close");
+    await h.waitForFunction(
+      () => document.querySelector("#queue").children.length === 1,
+    );
+    await h.click("#change");
+    await h.click('#queue [data-i18n="queue.play"]');
+    const watching = (p) =>
+      p.waitForFunction(() => {
+        const v = document.querySelector("#film");
+        return v.src.endsWith("movie.webm") && v.readyState >= 2 && !v.hidden;
+      });
+    await watching(h);
+    await late.close();
+    await h.waitForSelector('body[data-people="1"]');
+    await h.waitForTimeout(500);
+    await watching(h);
+    // It also comes back when the host reloads while sharing over it.
+    await h.locator("#film").evaluate((v) => {
+      v.pause();
+      v.currentTime = 7;
+    });
+    await h.evaluate(() => {
+      navigator.mediaDevices.getDisplayMedia = () =>
+        navigator.mediaDevices.getUserMedia({ video: true });
+    });
+    await h.click("#cast");
+    await h.click("#display");
+    await h.waitForFunction(() => document.querySelector("#film").srcObject);
+    h.on("dialog", (d) => d.accept());
+    await h.reload();
+    await watching(h);
+    await h.waitForFunction(
+      () => Math.abs(document.querySelector("#film").currentTime - 7) < 1,
+    );
+    console.log("A queued film outlives its owner and a reload");
   } finally {
     await b.close();
   }

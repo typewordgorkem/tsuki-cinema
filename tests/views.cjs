@@ -94,6 +94,11 @@ const { chromium } = require("playwright"),
     ]) {
       await h.setViewportSize({ width, height });
       for (const id of ["viewTop", "participants", "viewGrid"]) {
+        // Upright, these two would look the same as the usual one.
+        if (height > width && id !== "viewTop") {
+          assert(await h.isHidden("#" + id));
+          continue;
+        }
         await pick(id);
         for (const chat of [false, true]) {
           if (chat) await h.click("#talk");
@@ -124,8 +129,10 @@ const { chromium } = require("playwright"),
               all.every((a) => a.bottom <= stage.top + 1),
               at,
             );
+            // Upright the row wraps, so the faces use the height there is.
             assert(
-              all.every((a) => Math.abs(a.top - all[0].top) < 2),
+              (height > width && !chat) ||
+                all.every((a) => Math.abs(a.top - all[0].top) < 2),
               at,
             );
           }
@@ -142,7 +149,7 @@ const { chromium } = require("playwright"),
       }
     }
     await h.setViewportSize({ width: 1366, height: 768 });
-    for (const id of ["viewTop", "viewGrid", "viewOver"]) {
+    for (const id of ["viewGrid", "viewTop", "viewOver"]) {
       await pick(id);
       await size(150);
       const less = (await box("#own")).height * (await box("#own")).width;
@@ -151,6 +158,16 @@ const { chromium } = require("playwright"),
       assert(more > less * 1.2, "size in " + id);
     }
     await size(205);
+    // Your own picture can go while the others stay.
+    await h.click("#more");
+    await h.click("#hideSelf");
+    await h.keyboard.press("Escape");
+    assert(await h.isHidden("#own"));
+    assert(await h.isVisible("#people .peer"));
+    await h.click("#more");
+    await h.click("#hideSelf");
+    await h.keyboard.press("Escape");
+    assert(await h.isVisible("#own"));
     await pick("viewHidden");
     assert(await h.isHidden("#people"));
     await pick("viewTop");
@@ -345,6 +362,51 @@ const { chromium } = require("playwright"),
     await c.click("#more");
     await c.click("#pop");
     assert(await c.evaluate(() => asked || !document.pictureInPictureEnabled));
+    // Five cameras stay equal and apart from each other over the film.
+    for (const name of ["Dua", "Efe"])
+      await (await open(url, name)).click("#cam");
+    await c.click("#cam");
+    await h.waitForFunction(
+      () => document.querySelectorAll("#people video.show").length === 5,
+    );
+    await pick("viewOver");
+    for (const [width, height] of [
+      [1536, 730],
+      [1366, 768],
+      [1280, 600],
+    ]) {
+      await h.setViewportSize({ width, height });
+      await h.waitForTimeout(300);
+      const all = await tiles(),
+        at = width + "x" + height + JSON.stringify(all);
+      assert(
+        all.every((a) => Math.abs(a.width - all[0].width) < 2),
+        at,
+      );
+      for (const [i, a] of all.entries())
+        assert(
+          all.slice(i + 1).every((o) => apart(a, o)),
+          at,
+        );
+    }
+    // The row keeps off the film in upright full screen and in a narrow window.
+    await pick("viewTop");
+    await h.setViewportSize({ width: 1080, height: 1920 });
+    await h.evaluate(() => document.body.classList.add("expanded"));
+    await h.waitForTimeout(300);
+    let film = await box("#stage");
+    assert(
+      (await tiles()).every((a) => a.height > 80 && apart(a, film)),
+      "full screen",
+    );
+    await h.evaluate(() => document.body.classList.remove("expanded"));
+    await h.setViewportSize({ width: 640, height: 720 });
+    await h.waitForTimeout(300);
+    film = await box("#stage");
+    assert(
+      (await tiles()).every((a) => a.height > 40 && apart(a, film)),
+      "narrow",
+    );
     assert.deepEqual(errors, []);
     console.log("The film fits in a small window");
   } finally {

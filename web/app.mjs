@@ -6,7 +6,7 @@ import { broadcast } from "./broadcast.mjs";
 import { createPlayer } from "./player.mjs";
 import { connect, media, seats } from "./room.mjs";
 import { token, valid, profile, speech, sign } from "./core.mjs";
-import { commands } from "./commands.mjs";
+import { commands, simple } from "./commands.mjs";
 import { profiles, paint } from "./profile.mjs";
 import { reactions } from "./emote.mjs";
 import { chat } from "./chat.mjs";
@@ -53,6 +53,16 @@ async function own() {
     if (!valid(localStorage.getItem(keep))) localStorage.setItem(keep, token());
     lasting = true;
     return localStorage.getItem(keep);
+  } catch {
+    return token();
+  }
+}
+// Proves to the server that this browser opened the room.
+function ownerKey() {
+  try {
+    if (!valid(localStorage.getItem("tsuki-owner")))
+      localStorage.setItem("tsuki-owner", token());
+    return localStorage.getItem("tsuki-owner");
   } catch {
     return token();
   }
@@ -113,8 +123,15 @@ $("unlockForm").onsubmit = async (e) => {
 };
 let hide;
 function toast(s) {
-  $("notice").textContent = s;
-  $("notice").hidden = !s;
+  const box = $("notice");
+  box.textContent = s;
+  box.hidden = !s;
+  // An open dialog covers the page, so the message goes on top of it.
+  box.removeAttribute("popover");
+  if (s && document.querySelector("dialog[open]") && box.showPopover) {
+    box.popover = "manual";
+    box.showPopover();
+  }
   clearTimeout(hide);
   hide = setTimeout(() => ($("notice").hidden = true), 4500);
 }
@@ -223,7 +240,13 @@ const mesh = {
     tune();
   },
   async metrics() {
-    for (const p of peers.values()) return p.rtc.metrics();
+    // Whoever gets the least decides what the sharer is told.
+    const all = await Promise.all(
+      [...peers.values()].map((p) => p.rtc.metrics().catch(() => {})),
+    );
+    return all
+      .filter(Boolean)
+      .sort((a, b) => (a.frameHeight ?? 1e4) - (b.frameHeight ?? 1e4))[0];
   },
 };
 function tune() {
@@ -237,7 +260,8 @@ function names() {
   for (const [i, key] of ["cam", "mic"].entries()) {
     const text = t(key + (devices[i] ? ".off" : ".on"));
     $(key).title = text;
-    $(key).setAttribute("aria-label", text);
+    // The name stays, "pressed" says whether it is on.
+    $(key).setAttribute("aria-label", t("cap." + key));
   }
 }
 names();
@@ -303,7 +327,7 @@ async function restore() {
 // camera could show something unexpected, so that one stays off.
 async function lost(i) {
   draw(i, null);
-  const next = i && (await capture(1, true).catch(() => null));
+  const next = i ? await capture(1, true).catch(() => null) : null;
   if (next && !ended && !devices[1]) {
     next.onended = () => lost(1);
     draw(1, next);
@@ -345,12 +369,14 @@ const retest = gear({
   live: (i) => devices[i],
   async swap(i) {
     const key = ["cam", "mic"][i];
-    await $(key).onclick();
+    if (devices[i]) await $(key).onclick();
     await $(key).onclick();
   },
 });
+let met = false;
 function refresh() {
   const n = peers.size;
+  met ||= n > 0;
   document.body.classList.toggle("online", n > 0);
   if (n) document.body.classList.remove("refused");
   document.body.classList.toggle("full", n >= seats);
@@ -364,18 +390,26 @@ function refresh() {
   $("choose").classList.toggle("accent", !host || n > 0);
   // Without the host there is nobody to open a film for.
   $("choose").hidden = !host && !n;
-  label($("lead"), n ? "lead.pick" : host ? "lead.invite" : "lead.wait");
+  label(
+    $("lead"),
+    n ? "lead.pick" : host ? "lead.invite" : met ? "lead.back" : "lead.wait",
+  );
 }
-function drop(id) {
+function drop(id, bye = true) {
   const p = peers.get(id);
   if (!p) return;
   peers.delete(id);
-  if (p.profile && !ended) toast(t("peer.left", { name: p.profile.name }));
+  if (p.profile && !ended)
+    toast(t(bye ? "peer.left" : "peer.lost", { name: p.profile.name }));
   p.voice.close();
   p.rtc.close();
   p.tile.remove();
   player?.left(id);
   talk?.left(id);
+  if (!bye && p.profile && !ended) talk?.lost(p.profile.name);
+  // "Can 2" is only Can again once the other one is gone.
+  for (const o of peers.values())
+    if (o.profile) o.tile.querySelector(".name").textContent = title(o);
   if (!peers.size) player?.offline();
   if (![...peers.values()].some(silent)) $("hear").hidden = true;
   tune();
@@ -433,7 +467,7 @@ function join(id, initiator, iceServers) {
   send({ build, to: id });
   if (id === "host") for (let i = 0; i < 5; i++) setTimeout(ping, 300 * i);
   // The room hears about a newcomer only after the profile is chosen.
-  if (you.ready) send({ profile: you.me, to: id });
+  if (you.ready) send({ profile: you.sent, to: id });
   talk.greet(id);
   notes.greet(id);
   player?.online();
@@ -446,7 +480,7 @@ function leave(last) {
   clear();
   room?.close(last);
   devices.forEach((t) => t?.stop());
-  player?.close();
+  player?.close(!!last);
   status("status.left");
 }
 // The host may only be reloading, so the guests are not told it is over.
@@ -513,7 +547,11 @@ $("home").onclick = (e) => {
   if ($("welcome").hidden)
     confirmed(t("home.close"), "home.closeYes", () => player.home());
 };
-$("end").oncancel = (e) => e.preventDefault();
+// A browser gives in to a second Escape; nothing is left behind this one.
+$("end").onclose = () => $("end").showModal();
+$("locked").onkeydown = (e) => {
+  if (e.key === "Escape") e.preventDefault();
+};
 $("restart").onclick = restart;
 $("rejoin").onclick = () => location.reload();
 if (lasting) label($("restart"), "end.again");
@@ -540,9 +578,9 @@ if (!host) {
     over("status.moved");
   };
 }
-const you = profiles(host, (me) => {
+const you = profiles(host, () => {
   self();
-  send({ profile: me });
+  send({ profile: you.sent });
 });
 // The microphone and camera start only once "Join" is pressed.
 if (!you.ready) {
@@ -591,6 +629,11 @@ onLang(() => {
   names();
   self();
   status(...said);
+  for (const p of peers.values())
+    if (p.raw) {
+      p.profile = profile(p.raw, t(p.role));
+      p.tile.querySelector(".name").textContent = title(p);
+    }
 });
 const emote = reactions(send);
 const talk = chat(
@@ -622,6 +665,8 @@ player = createPlayer({
   clock: () => Date.now() + offset,
   crowd: () => ["host", ...peers.keys()],
   studio,
+  changed: () => notes.fresh(),
+  room: lasting && secret,
 });
 const run = commands({
   host,
@@ -629,127 +674,138 @@ const run = commands({
   clear: () => talk.clear(),
   kick(name) {
     const found = [...peers].find(
-      ([, p]) => title(p).toLocaleLowerCase() === name.toLocaleLowerCase(),
+      ([, p]) => simple(title(p)) === simple(name.replace(/^@/, "")),
     );
     if (!found) return false;
     found[1].tile.querySelector(".kick").onclick();
     return true;
   },
 });
+player.resume();
+// This tab is not the room the friends were invited to.
+if (host && !lasting) toast(t("share.temporary"));
 broadcast({ player, toast, link: () => mesh, studio: host && studio });
 const hint = setTimeout(() => {
   if (!peers.size && !ended && !host) toast(t("toast.slow"));
 }, 14000);
-room = await connect(secret, host, {
-  ready() {
-    // A short signaling outage leaves its error behind while people talk on.
-    if (peers.size) refresh();
-    else status(host ? "status.invite" : "status.joining");
-  },
-  pass: () => pass,
-  locked({ wrong, wait }) {
-    clearTimeout(hint);
-    status("status.locked");
-    // A reload tries the last password by itself; it may just be outdated.
-    const note = !tried ? "note" : wait ? "wait" : wrong ? "wrong" : "note";
-    label($("lockedNote"), "lock." + note);
-    if (!$("locked").open) $("locked").showModal();
-    $("unlockText").focus();
-  },
-  join(id, initiator, iceServers) {
-    clearTimeout(hint);
-    $("locked").close();
-    join(id, initiator, iceServers);
-  },
-  leave: drop,
-  message(m, from) {
-    const p = peers.get(from);
-    if (!p) return;
-    if (
-      m.sdp ||
-      m.ice ||
-      m.restart ||
-      Number.isFinite(m.probe) ||
-      Number.isFinite(m.response)
-    )
-      p.rtc.handle(m).catch(() => toast(t("toast.mediaLost")));
-    if (Array.isArray(m.av)) {
-      p.video.classList.toggle("show", !!m.av[0]);
-      p.tile.querySelector(".mic").hidden = !!m.av[1];
-      if (m.av[1] && p.audio.paused) listen(p);
-    }
-    if (host && Number.isFinite(m.ping))
-      send({ pong: m.ping, at: Date.now(), to: from });
-    if (!host && from === "host" && Number.isFinite(m.pong)) {
-      const now = Date.now(),
-        rtt = now - m.pong;
-      // Keep the sample with the shortest round trip; let it age slowly.
-      if (rtt >= 0 && rtt <= best + 20) {
-        best = Math.min(best, rtt);
-        offset = m.at - (m.pong + now) / 2;
+room = await connect(
+  secret,
+  host,
+  {
+    ready() {
+      // A short signaling outage leaves its error behind while people talk on.
+      if (peers.size) refresh();
+      else status(host ? "status.invite" : "status.joining");
+    },
+    pass: () => pass,
+    locked({ wrong, wait }) {
+      clearTimeout(hint);
+      status("status.locked");
+      // A reload tries the last password by itself; it may just be outdated.
+      const note = !tried ? "note" : wait ? "wait" : wrong ? "wrong" : "note";
+      label($("lockedNote"), "lock." + note);
+      if (!$("locked").open) $("locked").showModal();
+      $("unlockText").focus();
+    },
+    join(id, initiator, iceServers) {
+      clearTimeout(hint);
+      $("locked").close();
+      join(id, initiator, iceServers);
+    },
+    leave: drop,
+    message(m, from) {
+      const p = peers.get(from);
+      if (!p) return;
+      if (
+        m.sdp ||
+        m.ice ||
+        m.restart ||
+        Number.isFinite(m.probe) ||
+        Number.isFinite(m.response)
+      )
+        p.rtc.handle(m).catch(() => toast(t("toast.mediaLost")));
+      if (Array.isArray(m.av)) {
+        p.video.classList.toggle("show", !!m.av[0]);
+        p.tile.querySelector(".mic").hidden = !!m.av[1];
+        if (m.av[1] && p.audio.paused) listen(p);
       }
-    }
-    if (typeof m.build === "string" && m.build !== build && !warned) {
-      warned = true;
-      toast(t("toast.build"));
-    }
-    if (m.profile) {
-      const first = !p.profile;
-      p.profile = profile(m.profile);
-      paint(p.tile.querySelector(".avatar"), p.profile);
-      const el = p.tile.querySelector(".name");
-      el.removeAttribute("data-i18n");
-      el.textContent = title(p);
-      p.voice.named(
-        [...peers.values()].every(
-          (o) => o === p || o.profile?.name !== p.profile.name,
-        ),
+      if (host && Number.isFinite(m.ping))
+        send({ pong: m.ping, at: Date.now(), to: from });
+      if (!host && from === "host" && Number.isFinite(m.pong)) {
+        const now = Date.now(),
+          rtt = now - m.pong;
+        // Keep the sample with the shortest round trip; let it age slowly.
+        if (rtt >= 0 && rtt <= best + 20) {
+          best = Math.min(best, rtt);
+          offset = m.at - (m.pong + now) / 2;
+        }
+      }
+      if (typeof m.build === "string" && m.build !== build && !warned) {
+        warned = true;
+        toast(t("toast.build"));
+      }
+      if (m.profile) {
+        const first = !p.profile;
+        p.raw = m.profile;
+        p.role = from === "host" ? "guide.host" : "guide.guest";
+        p.profile = profile(p.raw, t(p.role));
+        paint(p.tile.querySelector(".avatar"), p.profile);
+        const el = p.tile.querySelector(".name");
+        el.removeAttribute("data-i18n");
+        el.textContent = title(p);
+        p.voice.named(
+          [...peers.values()].every(
+            (o) => o === p || o.profile?.name !== p.profile.name,
+          ),
+        );
+        // The host was here first, so for a guest they never "join".
+        if (first && from !== "host")
+          toast(t("peer.joined", { name: title(p) }));
+      }
+      const name = title(p);
+      emote.receive(m, name, from);
+      talk.receive(m, name, from, p.profile?.avatar);
+      notes.receive(m, name, from);
+      player?.receive(m, from, name);
+    },
+    offline() {
+      const lost = peers.size && !host && !ended;
+      clear();
+      if (lost) toast(t("toast.lost"));
+    },
+    busy() {
+      clearTimeout(hint);
+      status("status.full");
+      label($("lead"), "toast.full");
+      // Asked again every few seconds; once is enough to say.
+      if (!document.body.classList.contains("refused")) toast(t("toast.full"));
+      document.body.classList.add("refused");
+    },
+    removed() {
+      depart();
+      lock("");
+      try {
+        sessionStorage.setItem("tsuki-out", secret);
+      } catch {}
+      over("status.removed");
+    },
+    closed(renewed) {
+      depart();
+      over(renewed ? "status.renewed" : "status.closed");
+    },
+    error(type) {
+      // Once connected, a lost network keeps being retried.
+      status(
+        type === "unavailable-id"
+          ? "status.renew"
+          : room?.self
+            ? "status.again"
+            : "status.failed",
       );
-      // The host was here first, so for a guest they never "join".
-      if (first && from !== "host") toast(t("peer.joined", { name: title(p) }));
-    }
-    const name = title(p);
-    emote.receive(m, name, from);
-    talk.receive(m, name, from, p.profile?.avatar);
-    notes.receive(m, name, from);
-    player?.receive(m, from, name);
+    },
   },
-  offline() {
-    const lost = peers.size && !host && !ended;
-    clear();
-    if (lost) toast(t("toast.lost"));
-  },
-  busy() {
-    clearTimeout(hint);
-    status("status.full");
-    label($("lead"), "toast.full");
-    // Asked again every few seconds; once is enough to say.
-    if (!document.body.classList.contains("refused")) toast(t("toast.full"));
-    document.body.classList.add("refused");
-  },
-  removed() {
-    depart();
-    lock("");
-    try {
-      sessionStorage.setItem("tsuki-out", secret);
-    } catch {}
-    over("status.removed");
-  },
-  closed(renewed) {
-    depart();
-    over(renewed ? "status.renewed" : "status.closed");
-  },
-  error(type) {
-    // Once connected, a lost network keeps being retried.
-    status(
-      type === "unavailable-id"
-        ? "status.renew"
-        : room?.self
-          ? "status.again"
-          : "status.failed",
-    );
-  },
-});
+  { owner: ownerKey() },
+);
 document.addEventListener("click", () => {
   $("hear").hidden = true;
   for (const { video, audio } of peers.values())

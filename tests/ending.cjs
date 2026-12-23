@@ -124,6 +124,49 @@ const player = `window.YT = { Player: class {
     for (const p of [h, g])
       await p.waitForFunction(() => fake.id === "bbbbbbbbbbb");
     assert(await g.isHidden("#ended"));
+    // Picking something during someone else's vote keeps your own vote.
+    const k = await open(await h.inputValue("#address"), "Ece");
+    await k.waitForSelector("body.online");
+    const pick = async (p, id) => {
+      await p.click("#change");
+      await p.fill("#url", link(id));
+      await p.click("#urlForm button");
+    };
+    await k.waitForFunction(() => window.fake?.id === "bbbbbbbbbbb");
+    await pick(g, "ccccccccccc");
+    await k.waitForSelector("#approval:not([hidden]) #accept:not([hidden])");
+    // The question sits above the picker's own controls, not over them.
+    await h.click("#change");
+    await h.waitForFunction(
+      () =>
+        approval.getBoundingClientRect().bottom <=
+        url.getBoundingClientRect().top,
+    );
+    await h.click("#picker .close");
+    await pick(k, "ddddddddddd");
+    await k.waitForSelector("#notice:has-text('sıra')");
+    assert(await k.isVisible("#approval"));
+    await k.click("#accept");
+    for (const p of [h, g, k])
+      await p.waitForFunction(() => fake.id === "ccccccccccc");
+    // Whoever changes the evening is named.
+    for (const p of [h, g, k]) await p.evaluate(() => fake.end());
+    for (const p of [h, g, k]) await p.waitForSelector("#upNext:not([hidden])");
+    assert(await g.isHidden("#ballot"));
+    await g.click("#nextWait");
+    for (const p of [h, k])
+      await p.waitForSelector("#notice:has-text('Can geri sayımı durdurdu')");
+    // The host's page reloads: the film returns to where it was, paused.
+    await h.click("#again");
+    await h.evaluate(() => (fake.time = 31));
+    h.on("dialog", (d) => d.accept());
+    await h.reload();
+    await h.waitForFunction(
+      () => window.fake?.id === "ccccccccccc" && fake.seeks.at(-1) >= 30,
+    );
+    await g.waitForFunction(
+      () => fake.id === "ccccccccccc" && fake.state !== 1,
+    );
     console.log("Blocked playback and blocked videos do not stop the evening");
   } finally {
     await browser.close();

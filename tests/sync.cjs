@@ -89,12 +89,37 @@ const movie = fs.readFileSync(process.env.MOVIE);
       v.dispatchEvent(new Event("waiting"));
     });
     await h.waitForFunction(() => document.querySelector("#film").paused);
-    await h.waitForSelector("#notice:has-text('Test için video yükleniyor')");
+    await h.waitForSelector("#waitFor:has-text('Test videoyu yüklüyor')");
+    await g.waitForSelector("#waitFor:has-text('Diğerleri seni bekliyor')");
+    // Loaded while paused for someone else: only "canplay" tells.
+    await g.locator("#film").evaluate((v) => {
+      delete v.readyState;
+      v.dispatchEvent(new Event("canplay"));
+    });
+    await h.waitForFunction(() => !document.querySelector("#film").paused);
+    for (const p of pages)
+      await p.waitForSelector("#waitFor", { state: "hidden" });
+    // Nobody has to sit through a wait.
+    await h.waitForTimeout(1500);
+    await g.locator("#film").evaluate((v) => {
+      Object.defineProperty(v, "readyState", {
+        get: () => 1,
+        configurable: true,
+      });
+      v.dispatchEvent(new Event("waiting"));
+    });
+    assert.notEqual(
+      await h
+        .locator("#waitFor")
+        .evaluate((e) => getComputedStyle(e).backgroundColor),
+      "rgba(0, 0, 0, 0)",
+    );
+    await h.click("#waitFor button");
+    await h.waitForFunction(() => !document.querySelector("#film").paused);
     await g.locator("#film").evaluate((v) => {
       delete v.readyState;
       v.dispatchEvent(new Event("playing"));
     });
-    await h.waitForFunction(() => !document.querySelector("#film").paused);
     await h.waitForTimeout(3000);
     const afterStall = await spread();
     await h.locator("#film").evaluate((v) => v.pause());

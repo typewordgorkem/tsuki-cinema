@@ -95,8 +95,9 @@ export function gear({ live, swap, note }) {
         .filter((d) => d.kind === kind && d.deviceId && d.label)
         .map((d) => new Option(d.label, d.deviceId)),
     );
-    selects[i].value = tracks[i]?.getSettings().deviceId ?? "";
-    selects[i].disabled = selects[i].length < 2;
+    selects[i].value = tracks[i]?.getSettings().deviceId ?? chosen[i] ?? "";
+    // With nothing open yet, even a single device is a choice.
+    selects[i].disabled = selects[i].length < (tracks[i] ? 2 : 1);
   }
   async function show(i) {
     const turn = ++turns[i],
@@ -113,7 +114,10 @@ export function gear({ live, swap, note }) {
       if (chosen[i] && got && got.value !== chosen[i])
         note.textContent = t("gear.fallback", { name: got.text });
     } catch (err) {
-      if (turn === turns[i]) note.textContent = permission(names[i], err);
+      if (turn !== turns[i]) return;
+      note.textContent = permission(names[i], err);
+      // One that is busy elsewhere must not hide the others.
+      await fill(i).catch(() => {});
     }
     if (turn !== turns[i]) return;
     if (i) {
@@ -122,38 +126,47 @@ export function gear({ live, swap, note }) {
     } else
       $("gearView").srcObject = tracks[0] ? new MediaStream([tracks[0]]) : null;
   }
+  // One change at a time, or a device caught between two would keep the first.
+  const swapping = [false, false];
+  async function renew(i) {
+    if (swapping[i]) return;
+    swapping[i] = true;
+    try {
+      const wish = () => chosen[i] + (i ? "" : current());
+      let worn;
+      do {
+        worn = wish();
+        if (live(i)) await swap(i);
+      } while (worn !== wish());
+    } finally {
+      swapping[i] = false;
+    }
+    show(i);
+  }
   for (const [i, select] of selects.entries())
-    select.onchange = async () => {
+    select.onchange = () => {
       chosen[i] = select.value;
       try {
         localStorage.setItem(store, JSON.stringify(chosen));
       } catch {}
-      if (live(i)) await swap(i);
-      show(i);
+      renew(i);
     };
   const look = $("gearLook");
   for (const o of look.options) o.disabled = !usable(o.value);
   look.value = current();
-  // One change at a time, or a camera caught between two would keep the first.
-  let swapping = false;
-  look.onchange = async () => {
+  look.onchange = () => {
     choose(look.value);
-    if (swapping) return;
-    swapping = true;
-    try {
-      let worn;
-      do {
-        worn = current();
-        if (live(0)) await swap(0);
-      } while (worn !== current());
-    } finally {
-      swapping = false;
-    }
-    show(0);
+    renew(0);
   };
   lost = (key) => {
     look.value = current();
-    if (box.open) show(0);
+    if (key.endsWith(".blur")) {
+      // The room behind stays covered here as well until asked for.
+      turns[0]++;
+      drop(0);
+      $("gearView").srcObject = null;
+      if (box.open) $("gearCamNote").textContent = t(key);
+    } else if (box.open) show(0);
     note(key);
   };
   box.addEventListener("close", () => {
@@ -166,7 +179,14 @@ export function gear({ live, swap, note }) {
     ear = null;
     $("gearView").srcObject = null;
   });
+  // A headset plugged in now shows up right away.
+  navigator.mediaDevices?.addEventListener?.("devicechange", () => {
+    if (box.open) for (const i of [0, 1]) fill(i).catch(() => {});
+  });
   const open = async () => {
+    $("gearNote").textContent = t(
+      live(0) || live(1) ? "gear.live" : "gear.note",
+    );
     box.showModal();
     timer = setInterval(
       () => ($("gearLevel").value = ear ? Math.min(1, ear.level() * 5) : 0),

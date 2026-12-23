@@ -18,7 +18,7 @@
         <img src="web/moon.svg" width="40" height="40" alt="" />Tsuki
       </a>
       <div id="status" role="status">Bağlanıyor…</div>
-      <button id="lang">EN</button
+      <button id="lang" class="lang">EN</button
       ><button id="theme" aria-label="Açık temaya geç">☀</button
       ><button
         id="info"
@@ -50,7 +50,7 @@
         </button>
       </div>
     </section>
-    <main>
+    <main tabindex="-1">
       <section id="stage">
         <div id="miniBar" hidden><span data-i18n="view.drag"></span><button id="miniClose" data-icon="wide" data-i18n-attr="aria-label:view.back;title:view.back"></button></div>
         <div id="platformPanel" hidden>
@@ -94,7 +94,7 @@
           </div>
         </div>
         <video id="film" controls controlslist="nofullscreen noplaybackrate" playsinline hidden></video>
-        <div id="fileControls" hidden><button id="rewind">−10 s</button><button id="toggleFile" data-i18n="file.pause"></button><button id="skipFile">+10 s</button></div>
+        <div id="fileControls" hidden><button id="rewind" data-i18n="file.back"></button><button id="toggleFile" data-i18n="file.pause"></button><button id="skipFile" data-i18n="file.ahead"></button><input id="fileSeek" type="range" min="0" step="1" data-i18n-attr="aria-label:file.seek" hidden /><output id="fileTime" hidden></output></div>
         <div id="streamBar" hidden>
           <span id="stats"></span
           ><button id="addSound" hidden data-i18n="cast.add">Ses ekle</button
@@ -130,10 +130,11 @@
           </div>
         </div>
         <div id="caption" hidden></div>
+        <button id="showTiles" data-icon="group" data-i18n="layout.show"></button>
         <div id="subTools" hidden>
           <button id="captions" data-icon="cc" data-i18n-attr="aria-label:subs.toggle;title:subs.toggle" aria-pressed="true"></button>
           <button id="earlier" data-i18n-attr="aria-label:subs.earlier;title:subs.earlier">−</button>
-          <output id="delay">0 s</output>
+          <output id="delay"></output>
           <button id="later" data-i18n-attr="aria-label:subs.later;title:subs.later">+</button>
         </div>
         <button id="subs" data-icon="cc" data-i18n="subs.add" hidden>Altyazı ekle</button
@@ -150,9 +151,9 @@
       <div id="dock">
       <div id="cameraTools">
         <button id="moveTiles" data-i18n-attr="title:layout.move;aria-label:layout.move">✥</button>
-        <span data-icon="cam" aria-hidden="true"></span>
-        <input id="tileSize" type="range" min="130" max="330" value="205" step="5" data-i18n-attr="title:layout.size;aria-label:layout.size"/>
-        <button id="hideTiles" data-i18n-attr="title:layout.hide;aria-label:layout.hide">−</button>
+        <button id="smaller" data-i18n-attr="title:layout.smaller;aria-label:layout.smaller">−</button>
+        <button id="bigger" data-i18n-attr="title:layout.bigger;aria-label:layout.bigger">+</button>
+        <button id="hideTiles" data-icon="unseen" data-i18n-attr="title:layout.hide;aria-label:layout.hide"></button>
       </div>
       <aside id="people">
         <div class="tile" id="own">
@@ -190,16 +191,17 @@
       <ol id="messages" aria-live="polite"></ol>
       <p id="chatEmpty" data-i18n="chat.empty">Yalnızca odadakiler mesajlarını görebilir. Tsuki sohbeti kaydetmez.</p>
       <form id="chatForm">
+        <button type="button" id="chatNew" data-i18n="chat.new" hidden></button>
         <div id="emojiHints" role="listbox" data-i18n-attr="aria-label:emoji.title" hidden></div>
         <div id="emojiBox" role="group" data-i18n-attr="aria-label:emoji.title" hidden>
-          <div id="ownEmotes"></div>
-          <div id="emojiList"></div>
           <div class="addEmote">
             <input id="emoteName" maxlength="24" autocomplete="off" data-i18n-attr="placeholder:emoji.name;aria-label:emoji.name" />
             <button type="button" id="emoteAdd" data-i18n="emoji.add"></button>
             <input id="emoteFile" type="file" accept="image/*" hidden />
           </div>
           <p id="emoteNote" role="status"></p>
+          <div id="ownEmotes"></div>
+          <div id="emojiList"></div>
         </div>
         <button type="button" id="emojiOpen" aria-expanded="false" data-icon="smile" data-i18n-attr="aria-label:emoji.title;title:emoji.title"></button>
         <input
@@ -225,7 +227,7 @@
           ><audio autoplay></audio
           ><label
             ><i></i
-            ><span class="name" data-i18n="peer.name">Katılımcı</span></label
+            ><span class="name" data-i18n="peer.name">Davetli</span></label
           ><span class="mic" role="img" data-i18n-attr="aria-label:peer.muted" data-icon="mute"></span>
           <div class="peerTools">
             <input
@@ -234,7 +236,7 @@
               min="0"
               max="100"
               value="100"
-              aria-label="Katılımcı ses seviyesi"
+              aria-label="Davetlinin sesi"
               data-i18n-attr="aria-label:peer.volume"
             /><button class="kick" type="button" hidden data-i18n="peer.kick">Çıkar</button>
           </div>
@@ -254,6 +256,7 @@
           <button id="mixMute"></button>
         </div>
         <label id="duckRow"><input id="duck" type="checkbox" /><span data-i18n="mix.duck"></span></label>
+        <label id="ringRow"><input id="ring" type="checkbox" /><span data-i18n="mix.ring"></span></label>
         <div id="voices"></div>
         <p id="deviceHint" hidden data-i18n="mix.device"></p>
         <p data-i18n="mix.local"></p>
@@ -322,19 +325,33 @@
             <button id="participants" data-i18n="view.side"></button>
             <button id="viewGrid" data-i18n="view.grid"></button>
             <button id="viewHidden" data-i18n="view.hidden"></button>
-            <label><span data-i18n="layout.size"></span><input id="viewSize" type="range" min="130" max="330" value="205" step="5" /></label>
+            <label id="sizeRow"><span data-i18n="layout.size"></span><input id="viewSize" type="range" min="130" max="330" value="205" step="5" /></label>
           </div>
-          <button id="pop" data-icon="float" aria-pressed="false" data-i18n="view.pop" hidden></button>
+          <button id="hideSelf" data-icon="unseen" aria-pressed="false" data-i18n="layout.self"></button>
+          <hr />
+          <button id="pop" data-icon="shrink" aria-pressed="false" data-i18n="view.pop" hidden></button>
           <button id="drawOpen" data-icon="pen" aria-pressed="false" data-i18n="draw.open" hidden></button>
           <button id="drawHide" data-icon="eye" aria-pressed="false" data-i18n="draw.hide" hidden></button>
           <button id="float" data-icon="float" aria-pressed="false" data-i18n="float" hidden></button>
+          <hr />
           <button id="openGear" data-icon="cam" data-i18n="gear.title"></button>
           <button id="editProfile" data-icon="edit" data-i18n="profile.edit"></button>
           <button id="helpGuide" data-icon="help" data-i18n="helpGuide"></button>
         </div>
       </nav>
     <section id="approval" hidden role="status"><p></p><small id="tally"></small><button id="accept" class="accent" data-i18n="request.allow"></button><button id="deny" data-i18n="request.reject"></button></section>
+    <div id="heard" class="unseen" role="status"></div>
+    <div id="waitFor" role="status" hidden>
+      <span></span>
+      <button data-i18n="video.goOn"></button>
+    </div>
     <div id="notice" role="status" hidden></div>
+    <div
+      id="reactions"
+      popover
+      aria-label="Tepkiler"
+      data-i18n-attr="aria-label:reactions"
+    ></div>
     <button id="hear" type="button" data-icon="speaker" data-i18n="hear" hidden></button>
     <button id="peek" type="button" hidden data-i18n-attr="title:chat.open"><div class="avatar"></div><strong></strong><span></span></button>
     </main>
@@ -375,6 +392,7 @@
       <div id="obs" hidden>
         <label for="cameraSource" data-i18n="cast.cameraSource">Kamera veya OBS</label
         ><select id="cameraSource"></select
+        ><p data-i18n="cast.cameraSound"></p
         ><button id="obsStart" data-i18n="cast.obsShare">Kamera görüntüsünü paylaş</button>
       </div>
       <label for="codec" data-i18n="cast.codec">Video biçimi</label>
@@ -409,7 +427,7 @@
       <h2 data-i18n="cast.add">Ses ekle</h2>
       <p data-i18n="cast.monitor"></p>
       <p id="linuxAudio" hidden>
-        <a href="https://github.com/typewordgorkem/tsuki-cinema/blob/main/scripts/game-audio.sh" target="_blank" rel="noopener">game-audio.sh ↗</a>
+        <a href="https://github.com/typewordgorkem/tsuki-cinema/releases/latest/download/game-audio.sh">game-audio.sh ↓</a>
         <span data-i18n="cast.script"></span>
       </p>
       <button id="inputs" data-i18n="cast.inputs"></button>
@@ -498,11 +516,6 @@
         data-icon="x"
       ></button>
       <h2 data-i18n="help.title">Tsuki nasıl kullanılır?</h2>
-      <section id="network" hidden>
-        <strong data-i18n="net.title"></strong>
-        <div id="paths"></div>
-        <p data-i18n="net.tip"></p>
-      </section>
       <dl>
         <dt data-i18n="invite">Davet et</dt>
         <dd data-i18n="help.invite"></dd>
@@ -510,7 +523,7 @@
         <dd data-i18n="help.av"></dd>
         <dt data-i18n="mix.title"></dt>
         <dd data-i18n="help.mix"></dd>
-        <dt data-i18n="wide"></dt>
+        <dt data-i18n="view.title"></dt>
         <dd data-i18n="help.view"></dd>
         <dt data-i18n="film.choose">Film seç</dt>
         <dd data-i18n="help.film"></dd>
@@ -521,6 +534,11 @@
         <dt data-i18n="help.keysTitle">Klavye kısayolları</dt>
         <dd data-i18n="help.keys"></dd>
       </dl>
+      <section id="network" hidden>
+        <strong data-i18n="net.title"></strong>
+        <div id="paths"></div>
+        <p data-i18n="net.tip"></p>
+      </section>
     </dialog>
     <dialog id="share">
       <button
@@ -557,7 +575,7 @@
     <dialog id="gear">
       <button class="close" data-icon="x" data-i18n-attr="aria-label:close"></button>
       <h2 data-i18n="gear.title"></h2>
-      <p data-i18n="gear.note"></p>
+      <p id="gearNote"></p>
       <label for="gearMic" data-i18n="cap.mic"></label>
       <select id="gearMic"></select>
       <meter id="gearLevel" min="0" max="1" value="0" data-i18n-attr="aria-label:gear.level"></meter>
@@ -573,10 +591,11 @@
         <option value="vivid" data-i18n="look.vivid"></option>
         <option value="mono" data-i18n="look.mono"></option>
       </select>
-      <video id="gearView" autoplay muted playsinline></video>
       <p id="gearCamNote" role="status"></p>
+      <video id="gearView" autoplay muted playsinline></video>
     </dialog>
     <dialog id="profile">
+      <button type="button" class="lang"></button>
       <button
         class="close"
         aria-label="Kapat"
@@ -623,6 +642,7 @@
       ><button id="kickNo" autofocus data-i18n="peer.keep">Vazgeç</button>
     </dialog>
     <dialog id="locked">
+      <button type="button" class="lang"></button>
       <h2 data-i18n="lock.asked"></h2>
       <p id="lockedNote" role="alert"></p>
       <form id="unlockForm">
@@ -635,11 +655,5 @@
       <button class="accent" id="rejoin" data-i18n="end.rejoin" hidden></button>
       <button class="accent" id="restart" data-i18n="end.new">Yeni oda aç</button>
     </dialog>
-    <div
-      id="reactions"
-      popover
-      aria-label="Tepkiler"
-      data-i18n-attr="aria-label:reactions"
-    ></div>
   </body>
 </html>

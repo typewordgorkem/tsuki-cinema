@@ -5,7 +5,7 @@ import { source, token, valid, correct, cues } from "./core.mjs";
 import { embed } from "./embeds.mjs";
 import { relay, search as searchable } from "./mode.mjs";
 import { finder, titleOf } from "./search.mjs";
-import { t, label } from "./i18n.mjs";
+import { t, label, onLang } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 let api;
 function youtube() {
@@ -44,6 +44,8 @@ export function createPlayer({
   clock,
   crowd,
   studio,
+  changed = () => {},
+  room,
 }) {
   const video = $("film"),
     box = $("youtube"),
@@ -66,7 +68,9 @@ export function createPlayer({
     held = false,
     holding,
     stalling,
+    // Since when this video is loading, and whether the others went on.
     stalled = false,
+    passed = false,
     quality = "auto",
     heard = "auto",
     tuned = false,
@@ -76,7 +80,7 @@ export function createPlayer({
     told = 0,
     feed;
   // Peers whose video is loading; everyone waits for them.
-  const waiting = new Set();
+  const waiting = new Map();
   const tabs = platformControls(send, host, toast);
   const shared = () => item?.kind === "file" || item?.kind === "screen";
   // Plays the OBS stream from the server's relay over WHEP, retrying until
@@ -134,6 +138,8 @@ export function createPlayer({
         tick();
       }
     }
+    let seen = -1,
+      frozen = 0;
     async function report(conn) {
       if (gone || conn !== pc) return;
       let line = t("stream.obs");
@@ -142,12 +148,20 @@ export function createPlayer({
         for (const r of stats.values())
           if (r.type === "inbound-rtp" && r.kind === "video" && r.frameHeight) {
             line += " · " + r.frameHeight + "p";
+            frozen = r.framesDecoded === seen ? frozen + 1 : 0;
+            seen = r.framesDecoded;
             $("stats").title =
               Math.round(r.framesPerSecond || 0) +
               " FPS · " +
               (stats.get(r.codecId)?.mimeType.split("/")[1] || "");
           }
       } catch {}
+      // The browser takes far longer to notice that OBS has stopped.
+      if (frozen > 1) {
+        frozen = 0;
+        $("stats").textContent = t("stream.obsWait");
+        return tick();
+      }
       $("stats").textContent = line;
       setTimeout(() => report(conn), 2500);
     }
@@ -173,7 +187,7 @@ export function createPlayer({
       !item ||
       !ready ||
       (!owns && shared()) ||
-      held ||
+      (held && pulse) ||
       Date.now() < ignore ||
       item.kind === "screen"
     )
@@ -195,39 +209,71 @@ export function createPlayer({
       return;
     }
     if (!pulse) acted = Date.now();
+    // Pressing play during a wait means going on without the slow one; moving
+    // the film only moves it, and the wait goes on.
+    const still = held && !s.playing;
+    if (held && s.playing) release();
+    if (still) s.playing = want;
     want = s.playing;
     send({
       sync: item.key,
       ...s,
+      held: still,
       rate,
       pulse,
+      ...(shared() &&
+        Number.isFinite(video.duration) && {
+          length: video.duration,
+        }),
       at: clock(),
       ...(host && item.kind === "youtube" && { quality }),
     });
   }
   const queue = [];
-  function enqueue(raw, by = me()) {
+  // Lets the others know who did what; the person who did it already knows.
+  function did(what, by, who = "host") {
+    send({ did: what, by, who });
+    if (who !== self())
+      toast(t("did." + what, { name: by || t("peer.someone") }));
+  }
+  // "from" on a film means whoever streams it, so the list says "owner".
+  function enqueue(raw, by = me(), owner = self()) {
     if (queue.length >= 40) {
       $("warning").textContent = t("queue.full");
       return false;
     }
     if (typeof raw !== "string" || raw.length > 4096) throw Error();
-    const entry = { ...source(raw), raw, key: token(), by, votes: [] };
+    const entry = { ...source(raw), raw, key: token(), by, owner, votes: [] };
+    if (queue.some((e) => e.kind === entry.kind && e.id === entry.id)) {
+      if (owner === self()) $("warning").textContent = t("queue.twice");
+      return false;
+    }
     if (host) {
       queue.push(entry);
       // Nothing is on after the last film, so the new one starts at once.
       // With company it opens a vote, so the others can suggest something too.
-      if (!ended.hidden && queue.length === 1) {
+      if (!ended.hidden && (queue.length === 1 || due > Date.now() + BALLOT)) {
         if (crowd().length < 2) return next();
         count(BALLOT);
         over();
       }
       broadcastQueue();
+      did("queued", by, owner);
     } else send({ to: "host", enqueue: raw });
   }
+  // Votes come in bursts, and each would send everyone the whole list.
+  let telling, stale;
   function broadcastQueue() {
     showQueue();
+    stale = true;
+    if (!telling) tell();
+  }
+  function tell() {
+    telling = 0;
+    if (!stale) return;
+    stale = false;
     send({ queue });
+    telling = setTimeout(tell, 150);
   }
   // Writes the best name known for a queued video into an element.
   function named(entry, el) {
@@ -245,6 +291,16 @@ export function createPlayer({
     if (from < 0 || !queue[to]) return false;
     [queue[from], queue[to]] = [queue[to], queue[from]];
     return true;
+  }
+  // The host clears any entry, others the ones they added themselves.
+  function drop(key, owner) {
+    if (!host) return send({ to: "host", unqueue: key });
+    const at = queue.findIndex(
+      (e) => e.key === key && (!owner || e.owner === owner),
+    );
+    if (at < 0) return;
+    queue.splice(at, 1);
+    broadcastQueue();
   }
   // A vote lifts a video past those with fewer votes. The rest stay in the
   // order the host gave them.
@@ -324,9 +380,8 @@ export function createPlayer({
         $("picker").close();
         start(entry, true, null, true);
       });
-      button("remove", "queue.remove", host, () => {
-        queue.splice(queue.indexOf(entry), 1);
-        broadcastQueue();
+      button("remove", "queue.remove", host || entry.owner === self(), () => {
+        drop(entry.key);
         $("url").focus();
       });
       row.append(about, tools);
@@ -344,7 +399,8 @@ export function createPlayer({
   }
   // After a film the next one waits a few seconds, so anyone can hold it.
   const PAUSE = 5000,
-    BALLOT = 15000;
+    BALLOT = 15000,
+    BROWSE = 60000;
   let due = 0,
     counting;
   function next() {
@@ -369,7 +425,7 @@ export function createPlayer({
     const entry = !ended.hidden && queue[0],
       voting = !!entry && crowd().length > 1;
     $("upNext").hidden = !entry;
-    showBallot(voting ? queue.slice(0, 8) : []);
+    showBallot(voting && queue.length > 1 ? queue.slice(0, 8) : []);
     $("nextWait").hidden = !due;
     if (!entry) return;
     if (upcoming !== entry.key) named(entry, $("nextName"));
@@ -413,9 +469,17 @@ export function createPlayer({
       if (key === entry.key) b.focus();
     }
   }
+  // Why it never played, if that is how it ended.
+  let failed;
   const over = () =>
-    send({ over: item.key, due: due && Math.max(1, due - Date.now()) });
-  function finish() {
+    send({
+      over: item.key,
+      due: due && Math.max(1, due - Date.now()),
+      why: failed,
+    });
+  function finish(why) {
+    failed = why;
+    if (why) label(ended.querySelector("p"), why);
     ended.hidden = false;
     // Nothing may resume a film that is over: it would start from 0:00.
     want = false;
@@ -432,12 +496,23 @@ export function createPlayer({
     if (ended.hidden) return;
     if (!host) return send({ to: "host", next: what, key: item?.key });
     if (what === "now") return next();
-    count(0);
+    count(what === "browse" ? BROWSE : 0);
     over();
   }
-  $("nextNow").onclick = () => answer("now");
-  $("nextWait").onclick = () => answer("wait");
+  $("nextNow").onclick = () => {
+    send({ did: "now" });
+    answer("now");
+  };
+  $("nextWait").onclick = () => {
+    send({ did: "held" });
+    answer("wait");
+  };
+  let leaving = false;
   function reset() {
+    // Someone deep in a game would go on believing that friends still see it.
+    if (sharing && item?.kind === "screen" && !leaving) toast(t("cast.ended"));
+    leaving = false;
+    if (item) changed();
     movieSource(null);
     tabs.reset();
     $("soundPicker").close();
@@ -453,6 +528,8 @@ export function createPlayer({
     pace(1);
     count(0);
     waiting.clear();
+    $("waitFor").hidden = true;
+    aimed = null;
     want = held = stalled = tuned = false;
     quality = heard = "auto";
     item = null;
@@ -482,6 +559,7 @@ export function createPlayer({
       video.onpause =
       video.onseeked =
       video.onwaiting =
+      video.oncanplay =
       video.onplaying =
         null;
     video.pause();
@@ -494,10 +572,12 @@ export function createPlayer({
     video.muted = false;
     video.controls = true;
     $("stats").title = "";
+    $("stats").removeAttribute("data-i18n");
     unlock.hidden = video.hidden = box.hidden = $("streamBar").hidden = true;
     $("fileControls").hidden = true;
     $("stop").hidden = false;
     $("welcome").hidden = false;
+    showSpeed();
   }
   // A remote command is echoed by the player once it takes effect, which may
   // take a while when it buffers; that echo must not be sent back.
@@ -527,6 +607,7 @@ export function createPlayer({
   unlock.onclick = play;
   // Anyone may restart; the room follows through the usual play message.
   $("again").onclick = () => {
+    send({ did: "again" });
     if (shared() && !owns) return fileCommand("restart");
     if (yt) yt.seekTo(0, true);
     else video.currentTime = 0;
@@ -538,7 +619,7 @@ export function createPlayer({
     restoreDelay;
   function offset(seconds) {
     delay = Math.round(seconds * 2) / 2;
-    $("delay").textContent = (delay > 0 ? "+" : "") + delay + " s";
+    $("delay").textContent = t("sec", { n: (delay > 0 ? "+" : "") + delay });
   }
   function subtitles(text) {
     const parsed = cues(text);
@@ -576,6 +657,11 @@ export function createPlayer({
   const SUBS = 600000;
   // Many Turkish subtitle files still use the old Windows encoding.
   function decode(bytes) {
+    const [a, b] = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+    if (a + b === 0xff + 0xfe)
+      return new TextDecoder(a === 0xff ? "utf-16le" : "utf-16be").decode(
+        bytes,
+      );
     try {
       return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch {
@@ -583,27 +669,61 @@ export function createPlayer({
     }
   }
   $("subs").onclick = () => $("subsFile").click();
-  $("subsFile").onchange = async () => {
-    const file = $("subsFile").files[0];
+  $("subsFile").onchange = () => {
+    addSubs($("subsFile").files[0]);
     $("subsFile").value = "";
+  };
+  async function addSubs(file) {
     if (!file || !item) return;
     const current = item;
     const text = file.size <= SUBS ? decode(await file.arrayBuffer()) : "";
     if (item !== current) return;
     if (!subtitles(text)) return toast(t("subs.bad"));
     subs = text;
-    send({ subs, key: item.key });
+    // Whoever plays the film hands them on, also to people who come later.
+    send({ subs, key: item.key, ...(!owns && { to: item.from || "host" }) });
     toast(t("subs.added"));
-  };
+  }
   // Tells viewers of a shared file what their play button would do.
   function filePaused() {
     if (owns && item?.kind === "file")
       send({ filePaused: video.paused, key: item.key });
   }
-  function fileCommand(action) {
+  function fileCommand(action, at) {
     if (item?.kind !== "file" || owns) return;
-    send({ fileCommand: item.key, action, to: item.from });
+    send({ fileCommand: item.key, action, at, to: item.from });
   }
+  // Viewers of a shared file get its clock, and may jump like anyone else.
+  const spot = $("fileSeek");
+  const clockface = (s) => {
+    const [h, m] = [Math.floor(s / 3600), Math.floor(s / 60) % 60];
+    return (
+      (h ? h + ":" + String(m).padStart(2, "0") : m) +
+      ":" +
+      String(Math.floor(s) % 60).padStart(2, "0")
+    );
+  };
+  function showSpot() {
+    const total = said?.length;
+    spot.hidden = $("fileTime").hidden = !total;
+    if (!total || $("fileControls").hidden) return;
+    spot.max = total;
+    if (!spot.matches(":active")) spot.value = Math.min(total, ahead());
+    say();
+  }
+  setInterval(showSpot, 500);
+  // The arrow keys move it without pressing it, so the value stays as it is.
+  const say = () => {
+    const now = clockface(Number(spot.value)) + " / " + clockface(said?.length);
+    $("fileTime").textContent = now;
+    spot.setAttribute("aria-valuetext", now);
+  };
+  spot.oninput = say;
+  spot.onchange = () => {
+    fileCommand("seek", Number(spot.value));
+    // Shown at once; the sender confirms it a moment later.
+    if (said) said = { ...said, time: Number(spot.value), at: clock() };
+  };
   $("toggleFile").onclick = () => fileCommand("toggle");
   $("rewind").onclick = () => fileCommand(-10);
   $("skipFile").onclick = () => fileCommand(10);
@@ -614,7 +734,10 @@ export function createPlayer({
       e.ctrlKey ||
       e.metaKey ||
       e.altKey ||
-      e.target.closest("input, textarea, select, dialog, [contenteditable]") ||
+      e.target.closest(
+        "input:not([type=range], [type=checkbox]), textarea, select, dialog, [contenteditable]",
+      ) ||
+      (e.target.matches("input") && !/^[a-z]$/i.test(e.key)) ||
       // Space on a focused button presses that button, and on a focused video
       // the browser's own controls already answer it.
       (e.key === " " &&
@@ -658,16 +781,37 @@ export function createPlayer({
       else video.currentTime = to;
     }
   });
-  $("next").onclick = () => $("change").click();
+  $("next").onclick = () => {
+    // Nothing may start behind the picker while someone is still choosing.
+    if (due) answer("browse");
+    $("change").click();
+  };
+  // Stays for as long as the wait does, or the film just looks frozen.
+  function waitNote() {
+    const [text, button] = $("waitFor").children;
+    $("waitFor").hidden = !waiting.size && !(stalled && !passed);
+    text.textContent = stalled
+      ? t("video.slow")
+      : t("video.loading", { name: [...waiting.values()].join(", ") });
+    button.hidden = !!stalled;
+  }
+  $("waitFor").querySelector("button").onclick = () => {
+    release();
+    // A jump made a moment ago must not hide this from the others.
+    ignore = 0;
+    play();
+  };
   // Pauses while anyone is still loading and resumes once all are ready.
   function hold() {
     const on = waiting.size > 0;
+    waitNote();
     if (on === held) return;
     held = on;
     clearTimeout(holding);
     if (on) {
       // A peer that never recovers must not freeze the room for good.
       holding = setTimeout(() => {
+        toast(t("video.waited", { name: [...waiting.values()].join(", ") }));
         waiting.clear();
         hold();
       }, 15000);
@@ -688,11 +832,14 @@ export function createPlayer({
           ? yt.getPlayerState() === 3
           : !video.paused && video.readyState < 3;
         if (!still || !want || held || stalled) return;
-        stalled = true;
+        stalled = Date.now();
+        passed = false;
+        waitNote();
         send({ stall: item.key, on: true });
       }, 1000);
     else if (stalled) {
       stalled = false;
+      waitNote();
       send({ stall: item.key, on: false });
     }
   }
@@ -766,13 +913,20 @@ export function createPlayer({
     send({ rate: value, key: item.key });
   }
   $("speed").onchange = () => choose(Number($("speed").value));
+  function release() {
+    waiting.clear();
+    held = false;
+    clearTimeout(holding);
+    waitNote();
+  }
+  let aimed = null;
   function apply(m) {
+    if (speedy(m.rate) && m.rate !== rate && Date.now() - chose > 1500)
+      speed(m.rate);
     if (!ready) {
       pending = m;
       return;
     }
-    if (speedy(m.rate) && m.rate !== rate && Date.now() - chose > 1500)
-      speed(m.rate);
     if (shared() && !owns) return;
     // Already at the end here; the sender is a moment behind, or an older
     // version reports its ended player as paused at 0:00.
@@ -782,7 +936,13 @@ export function createPlayer({
     const age = Number.isFinite(m.at)
       ? Math.min(5, Math.max(0, (clock() - m.at) / 1000))
       : 0;
-    const target = m.time + (m.playing ? age * rate : 0);
+    const target = m.time + (m.playing && !m.held ? age * rate : 0);
+    if (held && m.playing && !m.pulse && !m.held) release();
+    // Reports sent just before they stopped may still arrive.
+    if (stalled && m.playing && !m.held && Date.now() - stalled > 1500) {
+      passed = true;
+      waitNote();
+    }
     want = m.playing;
     const s = snapshot(),
       fix = correct(s.time, target, m.playing);
@@ -793,7 +953,10 @@ export function createPlayer({
     ignore = Date.now() + (m.playing ? 4000 : yt ? 850 : 350);
     if (seek) {
       if (yt) yt.seekTo(target, true);
-      else video.currentTime = target;
+      else {
+        video.currentTime = target;
+        aimed = video.currentTime;
+      }
     }
     if (m.playing) return held || play();
     blocked = clearTimeout(blocked);
@@ -838,6 +1001,7 @@ export function createPlayer({
     viewed = [];
   }
   function start(desc, mine, file, advance = false) {
+    leaving ||= mine && !desc.from;
     cancel();
     const temporary = ["screen", "studio"].includes(desc.kind);
     if (temporary && item && !["screen", "studio"].includes(item.kind)) {
@@ -900,10 +1064,10 @@ export function createPlayer({
         if (ready) publish(true);
       }, 2000);
     if (shared() && !owns) {
-      $("fileControls").hidden = item.kind !== "file";
+      $("fileControls").hidden = $("subs").hidden = item.kind !== "file";
       if (host) {
         $("streamBar").hidden = false;
-        $("stats").textContent = t("stream.guest");
+        label($("stats"), "stream.guest");
       }
       view();
       return;
@@ -953,12 +1117,14 @@ export function createPlayer({
               ? "yt.missing"
               : e.data === 2
                 ? "yt.link"
-                : "yt.stopped";
+                : desc.kind === "youtube"
+                  ? "yt.stopped"
+                  : "embed.stopped";
           toast(t(why));
           if (!["yt.blocked", "yt.missing"].includes(why)) return;
           // It will never play here, so the queue moves on.
-          label(ended.querySelector("p"), why);
-          if (host) finish();
+          if (host) finish(why);
+          else label(ended.querySelector("p"), why);
         },
       };
       (item.kind === "youtube"
@@ -995,13 +1161,19 @@ export function createPlayer({
       attach();
       play();
       file.getVideoTracks()[0].onended = stop;
+      send({ did: "screen" });
       return;
     }
     if (file) {
       $("streamBar").hidden = false;
-      $("stats").textContent = t("stream.file");
+      label($("stats"), "stream.file");
     }
-    video.onerror = () => toast(t("video.fail"));
+    video.onerror = () => {
+      toast(t("video.fail"));
+      if (file || ready) return;
+      // It never opened here: say so where the film would be.
+      finish("video.fail");
+    };
     video.onloadedmetadata = () => {
       if (desc !== item) return;
       if (file) {
@@ -1021,40 +1193,119 @@ export function createPlayer({
     video.onplay =
       video.onpause =
       video.onseeked =
-        () => {
+        (e) => {
           if (!video.ended) ended.hidden = true;
-          publish();
+          // A slow connection finishes a jump long after it was asked for.
+          // That is not a new wish, and the others are elsewhere by now.
+          const own = aimed !== null && Math.abs(video.currentTime - aimed) < 1;
+          if (e.type === "seeked") aimed = null;
+          if (e.type !== "seeked" || !own) publish();
           filePaused();
         };
     video.onwaiting = () => loading(true);
+    // Paused for somebody else's sake, "playing" would never come.
+    video.oncanplay = () => loading(false);
     video.onplaying = () => {
       ended.hidden = true;
       loading(false);
+      if (file) {
+        publish();
+        hearing(desc);
+      }
     };
-    $("subs").hidden = !owns;
+    $("subs").hidden = false;
     video.src = file ? (object = URL.createObjectURL(file)) : item.id;
+  }
+  // Films often carry sound a browser cannot decode; say so before everyone
+  // looks for the fault in their own volume.
+  let deaf;
+  function hearing(desc) {
+    clearTimeout(deaf);
+    deaf = setTimeout(() => {
+      if (
+        item === desc &&
+        !video.paused &&
+        sharing?.getAudioTracks().length &&
+        video.webkitAudioDecodedByteCount === 0
+      ) {
+        $("stats").title = t("file.deaf");
+        toast(t("file.deaf"));
+      }
+    }, 3000);
   }
   let saved, currentFile, request, deadline;
   const card = $("approval");
   // An open dialog makes the rest of the page inert, so the card joins it.
-  const place = () =>
-    (
-      document.querySelector("dialog[open]") || document.querySelector("main")
-    ).append(card);
+  const place = () => {
+    const dialog = document.querySelector("dialog[open]");
+    if (dialog) dialog.prepend(card);
+    // First in the room, so the keyboard reaches the question right away.
+    else document.querySelector("main").prepend(card);
+  };
+  place();
   for (const dialog of document.querySelectorAll("dialog"))
     new MutationObserver(place).observe(dialog, { attributeFilter: ["open"] });
   // A guest hears "declined" only when the host pressed Decline.
   function cancel(notify = true, busy = true) {
     clearTimeout(deadline);
-    card.hidden = true;
-    if (host && poll) send({ pollEnd: poll.key });
-    poll = null;
+    // Someone else's vote stays open for a guest whose own request ends.
+    if (host || !poll || poll.from === self()) {
+      card.hidden = true;
+      if (host && poll)
+        send({ pollEnd: poll.key, kept: notify && busy !== true });
+      poll = null;
+    }
     const old = request;
     request = null;
     if (!old) return;
     old.stream?.getTracks().forEach((track) => track.stop());
     if (host && notify) send({ to: old.from, denied: old.key, busy });
     if (!host && old.kind === "screen") $("broadcast").close();
+  }
+  // Nobody is left to say how someone else's vote ended.
+  function dismiss() {
+    poll = null;
+    card.hidden = true;
+  }
+  // The host's page can reload or crash. The film, where it was and the list
+  // wait here for a while, so the evening goes on.
+  const EVENING = "tsuki-evening";
+  let keeping;
+  function keep() {
+    if (!host || !room) return;
+    // Behind a shared screen the film is still the one to come back to.
+    const film = saved ? saved.desc : item,
+      linked = film?.raw && !["platform", "file"].includes(film.kind);
+    if (linked && !saved && !ready) return;
+    const time = saved ? saved.time : linked && snapshot().time,
+      done = saved ? saved.over : !ended.hidden,
+      now = linked && !done && { raw: film.raw, time },
+      list = queue.map(({ raw, by }) => [raw, by]);
+    try {
+      if (now || list.length)
+        localStorage.setItem(
+          EVENING,
+          JSON.stringify({ room, at: Date.now(), now, list }),
+        );
+      else localStorage.removeItem(EVENING);
+    } catch {}
+  }
+  function resume() {
+    if (!host || !room) return;
+    try {
+      const last = JSON.parse(localStorage.getItem(EVENING));
+      if (last?.room === room && Date.now() - last.at < 600000) {
+        for (const [raw, by] of last.list)
+          queue.push({ ...source(raw), raw, key: token(), by, votes: [] });
+        if (last.now) {
+          const { raw, time } = last.now;
+          start({ ...source(raw), raw, key: token(), resume: time }, true);
+          toast(t("did.back"));
+        }
+        showQueue();
+      }
+    } catch {}
+    keeping = setInterval(keep, 3000);
   }
   function schedule(r) {
     cancel();
@@ -1064,7 +1315,7 @@ export function createPlayer({
   // The host answers first, so the guest hears why a request ended.
   function expire(ms) {
     clearTimeout(deadline);
-    deadline = setTimeout(() => cancel(), host ? ms : ms + 5000);
+    deadline = setTimeout(() => cancel(true, "late"), host ? ms : ms + 5000);
   }
   function propose(kind, raw, file) {
     // A new choice takes the place of one the host has not answered.
@@ -1117,7 +1368,22 @@ export function createPlayer({
     send({ poll: news });
     showPoll(news);
   }
+  let shown;
+  onLang(() => {
+    offset(delay);
+    drawn = null;
+    showQueue();
+    if (card.hidden || !poll) return;
+    const answers = ["accept", "deny"].map((id) =>
+      $(id).getAttribute("aria-pressed"),
+    );
+    delete card.querySelector("p").dataset.poll;
+    showPoll(shown);
+    for (const [i, id] of ["accept", "deny"].entries())
+      $(id).setAttribute("aria-pressed", answers[i]);
+  });
   function showPoll(p) {
+    shown = p;
     const ask = card.querySelector("p"),
       own = p.from === self(),
       key = own
@@ -1158,7 +1424,14 @@ export function createPlayer({
   $("deny").onclick = () => cast(false);
   function consider({ kind, raw, key, base }, from, name) {
     if (typeof key !== "string" || !valid(key)) return;
-    const reject = () => send({ to: from, denied: key, busy: true });
+    const reject = () =>
+      send({ to: from, denied: key, busy: request ? "asked" : true });
+    // While people are already choosing, a link joins the list.
+    if (kind === "link" && (request || due) && crowd().length > 1)
+      try {
+        if (enqueue(raw, name, from) !== false || queue.length < 40)
+          return send({ to: from, denied: key, queued: true, busy: true });
+      } catch {}
     if (request || base !== (item?.key || null)) return reject();
     let desc;
     if (["screen", "file"].includes(kind)) desc = { kind, key, from };
@@ -1168,14 +1441,17 @@ export function createPlayer({
       try {
         desc = { ...source(raw), raw, key };
       } catch {
-        const service = platform(raw);
+        const service = elsewhere(raw);
         if (!service) return reject();
         desc = { ...service, key };
       }
     }
     schedule({ desc, key, from });
     // Nothing is on, so there is nothing to replace.
-    if ((!item || !ended.hidden) && desc.kind !== "platform") return approve();
+    if ((!item || !ended.hidden) && desc.kind !== "platform") {
+      if (kind === "link") did("open", name, from);
+      return approve();
+    }
     if (kind !== "screen") return openPoll(from, name, desc);
     const ask = card.querySelector("p");
     delete ask.dataset.poll;
@@ -1191,8 +1467,9 @@ export function createPlayer({
     }
     card.hidden = false;
   }
-  function stop() {
+  function stop(by, who) {
     if (!item) return;
+    leaving = !!sharing;
     if (!host) {
       if (request) {
         send({ to: "host", cancel: request.key });
@@ -1211,14 +1488,20 @@ export function createPlayer({
       }
       if (before !== 1) choose(before);
       if (done) finish();
+      else {
+        toast(t("did.back"));
+        send({ did: "back" });
+      }
       return;
     }
     cancel();
     currentFile = null;
     send({ stop: item.key });
+    if (by) did("stopped", by, who);
+    else send({ did: "stopped" });
     reset();
   }
-  $("stop").onclick = stop;
+  $("stop").onclick = () => stop();
   function home() {
     saved = null;
     queue.length = 0;
@@ -1272,23 +1555,43 @@ export function createPlayer({
       $("warning").textContent = t("queue.only");
     }
   };
-  function openLink(raw) {
+  // Twitch and Vimeo play in the room, so a link that does not is a mistake.
+  function elsewhere(raw) {
+    const service = platform(raw);
+    return ["Twitch", "Vimeo"].includes(service?.label) ? undefined : service;
+  }
+  let trying;
+  async function openLink(raw) {
     let desc;
+    // Whatever is chosen last wins, also over a link that is still being tried.
+    const attempt = (trying = {});
     // A video page plays here when its site allows embedding.
     try {
       desc = source(raw);
     } catch (err) {
-      const service = platform(raw);
+      const service = elsewhere(raw);
       if (service) return selectPlatform(service);
       throw err;
     }
+    if (desc.kind === "video") {
+      $("warning").textContent = t("picker.trying");
+      const ok = await playable(desc.id);
+      if (attempt !== trying) return;
+      $("warning").textContent = "";
+      if (!ok) throw Error(t("video.fail"));
+    }
+    if (host) send({ did: "open" });
     if (host) start({ ...desc, raw, key: token() }, true);
     else propose("link", raw);
     $("picker").close();
   }
-  function watchLink(raw) {
+  // The event comes late, and the picker may be open again by then.
+  $("picker").addEventListener("close", () => {
+    if (!$("picker").open) trying = null;
+  });
+  async function watchLink(raw) {
     try {
-      openLink(raw);
+      await openLink(raw);
     } catch (err) {
       $("warning").textContent = err.message;
     }
@@ -1330,16 +1633,16 @@ export function createPlayer({
   });
   $("localFile").hidden = !video.captureStream;
   $("fileButton").onclick = () => $("file").click();
-  // Tried out first: a file that cannot play must not take the film away.
-  const playable = (file) =>
+  // Tried out first: what cannot play must not take the film away.
+  const playable = (from) =>
     new Promise((resolve) => {
       const probe = document.createElement("video"),
-        url = URL.createObjectURL(file);
+        url = typeof from === "string" ? from : URL.createObjectURL(from);
       const done = (ok) => {
         clearTimeout(limit);
         probe.removeAttribute("src");
         probe.load();
-        URL.revokeObjectURL(url);
+        if (url !== from) URL.revokeObjectURL(url);
         resolve(ok);
       };
       const limit = setTimeout(() => done(true), 6000);
@@ -1348,8 +1651,25 @@ export function createPlayer({
       probe.onerror = () => done(false);
       probe.src = url;
     });
-  $("file").onchange = async () => {
-    const file = $("file").files[0];
+  // A dropped file would otherwise open here and close the room.
+  const carries = (e) => e.dataTransfer?.types.includes("Files");
+  document.addEventListener(
+    "dragover",
+    (e) => carries(e) && e.preventDefault(),
+  );
+  document.addEventListener("drop", (e) => {
+    if (!carries(e)) return;
+    e.preventDefault();
+    const file = [...e.dataTransfer.files].find((f) =>
+      /^video\/|\.(mkv|srt|vtt)$/i.test(f.type + " " + f.name),
+    );
+    if (!file) return;
+    if (/\.(srt|vtt)$/i.test(file.name)) {
+      if (!$("subs").hidden) addSubs(file);
+    } else if (!$("localFile").hidden) share(file);
+  });
+  $("file").onchange = () => share($("file").files[0]);
+  async function share(file) {
     if (file && !(await playable(file))) {
       $("file").value = "";
       $("warning").textContent = t("video.fail");
@@ -1362,7 +1682,7 @@ export function createPlayer({
       $("picker").close();
       $("file").value = "";
     }
-  };
+  }
   return {
     home,
     // For chat commands. They throw what is wrong with the link.
@@ -1411,6 +1731,7 @@ export function createPlayer({
       tabs.left(id);
       if (host && queue.some((e) => e.votes.includes(id))) {
         for (const e of queue) e.votes = e.votes.filter((v) => v !== id);
+        queue.sort((a, b) => b.votes.length - a.votes.length);
         broadcastQueue();
       }
       if (waiting.delete(id)) hold();
@@ -1437,25 +1758,37 @@ export function createPlayer({
     offline() {
       tabs.offline();
       cancel(false);
+      dismiss();
       if (!host) {
         saved = null;
         reset();
       }
     },
-    close() {
+    // Leaving on purpose ends the evening; a reload only interrupts it.
+    close(done) {
+      if (!done) keep();
+      clearInterval(keeping);
+      if (host && room && done) localStorage.removeItem(EVENING);
       cancel(false);
+      dismiss();
       reset();
     },
+    resume,
     receive(m, from, name) {
-      tabs.receive(m, from);
+      tabs.receive(m, from, name);
       if (host) {
         if (m.enqueue) {
           try {
-            enqueue(m.enqueue, name);
+            enqueue(m.enqueue, name, from);
           } catch {}
         }
+        if (typeof m.unqueue === "string") drop(m.unqueue, from);
         if (typeof m.vote === "string") vote(m.vote, from);
-        if (["now", "wait"].includes(m.next) && item && m.key === item.key)
+        if (
+          ["now", "wait", "browse"].includes(m.next) &&
+          item &&
+          m.key === item.key
+        )
           answer(m.next);
         if (poll && m.ballot === poll.key && typeof m.yes === "boolean") {
           poll.votes.set(from, m.yes);
@@ -1470,7 +1803,8 @@ export function createPlayer({
             start(desc, false);
           }
         }
-        if (item?.from === from && m.endShare === item.key) stop();
+        if (item?.from === from && m.endShare === item.key)
+          stop(name || t("peer.someone"), from);
       } else if (from === "host") {
         if (Array.isArray(m.queue)) {
           queue.splice(
@@ -1486,12 +1820,25 @@ export function createPlayer({
           showPoll(p);
         }
         if (poll && m.pollEnd === poll.key) {
+          if (m.kept && poll.from !== self()) toast(t("vote.kept"));
           poll = null;
           card.hidden = true;
         }
         if (request && m.denied === request.key) {
           cancel(false);
-          toast(t(m.busy ? "request.busy" : "request.no"));
+          toast(
+            t(
+              m.queued
+                ? "cmd.queued"
+                : m.busy === "late"
+                  ? "request.late"
+                  : m.busy
+                    ? m.busy === "asked"
+                      ? "request.asked"
+                      : "request.busy"
+                    : "request.no",
+            ),
+          );
         }
         if (request && m.grant === request.key) {
           request.allowed = true;
@@ -1500,6 +1847,27 @@ export function createPlayer({
           $("broadcast").showModal();
         }
       }
+      if (
+        [
+          "open",
+          "now",
+          "held",
+          "again",
+          "back",
+          "screen",
+          "queued",
+          "stopped",
+        ].includes(m.did)
+      )
+        if (m.who !== self())
+          toast(
+            t("did." + m.did, {
+              name:
+                (from === "host" && String(m.by || "").slice(0, 40)) ||
+                name ||
+                t("peer.someone"),
+            }),
+          );
       if (!host && from === "host" && m.item) {
         const { kind, raw, key } = m.item;
         if (typeof key !== "string" || key === item?.key) return;
@@ -1547,21 +1915,38 @@ export function createPlayer({
           else if (m.action === "restart") {
             video.currentTime = 0;
             play();
+          } else if (m.action === "seek") {
+            if (m.at >= 0) video.currentTime = Math.min(m.at, video.duration);
           } else if ([-10, -5, 5, 10].includes(m.action))
             video.currentTime = Math.max(0, video.currentTime + m.action);
         }
       }
       if (
+        owns &&
+        m.key === item.key &&
+        typeof m.subs === "string" &&
+        m.subs.length <= SUBS &&
+        subs !== m.subs &&
+        subtitles(m.subs)
+      ) {
+        subs = m.subs;
+        send({ subs, key: item.key });
+        toast(t("subs.added"));
+      } else if (
         m.key === item.key &&
         (from === "host" || from === item.from) &&
         typeof m.subs === "string" &&
-        m.subs.length <= SUBS
+        m.subs.length <= SUBS &&
+        subs !== m.subs &&
+        subtitles(m.subs)
       )
-        if (subs !== m.subs && subtitles(m.subs)) subs = m.subs;
+        subs = m.subs;
       if (!host && from === "host" && m.over === item.key) {
         ended.hidden = false;
+        if (["video.fail", "yt.blocked", "yt.missing"].includes(m.why))
+          label(ended.querySelector("p"), m.why);
         want = false;
-        count(m.due > 0 ? Math.min(m.due, BALLOT) : 0);
+        count(m.due > 0 ? Math.min(m.due, BROWSE) : 0);
       }
       if (m.key === item.key && speedy(m.rate) && m.rate !== rate) {
         chose = Date.now();
@@ -1573,9 +1958,7 @@ export function createPlayer({
         currentFile = saved = null;
         reset();
       } else if (m.stall === item.key && !shared()) {
-        if (m.on && !waiting.has(from))
-          toast(t("video.loading", { name: name || t("peer.someone") }));
-        if (m.on) waiting.add(from);
+        if (m.on) waiting.set(from, name || t("peer.someone"));
         else waiting.delete(from);
         hold();
       } else if (
@@ -1589,6 +1972,8 @@ export function createPlayer({
           listen(m.quality);
         // The host's regular report must not undo what was just done here.
         if (m.pulse && Date.now() - acted < 1000) return;
+        if (!m.pulse && !m.playing && want && ended.hidden)
+          toast(t("did.paused", { name: name || t("peer.someone") }));
         said = m;
         apply(m);
       }

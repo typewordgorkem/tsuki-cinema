@@ -91,7 +91,7 @@ const { chromium } = require("playwright"),
     await g.waitForSelector("#explain:has-text('başlatılamadı')");
     await refuse("NotAllowedError", "Permission dismissed");
     await g.click("#guideAction");
-    await g.waitForSelector("#explain:has-text('cevapsız')");
+    await g.waitForSelector("#explain:has-text('penceresi kapandı')");
     // A chosen device that is busy elsewhere gives way to the usual one.
     await g.evaluate(() => {
       delete navigator.mediaDevices.getUserMedia;
@@ -124,6 +124,18 @@ const { chromium } = require("playwright"),
     // When the microphone goes away, the usual one takes over.
     await g.evaluate(() => opened.dispatchEvent(new Event("ended")));
     await g.waitForSelector("#notice:has-text('ile devam ediyorsun')");
+    // Another camera could show something unexpected, so that one stays off.
+    if ((await g.getAttribute("#cam", "aria-pressed")) !== "true")
+      await g.click("#cam");
+    await g.waitForSelector("#cam[aria-pressed=true]");
+    await g.evaluate(() =>
+      document
+        .querySelector("#self")
+        .srcObject.getVideoTracks()[0]
+        .dispatchEvent(new Event("ended")),
+    );
+    await g.waitForSelector("#notice:has-text('Kameranın bağlantısı')");
+    await g.waitForSelector("#cam[aria-pressed=false]");
     assert.equal(await g.getAttribute("#mic", "aria-pressed"), "true");
     // A browser that keeps voices quiet at first offers one clear button.
     const q = await (await b.newContext({ locale: "tr-TR" })).newPage();

@@ -43,7 +43,8 @@ function shrink(file) {
   });
 }
 export function profiles(host, changed) {
-  const fallback = t(host ? "guide.host" : "guide.guest");
+  // Someone without a name is called by their role, in each viewer's language.
+  const role = () => t(host ? "guide.host" : "guide.guest");
   let saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(key));
@@ -53,8 +54,8 @@ export function profiles(host, changed) {
   if (["Ev sahibi", "Host", "Davetli", "Guest"].includes(saved?.name))
     saved.name = "";
   let me = saved
-    ? profile(saved, fallback)
-    : { name: fallback, avatar: Math.floor(Math.random() * faces.length) };
+    ? profile(saved, "")
+    : { name: "", avatar: Math.floor(Math.random() * faces.length) };
   let draft,
     ready = !!saved;
   const dialog = $("profile");
@@ -85,25 +86,24 @@ export function profiles(host, changed) {
     }
   };
   function show() {
-    $("nick").value = me.name === fallback ? "" : me.name;
+    $("nick").value = me.name;
     $("profileNote").textContent = "";
     select(me.avatar);
     dialog.showModal();
   }
   function store() {
     try {
-      const name = me.name === fallback ? "" : me.name;
-      localStorage.setItem(key, JSON.stringify({ ...me, name }));
+      localStorage.setItem(key, JSON.stringify(me));
     } catch {}
   }
   $("profileForm").onsubmit = (e) => {
     e.preventDefault();
-    me = profile({ name: $("nick").value, avatar: draft }, fallback);
+    me = profile({ name: $("nick").value, avatar: draft }, "");
     store();
     ready = true;
     label($("saveProfile"), "profile.save");
     dialog.close();
-    changed(me);
+    changed();
   };
   // Closing the first-run dialog keeps the suggested profile and announces it.
   dialog.addEventListener("close", () => {
@@ -111,13 +111,16 @@ export function profiles(host, changed) {
     if (ready) return;
     ready = true;
     label($("saveProfile"), "profile.save");
-    changed(me);
+    changed();
   });
   $("ownEdit").onclick = $("editProfile").onclick = show;
   if (saved) label($("saveProfile"), "profile.save");
   else show();
   return {
     get me() {
+      return { ...me, name: me.name || role() };
+    },
+    get sent() {
       return me;
     },
     get ready() {

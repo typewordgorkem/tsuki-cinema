@@ -448,16 +448,24 @@ async function mix(page, voice, film) {
       await host.click("#mixClose");
       await host.click("#more");
       await host.waitForSelector("#menu[style]");
-      await reachable(host, "#participants");
-      await host.click("#participants");
+      // Phones have one arrangement, so the switch is only on larger windows.
+      const wide = width > 680 && height > 520;
+      assert.equal(await host.isVisible("#participants"), wide);
+      if (wide) {
+        await reachable(host, "#participants");
+        await host.click("#participants");
+      }
+      await host.keyboard.press("Escape");
       await host.waitForSelector(".peer video.show");
       await reachable(host, "#talk");
       await host.click("#talk");
       await reachable(host, "#chatText");
       await host.click("#talk");
-      await host.click("#more");
-      await host.waitForSelector("#menu[style]");
-      await host.click("#participants");
+      if (wide) {
+        await host.click("#more");
+        await host.waitForSelector("#menu[style]");
+        await host.click("#participants");
+      }
       await fullscreen(host, false);
     }
     await visitors.pop().close();

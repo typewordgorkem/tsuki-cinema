@@ -1,10 +1,10 @@
 // Camera placement is local, even while the room changes sources.
-import { t, onLang } from "./i18n.mjs";
+import { t, label, onLang } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 const main = document.querySelector("main"),
   dock = $("dock"),
   handle = $("moveTiles"),
-  size = $("tileSize");
+  size = $("viewSize");
 let corner = 0,
   // Where the cameras were left when not in a corner, as parts of the way
   // across and down, so it holds on any window size.
@@ -35,41 +35,97 @@ try {
 $("home").href = location.pathname;
 // Cameras over the film keep their shape: when they would not all fit above
 // the player's own buttons, the whole strip gets smaller, not flatter.
+const people = $("people"),
+  tiles = () =>
+    [...people.querySelectorAll(".tile:not([hidden])")].filter(
+      (el) => getComputedStyle(el).display !== "none",
+    );
+// Beside the film everyone gets the same frame, as large as fits and close to
+// the shape of a camera picture, so no face is cut to a strip.
+const upright = matchMedia("(orientation: portrait)");
+function gallery() {
+  const style = getComputedStyle(dock),
+    on =
+      innerHeight > 520 &&
+      style.position !== "absolute" &&
+      style.display !== "none" &&
+      (style.display !== "contents" || (upright.matches && $("chat").hidden));
+  people.classList.toggle("gallery", on);
+  if (!on) return;
+  const GAP = 8,
+    n = tiles().length,
+    talking = !$("chat").hidden,
+    // Rounded up by half a pixel, a full row would break into two.
+    width = (dock.clientWidth || people.clientWidth) - 1,
+    // Next to the chat the faces take a share of the column, not all of it.
+    height = talking
+      ? dock.clientHeight *
+        Math.min(0.55, 0.34 * main.style.getPropertyValue("--zoom"))
+      : people.clientHeight;
+  let best = [0, 0, 0];
+  for (let cols = 1; cols <= n; cols++) {
+    const rows = Math.ceil(n / cols),
+      w = (width - GAP * (cols - 1)) / cols,
+      h = Math.min((height - GAP * (rows - 1)) / rows, w / 1.15),
+      fits = Math.min(w, h * 1.7);
+    if (fits * h > best[0] * best[1]) best = [fits, h, rows];
+  }
+  const [w, h, rows] = best.map(Math.floor);
+  people.style.setProperty("--w", w + "px");
+  people.style.setProperty("--h", h + "px");
+  people.style.setProperty(
+    "--all",
+    talking ? rows * h + (rows - 1) * GAP + "px" : "auto",
+  );
+}
 function fit() {
-  const all = document.querySelectorAll("#people .tile:not([hidden])").length,
+  const all = tiles().length,
     cams = document.querySelectorAll("#people .tile video.show").length,
     around = corner % 2 ? 205 : 140,
     room = $("stage").clientHeight - around - (all - cams) * 42 - cams * 8;
   // The slider also widens the people's side of the room.
   main.style.setProperty("--zoom", size.value / size.defaultValue);
-  main.style.setProperty(
-    "--tile",
+  const wide = (rows) =>
     Math.round(
       Math.max(
         80,
         Math.min(
           size.value * Math.max(1, innerWidth / 1700),
           innerWidth * 0.3,
-          cams ? (room / cams) * 1.6 : Infinity,
+          cams ? (room / rows) * 1.6 : Infinity,
         ),
       ),
-    ) + "px",
+    );
+  // Four or five in one column on a low screen would be stamps.
+  const pair = cams > 3 && wide(cams) < 140;
+  people.classList.toggle("pair", pair);
+  main.style.setProperty(
+    "--tile",
+    wide(pair ? Math.ceil(all / 2) : cams) + "px",
   );
+  gallery();
 }
-new ResizeObserver(fit).observe($("stage"));
+const refit = new ResizeObserver(fit);
+for (const el of [$("stage"), dock, people]) refit.observe(el);
+const watch = new MutationObserver(fit);
+watch.observe($("chat"), { attributeFilter: ["hidden"] });
+watch.observe(main, { attributeFilter: ["class"] });
+watch.observe(document.body, { attributeFilter: ["class"] });
 new MutationObserver(fit).observe($("people"), {
   subtree: true,
   childList: true,
   attributeFilter: ["class", "hidden"],
 });
 position();
-// The slider in the menu works in every arrangement, the one on the cameras
-// is closer at hand while they lie over the film.
-const both = [size, $("viewSize")];
-both[1].value = size.value;
-for (const slider of both)
-  slider.oninput = () => {
-    for (const other of both) other.value = slider.value;
+// The slider in the menu works in every arrangement, the buttons on the
+// cameras are closer at hand while they lie over the film.
+size.oninput = position;
+for (const [id, by] of [
+  ["smaller", -25],
+  ["bigger", 25],
+])
+  $(id).onclick = () => {
+    size.value = Number(size.value) + by;
     position();
   };
 // Where the cameras are while something plays. "pinned" keeps them off the
@@ -86,23 +142,65 @@ function arrange(next) {
   view = Object.hasOwn(views, next) ? next : "over";
   main.classList.remove("pinned", "viewTop", "viewGrid", "noTiles");
   main.classList.add(...views[view][1]);
-  for (const [name, [id]] of Object.entries(views))
-    $(id).setAttribute("aria-pressed", String(name === view));
+  mark();
   try {
     localStorage.setItem("tsuki-view", view);
   } catch {}
 }
+function mark() {
+  for (const [name, [id]] of Object.entries(views))
+    $(id).setAttribute("aria-pressed", String(name === view));
+  // Upright these two look the same as the first one.
+  if (upright.matches && ["side", "grid"].includes(view))
+    $("viewOver").setAttribute("aria-pressed", "true");
+}
+const dockAgain = () => document.dispatchEvent(new Event("tsuki-dock"));
 for (const [name, [id]] of Object.entries(views))
-  $(id).onclick = () => arrange(view === name ? "over" : name);
+  $(id).onclick = () => {
+    dockAgain();
+    arrange(view === name ? "over" : name);
+  };
+// Without room beside the film, the cameras are under it, or on a phone held
+// sideways next to it. The button says which.
+const low = matchMedia("(max-height: 520px)");
+const place = () => {
+  label(
+    $("viewOver").querySelector("[data-i18n]") || $("viewOver"),
+    upright.matches ? "view.below" : low.matches ? "view.side" : "view.over",
+  );
+  mark();
+};
+for (const media of [upright, low]) media.addEventListener("change", place);
+place();
 let kept;
 try {
   kept = localStorage.getItem("tsuki-view");
 } catch {}
 arrange(kept);
+let shown = view === "hidden" ? "over" : view;
 $("hideTiles").onclick = () => {
+  shown = view;
   arrange("hidden");
-  $("more").focus();
+  $("showTiles").focus();
 };
+$("showTiles").onclick = () => arrange(shown);
+// Turning on your camera means wanting to see it.
+$("cam").addEventListener("click", () => {
+  if (view === "hidden" && !$("self").classList.contains("show"))
+    arrange(shown);
+});
+// Your own picture can go away while the others still see you.
+function alone(on) {
+  main.classList.toggle("noSelf", on);
+  $("hideSelf").setAttribute("aria-pressed", String(on));
+  try {
+    localStorage.setItem("tsuki-self", on ? "hidden" : "shown");
+  } catch {}
+}
+$("hideSelf").onclick = () => alone(!main.classList.contains("noSelf"));
+try {
+  if (localStorage.getItem("tsuki-self") === "hidden") alone(true);
+} catch {}
 
 // The film in a small window. A video element can leave the page; an embedded
 // player would start over if it moved, so it shrinks inside the page instead.
@@ -115,6 +213,7 @@ let moved = [0, 0];
 function mini(on) {
   // The people take the film's place, so they have to be there.
   if (on && view === "hidden") arrange("over");
+  if (on) dockAgain();
   main.classList.toggle("mini", on);
   bar.hidden = !on;
   moved = [0, 0];
@@ -151,10 +250,14 @@ bar.onpointerdown = (e) => {
   held = [e.clientX - moved[0], e.clientY - moved[1]];
   bar.setPointerCapture(e.pointerId);
 };
-bar.onpointermove = (e) => {
-  if (!held) return;
-  const next = [e.clientX - held[0], e.clientY - held[1]],
-    box = stage.getBoundingClientRect();
+bar.onpointermove = (e) =>
+  held && shift([e.clientX - held[0], e.clientY - held[1]]);
+window.addEventListener(
+  "resize",
+  () => main.classList.contains("mini") && shift(moved),
+);
+function shift(next) {
+  const box = stage.getBoundingClientRect();
   // It stays within the window.
   moved = next.map((to, i) => {
     const [start, length, room] = i
@@ -164,7 +267,7 @@ bar.onpointermove = (e) => {
     return Math.max(-home, Math.min(room - length - home, to));
   });
   stage.style.translate = moved.map((v) => v + "px").join(" ");
-};
+}
 bar.onpointerup = bar.onpointercancel = () => (held = null);
 // Cameras over the film follow the pointer. Let go near a corner and they
 // settle in it; anywhere else they stay where they were put. The other
@@ -237,11 +340,13 @@ dock.addEventListener("pointermove", (e) => {
 });
 for (const type of ["pointerup", "pointercancel"])
   dock.addEventListener(type, () => {
-    const moved = drag?.moving;
+    const moving = drag?.moving;
     drag = null;
     dock.classList.remove("dragging");
-    if (moved) settle();
+    if (moving) settle();
   });
+// A press without a drag leaves the cameras where they are; jumping away from
+// the pointer surprised people. Enter goes to the next corner.
 handle.onclick = (e) => {
   if (e.detail) return;
   spot = null;
@@ -275,6 +380,15 @@ $("wide").onclick = async () => {
   } catch {
     document.body.classList.toggle("expanded");
     wake();
+  }
+  // An upright phone has no more room to give; sideways it does.
+  if (!matchMedia("(pointer: coarse) and (max-width: 560px)").matches) return;
+  try {
+    await screen.orientation.lock("landscape");
+  } catch {
+    $("notice").textContent = t("turn");
+    $("notice").hidden = false;
+    setTimeout(() => ($("notice").hidden = true), 4500);
   }
 };
 
@@ -315,8 +429,30 @@ menu.addEventListener("toggle", (e) => {
   const r = $("more").getBoundingClientRect();
   menu.style.left =
     Math.max(8, Math.min(r.right, innerWidth - 8) - menu.offsetWidth) + "px";
+  menu.style.maxHeight = innerHeight - 16 + "px";
   menu.style.top = Math.max(8, r.top - menu.offsetHeight - 12) + "px";
 });
+
+// When a key press takes away what had the focus, a closed dialog or a hidden
+// button, the next Tab goes on from the room and not from the page's top.
+document.addEventListener(
+  "keydown",
+  (e) => {
+    if (
+      !["Enter", " ", "Escape"].includes(e.key) ||
+      document.activeElement === document.body
+    )
+      return;
+    setTimeout(() => {
+      if (
+        document.activeElement === document.body &&
+        !document.querySelector("dialog[open]")
+      )
+        main.focus({ preventScroll: true });
+    }, 300);
+  },
+  true,
+);
 
 // A button pressed with the pointer lets go of the keyboard afterwards, so
 // Space, K, M and F keep working on the film. Keyboard users keep their focus.
@@ -338,7 +474,8 @@ const filled = () =>
   document.body.classList.contains("expanded");
 function names() {
   const text = t(filled() ? "wide.exit" : "wide");
-  $("wide").dataset.cap = $("wide").title = text;
+  $("wide").dataset.cap = filled() ? t("cap.wideExit") : text;
+  $("wide").title = text;
   $("wide").setAttribute("aria-label", text);
 }
 onLang(names);

@@ -79,7 +79,7 @@ export async function connect(secret, host, events, options = {}) {
     return open.length > 0;
   }
   const again = () => {
-    if (host || closed || locked || link || pending.size) return;
+    if (host || closed || (locked && !knocking) || link || pending.size) return;
     clearTimeout(timer);
     timer = setTimeout(dial, Math.min(12000, 1500 * ++retry));
   };
@@ -119,7 +119,7 @@ export async function connect(secret, host, events, options = {}) {
         m.peers.filter(ident).forEach((p) => events.join(p, false, ice));
       if (ident(m.joined) && m.joined !== peer.id)
         events.join(m.joined, true, ice);
-      if (ident(m.left)) events.leave(m.left);
+      if (ident(m.left)) events.leave(m.left, m.bye !== false);
       if (m.peers || m.joined || m.left) return;
     } else if (!ident(m.from) || m.from === peer.id) return;
     events.message(m, m.from || "host");
@@ -138,8 +138,11 @@ export async function connect(secret, host, events, options = {}) {
     // A removed visitor keeps this session id until the page is reloaded.
     if (host && removed.has(c.peer)) return refuse(c, { removed: true });
     // A returning guest may arrive before the old connection times out.
-    const taken = guests.size - Number(guests.has(c.peer)) + pending.size;
-    if (host && taken >= seats) return refuse(c, { busy: true });
+    const full = () =>
+      host && guests.size - Number(guests.has(c.peer)) >= seats;
+    if (full()) return refuse(c, { busy: true });
+    // Visitors who have not proved anything yet take no seat.
+    if (pending.size >= 12) return c.close();
     pending.add(c);
     let verified = false,
       disconnected,
@@ -150,6 +153,7 @@ export async function connect(secret, host, events, options = {}) {
       c.close();
       lost();
     }, 18000);
+    let bye = false;
     function lost() {
       if (finished) return;
       finished = true;
@@ -159,8 +163,8 @@ export async function connect(secret, host, events, options = {}) {
       if (host) {
         if (guests.get(c.peer) !== c) return;
         guests.delete(c.peer);
-        events.leave(c.peer);
-        send({ left: c.peer });
+        events.leave(c.peer, bye);
+        send({ left: c.peer, bye });
         return;
       }
       if (link === c) {
@@ -192,7 +196,10 @@ export async function connect(secret, host, events, options = {}) {
       if (verified) {
         m = whole(m);
         if (!m) return;
-        if (host && m.goodbye === true) return retire();
+        if (host && m.goodbye === true) {
+          bye = true;
+          return retire();
+        }
         if (host) relayed(c, m);
         else hostMessage(m);
         return;
@@ -250,11 +257,12 @@ export async function connect(secret, host, events, options = {}) {
         }
         if (!pending.has(c)) return;
       }
-      if (host)
-        c.send({
-          challenge: nonce,
-          proof: await sign(secret, "host:" + m.challenge + ":" + nonce),
-        });
+      const proof =
+        host && (await sign(secret, "host:" + m.challenge + ":" + nonce));
+      // Nothing may wait between counting the seats and taking one.
+      if (!pending.has(c)) return;
+      if (full()) return refuse(c, { busy: true });
+      if (host) c.send({ challenge: nonce, proof });
       clearTimeout(limit);
       pending.delete(c);
       verified = true;
@@ -289,7 +297,8 @@ export async function connect(secret, host, events, options = {}) {
     if (closed) return;
     const mine = (peer = new Peer(host ? id : undefined, {
       ...config,
-      ...options,
+      ...(host && { token: options.owner + "." + token() }),
+      ...options.peer,
     }));
     mine.on("open", () => {
       events.ready();
@@ -470,7 +479,7 @@ export function media(host, send, remote, fail, iceServers) {
     if (!sender?.track) return;
     const config = sender.getParameters();
     if (!config.encodings?.length) return;
-    const { codecs = [], ...rest } = limits;
+    const { codecs = [], smooth, ...rest } = limits;
     Object.assign(config.encodings[0], rest, {
       maxBitrate: Math.min(rest.maxBitrate, cap),
     });
@@ -488,8 +497,9 @@ export function media(host, send, remote, fail, iceServers) {
       );
     if (match) config.encodings[0].codec = match;
     else delete config.encodings[0].codec;
-    config.degradationPreference =
-      config.encodings[0].maxBitrate < 1800000
+    config.degradationPreference = smooth
+      ? "maintain-framerate"
+      : config.encodings[0].maxBitrate < 1800000
         ? "balanced"
         : "maintain-resolution";
     await sender.setParameters(config).catch(() => {});
