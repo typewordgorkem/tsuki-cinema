@@ -49,6 +49,14 @@ test("movie sources", () => {
     "v2200000000",
   );
   assert.equal(source("https://m.twitch.tv/SomeChannel").id, "somechannel");
+  assert.equal(source("https://www.twitch.tv/some/video/22").id, "v22");
+  for (const link of [
+    "https://www.twitch.tv/some/clip/Abc-1",
+    "https://clips.twitch.tv/Abc",
+    "https://vimeo.com/showcase/1234567",
+    "https://www.youtube.com/playlist?list=PL1",
+  ])
+    assert.throws(() => source(link), link);
   for (const link of [
     "javascript:alert(1)",
     "https://youtube.com.evil/watch?v=abcdefghijk",
@@ -70,6 +78,15 @@ test("subtitles from SRT and WebVTT", () => {
   const vtt =
     "WEBVTT\n\nintro\n00:05.000 --> 00:06.000 align:start\n{\\an8}Hi\n\nbroken --> line\nx\n";
   assert.deepEqual(cues(vtt), [{ s: 5, e: 6, text: "Hi" }]);
+  assert.deepEqual(
+    cues(
+      "1\r00:01,000 --> 00:02,000\r<i>3 < 5</i> &amp; 7 > 2\r2\r00:03,000 --> 00:04,000\rB",
+    ),
+    [
+      { s: 1, e: 2, text: "3 < 5 & 7 > 2" },
+      { s: 3, e: 4, text: "B" },
+    ],
+  );
 });
 test("do not constantly resync tiny delays", () => {
   assert.equal(correct(2, 2.5, true), 0.5);

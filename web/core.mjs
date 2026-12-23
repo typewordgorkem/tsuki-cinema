@@ -49,14 +49,20 @@ export function source(raw) {
     return { kind: "youtube", id, ...(start && { start }) };
   }
   if (domain === "vimeo.com" || domain === "player.vimeo.com") {
+    if (/^\/(showcase|album|event|user)\/\d+\/?$/.test(url.pathname))
+      throw Error(t("picker.badVimeo"));
     const [, id, hash = url.searchParams.get("h")] =
       url.pathname.match(/(?:^|\/)(\d{6,})(?:\/([\da-f]{6,}))?\/?$/) || [];
     if (!id || (hash && !/^[\da-f]+$/.test(hash)))
       throw Error(t("picker.badVimeo"));
     return { kind: "vimeo", id: hash ? id + "/" + hash : id };
   }
-  if (domain === "twitch.tv") {
-    const vod = url.pathname.match(/^\/videos\/(\d+)\/?$/)?.[1];
+  if (domain === "clips.twitch.tv" || domain === "twitch.tv") {
+    if (domain !== "twitch.tv" || /^\/\w+\/clip\//.test(url.pathname))
+      throw Error(t("picker.twitchClip"));
+    const vod = url.pathname.match(
+      /^\/(?:videos|\w+\/v(?:ideo)?)\/(\d+)\/?$/,
+    )?.[1];
     if (vod) return { kind: "twitch", id: "v" + vod };
     const channel = url.pathname.match(/^\/([a-z0-9_]{3,25})\/?$/i)?.[1];
     if (!channel || reserved.test(channel)) throw Error(t("picker.badTwitch"));
@@ -74,7 +80,11 @@ export function cues(text) {
       .split(":")
       .reduce((a, n) => a * 60 + Number(n), 0);
   const out = [];
-  for (const block of text.replace(/\r/g, "").split(/\n\s*\n/)) {
+  for (const block of text
+    .replace(/\r\n?/g, "\n")
+    // Some files forget the empty line before the next cue.
+    .replace(/\n(?=\d+\n[\d:.,]+ *-->)/g, "\n\n")
+    .split(/\n\s*\n/)) {
     const lines = block.split("\n"),
       i = lines.findIndex((l) => l.includes("-->")),
       m = lines[i]?.match(/([\d:]+[.,]\d+)\s*-->\s*([\d:]+[.,]\d+)/);
@@ -83,7 +93,11 @@ export function cues(text) {
       words = lines
         .slice(i + 1)
         .join("\n")
-        .replace(/<[^>]*>|\{\\[^}]*\}/g, "")
+        .replace(/<\/?[a-z\d][^>]*>|\{\\[^}]*\}/gi, "")
+        .replace(
+          /&(amp|lt|gt|nbsp);/g,
+          (_, c) => ({ amp: "&", lt: "<", gt: ">", nbsp: " " })[c],
+        )
         .trim();
     if (e > s && words) out.push({ s, e, text: words });
   }

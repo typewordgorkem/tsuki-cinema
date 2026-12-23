@@ -148,7 +148,12 @@ export function duck(on) {
   // Quick to make way for a voice, slow to come back.
   const next = part + (goal - part) * (goal < part ? 0.4 : 0.15);
   part = Math.abs(goal - next) < 0.03 ? goal : next;
-  if (usable && !level.muted) sound();
+  if (!usable) return;
+  // A muted film keeps up quietly, or it would come back at the low volume.
+  if (level.muted && mode !== "embed") {
+    changed = Date.now();
+    film.volume = Math.min(1, loud() / 100);
+  } else sound();
 }
 function refresh() {
   const usable = ["movie", "stream", "embed"].includes(mode);
@@ -199,7 +204,7 @@ function observe() {
 function note(value, silent) {
   if (!Number.isFinite(value)) return;
   if (value === settled() && silent === level.muted) return;
-  if (value !== settled())
+  if (value !== settled() && !(silent && level.muted))
     level.value = Math.min(100, Math.round(value / part));
   level.muted = silent && value > 0;
   keep("film", level);
@@ -244,6 +249,8 @@ export function voiceControl(peer) {
     range = document.createElement("input");
   range.className = "voice";
   range.type = "range";
+  // Quiet microphones can be turned up to twice as loud.
+  range.max = tile.max = 200;
   // Every room calls its host "host", so only the name tells hosts apart.
   const id = "id:" + peer.tile.dataset.peer;
   let known = id === "id:host" ? undefined : levels[id];

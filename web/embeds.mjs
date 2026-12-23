@@ -33,6 +33,8 @@ function vimeo(target, id, on) {
     url: "https://vimeo.com/" + id,
     dnt: true,
     playsinline: true,
+    // Its own full screen would leave the cameras behind.
+    fullscreen: false,
   });
   const set = (s) => {
     state = s;
@@ -54,6 +56,9 @@ function vimeo(target, id, on) {
     volume = d.volume * 100;
     muted = d.muted ?? muted;
   });
+  p.on("playbackratechange", (d) =>
+    on.onPlaybackRateChange({ data: d.playbackRate }),
+  );
   p.on("error", () => on.onError({ data: 5 }));
   p.ready().then(on.onReady, () => on.onError({ data: 100 }));
   return {
@@ -66,6 +71,8 @@ function vimeo(target, id, on) {
       seen({ seconds: t });
       p.setCurrentTime(t).catch(() => {});
     },
+    getAvailablePlaybackRates: () => [0.5, 0.75, 1, 1.25, 1.5, 2],
+    setPlaybackRate: (v) => p.setPlaybackRate(v).catch(() => {}),
     getVolume: () => volume,
     isMuted: () => muted,
     setVolume(v) {
@@ -91,6 +98,7 @@ function twitch(target, id, on) {
       width: "100%",
       height: "100%",
       autoplay: false,
+      allowfullscreen: false,
       parent: [location.hostname],
       ...(vod ? { video: id } : { channel: id }),
     });

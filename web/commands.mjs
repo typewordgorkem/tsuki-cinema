@@ -3,7 +3,7 @@
 // or throws the message to show.
 import { t } from "./i18n.mjs";
 import { source } from "./core.mjs";
-const simple = (s) =>
+export const simple = (s) =>
   s.toLowerCase().replace(/ı/g, "i").normalize("NFD").replace(/\p{M}/gu, "");
 // "!youtube link" becomes its name and the rest; "!!!" is only excitement.
 export function parse(text) {
@@ -15,9 +15,9 @@ export function commands({ host, player, clear, kick }) {
     const before = player.playing;
     return () => (host || !before ? "cmd.opening" : "cmd.asked");
   };
-  const open = (rest) => {
+  const open = async (rest) => {
     const answer = opened();
-    player.open(rest);
+    await player.open(rest);
     return answer();
   };
   const list = [
@@ -65,7 +65,7 @@ export function commands({ host, player, clear, kick }) {
     {
       names: ["kick", "cikar"],
       host: true,
-      how: "!kick <ad>",
+      how: "cmd.kickHow",
       run(rest) {
         if (!kick(rest)) throw Error(t("cmd.nobody"));
         return "cmd.kick";
@@ -80,15 +80,17 @@ export function commands({ host, player, clear, kick }) {
   // Returns nothing for ordinary messages.
   return (text) => {
     const asked = parse(text);
-    if (!asked) return;
+    if (asked) return answer(asked);
+  };
+  async function answer(asked) {
     const command = list.find((c) => c.names.includes(asked.name));
     const no = (key, vars) => ({ ok: false, text: t(key, vars) });
     if (!command) return no("cmd.unknown", { name: asked.typed });
     if (command.host && !host) return no("cmd.host");
     if (command.how && !asked.rest)
-      return no("cmd.usage", { how: command.how });
+      return no("cmd.usage", { how: t(command.how) });
     try {
-      const answer = command.run(asked.rest);
+      const answer = await command.run(asked.rest);
       return {
         ok: true,
         text: Array.isArray(answer)
@@ -98,5 +100,5 @@ export function commands({ host, player, clear, kick }) {
     } catch (err) {
       return { ok: false, text: err.message };
     }
-  };
+  }
 }

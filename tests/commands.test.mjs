@@ -12,7 +12,7 @@ test("only an exclamation mark with a word is a command", () => {
   for (const text of ["!!!", "selam !youtube x", "! a", "!", "!1"])
     assert.equal(parse(text), null, text);
 });
-test("commands check who asks and what is asked", () => {
+test("commands check who asks and what is asked", async () => {
   const did = [];
   const player = {
     open: (raw) => did.push(raw),
@@ -25,7 +25,7 @@ test("commands check who asks and what is asked", () => {
   const guest = make(false),
     host = make(true);
   assert.equal(guest("merhaba"), undefined);
-  assert(guest("!youtube youtu.be/dQw4w9WgXcQ").ok);
+  assert((await guest("!youtube youtu.be/dQw4w9WgXcQ")).ok);
   assert.deepEqual(did, ["youtu.be/dQw4w9WgXcQ"]);
   for (const text of [
     "!youtube",
@@ -37,8 +37,8 @@ test("commands check who asks and what is asked", () => {
     "!kick x",
     "!bilinmeyen",
   ])
-    assert.equal(guest(text).ok, false, text);
-  assert(host("!stop").ok);
-  assert.equal(host("!skip").ok, false);
+    assert.equal((await guest(text)).ok, false, text);
+  assert((await host("!stop")).ok);
+  assert.equal((await host("!skip")).ok, false);
   assert.equal(did.length, 1);
 });

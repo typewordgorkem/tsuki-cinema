@@ -290,7 +290,13 @@ export function broadcast({ player, toast, link, studio }) {
           ? [preferred]
           : await hardware(width, height, fps, maxBitrate, formats);
       if (!active()) return release(stream);
-      stream.limits = { codecs, maxFramerate: fps, maxBitrate };
+      stream.limits = {
+        codecs,
+        maxFramerate: fps,
+        maxBitrate,
+        // "Smooth" gives up sharpness before frames when something is short.
+        smooth: height === 720 && fps === 60,
+      };
       player.screen(stream);
       request.stream = null;
       picker.close();
@@ -331,7 +337,14 @@ export function broadcast({ player, toast, link, studio }) {
     } catch (err) {
       release(stream);
       if (attempt !== request || !picker.open) return;
-      if (err.name === "AbortError") label($("help"), "cast.cancelled");
+      // Closing the browser's own picker is reported as "not allowed".
+      if (
+        err.name === "AbortError" ||
+        (source === "display" &&
+          err.name === "NotAllowedError" &&
+          !/system/i.test(err.message))
+      )
+        label($("help"), "cast.cancelled");
       else if (
         ["NotAllowedError", "NotFoundError", "NotReadableError"].includes(
           err.name,
