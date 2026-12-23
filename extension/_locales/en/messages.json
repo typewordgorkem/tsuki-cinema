@@ -1,8 +1,8 @@
 {
  "extName":{"message":"Tsuki Sync"},
- "extDescription":{"message":"Plays, pauses and seeks your film tab together with your Tsuki room."},
+ "extDescription":{"message":"Plays, pauses and seeks your film tab together with your Tsuki room, and matches the YouTube quality there."},
  "actionTitle":{"message":"Connect or disconnect this tab"},
- "playFirst":{"message":"Play the video, pause it and click again."},
+ "playFirst":{"message":"Play the video, pause it and click again. If that doesn’t help, this site isn’t supported: use the countdown in the room."},
  "connectRoomFirst":{"message":"Click this icon in the Tsuki room first."},
  "badgeRoom":{"message":"ROOM"},
  "disconnectHint":{"message":"Click again to stop syncing"},

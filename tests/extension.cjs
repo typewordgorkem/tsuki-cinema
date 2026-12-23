@@ -118,6 +118,21 @@ const { chromium } = require("playwright"),
       .evaluate((v) => (v.currentTime = 6));
     await until(a, (s) => s.paused && Math.abs(s.t - 6) < 0.3);
     assert.equal(await a.room.locator("#film").isVisible(), false);
+    // A larger ad that plays beside the paused film moves nobody.
+    await a.film.evaluate(async () => {
+      const ad = document.createElement("video");
+      ad.src = "/test.webm";
+      ad.muted = true;
+      ad.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh";
+      document.body.append(ad);
+      await ad.play();
+    });
+    await a.film.waitForTimeout(6500);
+    await until(b, (s) => s.paused && Math.abs(s.t - 6) < 0.3);
+    // Losing the film tab is said out loud, to both.
+    await b.film.close();
+    await b.room.waitForSelector("#notice:has-text('bağlantısı koptu')");
+    await a.room.waitForSelector("#notice:has-text('kaybetti')");
     console.log(
       "Two extension profiles, one with a framed shadow DOM player, synchronized play, pause and seek",
     );

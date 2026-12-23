@@ -1,5 +1,5 @@
 export { platform } from "./catalog.mjs";
-import { t, onLang } from "./i18n.mjs";
+import { t, onLang, label as named } from "./i18n.mjs";
 const $ = (id) => document.getElementById(id);
 export function platformControls(send, host, toast) {
   let position,
@@ -34,14 +34,18 @@ export function platformControls(send, host, toast) {
     clearInterval(countdown);
     let n = 3;
     const show = (text) => {
+      // Switching the language must not write over the number.
+      $("count").removeAttribute("data-i18n");
       $("count").textContent = text;
       $("platformPanel").dataset.count = n < 0 ? "" : text;
     };
     show(String(n));
     countdown = setInterval(() => {
       n--;
-      show(n > 0 ? String(n) : t(n === 0 ? "platform.go" : "platform.count"));
-      if (n < 0) clearInterval(countdown);
+      show(n > 0 ? String(n) : t("platform.go"));
+      if (n >= 0) return;
+      clearInterval(countdown);
+      named($("count"), "platform.count");
     }, 1000);
   }
   function valid(m) {
@@ -72,6 +76,7 @@ export function platformControls(send, host, toast) {
       return;
     }
     if (typeof m.attached === "boolean") {
+      if (linked && !m.attached) toast(t("platform.lost"));
       linked = m.attached;
       syncHost();
       send({ paired: key, active: linked });
@@ -127,7 +132,7 @@ export function platformControls(send, host, toast) {
       clearInterval(countdown);
       $("platformPanel").dataset.count = "";
       $("platformPanel").hidden = true;
-      $("count").textContent = t("platform.count");
+      named($("count"), "platform.count");
     },
     offline() {
       paired.clear();
@@ -137,14 +142,15 @@ export function platformControls(send, host, toast) {
       paired.delete(id);
       label();
     },
-    receive(m, from) {
+    receive(m, from, name) {
       if (!key) return;
       if (m.count === key) count();
       if (m.paired === key) {
         if (m.active) {
           paired.add(from);
           syncHost();
-        } else paired.delete(from);
+        } else if (paired.delete(from))
+          toast(t("platform.lostOther", { name: name || t("peer.someone") }));
         if (!m.reply) send({ paired: key, active: linked, reply: true });
         label();
       }

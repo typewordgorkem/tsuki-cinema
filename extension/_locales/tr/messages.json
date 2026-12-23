@@ -1,8 +1,8 @@
 {
  "extName":{"message":"Tsuki Sync"},
- "extDescription":{"message":"Film sekmesini Tsuki odasıyla aynı anda oynatır, duraklatır ve sarar."},
+ "extDescription":{"message":"Film sekmesini Tsuki odasıyla aynı anda oynatır, duraklatır ve sarar. Odadaki YouTube kalitesini de eşitler."},
  "actionTitle":{"message":"Bu sekmeyi bağla veya ayır"},
- "playFirst":{"message":"Videoyu oynatıp duraklat. Sonra tekrar tıkla."},
+ "playFirst":{"message":"Videoyu oynatıp duraklat, sonra tekrar tıkla. Olmazsa bu site desteklenmiyor: odadaki geri sayımı kullan."},
  "connectRoomFirst":{"message":"Önce Tsuki odasında bu simgeye tıkla."},
  "badgeRoom":{"message":"ODA"},
  "disconnectHint":{"message":"Eşitlemeyi kapatmak için tekrar tıkla"},

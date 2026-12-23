@@ -1,10 +1,17 @@
 (() => {
   const ctl = new AbortController();
-  const send = (data) => chrome.runtime.sendMessage(data).catch(() => {});
+  // After the extension is updated this copy is cut off from it.
+  const alive = () => !!chrome.runtime?.id;
+  const send = (data) =>
+    alive()
+      ? chrome.runtime.sendMessage(data).catch(() => {})
+      : receive({ detach: true });
+  const pulse = setInterval(() => alive() || receive({ detach: true }), 3000);
   function receive(data) {
     if (data.detach) {
       ctl.abort();
-      chrome.runtime.onMessage.removeListener(receive);
+      clearInterval(pulse);
+      if (alive()) chrome.runtime.onMessage.removeListener(receive);
       data = { attached: false };
     }
     window.postMessage({ ...data, channel: "tsuki-from-tab" }, location.origin);
