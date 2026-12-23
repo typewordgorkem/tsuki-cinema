@@ -209,18 +209,24 @@ const { chromium } = require("playwright"),
     await online(late, 4);
     await speeds(1.5, [late]);
     assert.equal(await late.inputValue("#speed"), "1.5");
-    await h.waitForTimeout(2500);
-    const times = await Promise.all(
-      [h, g, c, late].map((p) =>
-        p.evaluate(() => [
-          film.currentTime,
-          performance.timeOrigin + performance.now(),
-        ]),
-      ),
-    );
-    const at = times.map(([t, now]) => t - (now / 1000) * 1.5);
+    // Whoever comes late catches up gently, so a slow computer needs a few
+    // rounds of reports for it.
+    let at;
+    for (let i = 0; i < 12; i++) {
+      await h.waitForTimeout(1000);
+      const times = await Promise.all(
+        [h, g, c, late].map((p) =>
+          p.evaluate(() => [
+            film.currentTime,
+            performance.timeOrigin + performance.now(),
+          ]),
+        ),
+      );
+      at = times.map(([t, now]) => t - (now / 1000) * 1.5);
+      if (Math.max(...at) - Math.min(...at) < 0.25) break;
+    }
     assert(
-      Math.max(...at) - Math.min(...at) < 0.35,
+      Math.max(...at) - Math.min(...at) < 0.25,
       "together at 1.5×: " + at.map((t) => (t - at[0]).toFixed(2)),
     );
     await late.close();
