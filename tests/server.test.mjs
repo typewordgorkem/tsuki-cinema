@@ -34,6 +34,29 @@ test("broken signaling messages do not stop the server", async () => {
     run.kill();
   }
 });
+test("only the browser that opened a room can host it", async () => {
+  const { run, at } = await start();
+  const opens = (id, token) =>
+    new Promise((resolve) => {
+      const ws = new WebSocket(
+        `ws://${at}/signal/peerjs?key=peerjs&id=${id}&token=${token}`,
+      );
+      ws.onmessage = () => ws.close();
+      ws.onclose = (e) => resolve(e.code !== 1006);
+    });
+  try {
+    // A page from an older version opens its room but reserves nothing.
+    assert(await opens("tsuki-room", "old"));
+    assert(await opens("tsuki-room", "mine.1"));
+    assert(!(await opens("tsuki-room", "old")));
+    assert(!(await opens("tsuki-room", "other.1")));
+    assert(await opens("tsuki-room", "mine.2"));
+    assert(await opens("guest", "a"));
+    assert(await opens("guest", "b"));
+  } finally {
+    run.kill();
+  }
+});
 test("errors do not show the server's folders", async () => {
   const { run, at } = await start({ MEDIA_URL: "http://127.0.0.1:9" });
   try {

@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import express from "express";
 import { ExpressPeerServer } from "peer";
 import { createServer } from "node:http";
+import { WebSocketServer } from "ws";
 import { fileURLToPath } from "node:url";
 const app = express();
 const root = fileURLToPath(new URL(".", import.meta.url));
@@ -14,6 +15,9 @@ app.use((req, res, next) => {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(self), microphone=(self)",
     "X-Frame-Options": "DENY",
+    // Scripts come from here and from the players people watch with.
+    "Content-Security-Policy":
+      "script-src 'self' blob: 'wasm-unsafe-eval' https://www.youtube.com https://player.vimeo.com https://player.twitch.tv; object-src 'none'; base-uri 'none'",
   });
   next();
 });
@@ -148,10 +152,33 @@ app.use(
   express.static(root + "node_modules/@mediapipe/selfie_segmentation"),
 );
 app.get("/", (_, res) => res.sendFile(root + "index.html"));
+// Everyone with the link can work out the room's address. Only the browser that
+// opened the room may answer there, or a guest could pose as the host.
+// shortcut: kept in memory, store it if rooms must stay reserved over restarts
+const owners = new Map();
+function mayUse(url) {
+  const { searchParams } = new URL(url, "http://localhost"),
+    id = searchParams.get("id") || "",
+    [key, once] = (searchParams.get("token") || "").split(".");
+  if (!id.startsWith("tsuki-")) return true;
+  // A page from before this rule has no key of its own and reserves nothing,
+  // or it would lock itself out when it reloads.
+  if (once === undefined) return !owners.has(id);
+  if (owners.has(id) && owners.get(id) !== key) return false;
+  owners.delete(id);
+  owners.set(id, key);
+  if (owners.size > 5000) owners.delete(owners.keys().next().value);
+  return true;
+}
 const signal = ExpressPeerServer(server, {
   path: "/",
   allow_discovery: false,
   concurrent_limit: 500,
+  createWebSocketServer: (options) =>
+    new WebSocketServer({
+      ...options,
+      verifyClient: ({ req }) => mayUse(req.url),
+    }),
 });
 // Without a listener, one broken message would stop the whole server.
 signal.on("error", (e) => console.error("signal", e.message));
