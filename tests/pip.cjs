@@ -36,31 +36,40 @@ const { chromium } = require("playwright"),
     await h.waitForSelector("#people .peer video.show");
     await h.click("#more");
     await h.click("#float");
-    const pip = () => documentPictureInPicture.window?.document;
     await h.waitForFunction(
-      (f) =>
-        [...(eval(f)()?.querySelectorAll("#tiles video.show") || [])].filter(
-          (v) => v.videoWidth > 0,
-        ).length === 2,
-      pip.toString(),
+      () =>
+        [
+          ...(documentPictureInPicture.window?.document.querySelectorAll(
+            "#tiles video.show",
+          ) || []),
+        ].filter((v) => v.videoWidth > 0).length === 2,
+      undefined,
       { polling: 250 },
     );
     assert.equal(
       await h.evaluate(
-        (f) => eval(f)().querySelector(".peer video").muted,
-        pip.toString(),
+        () =>
+          documentPictureInPicture.window.document.querySelector(".peer video")
+            .muted,
       ),
       true,
     );
-    await h.evaluate(
-      (f) => eval(f)().getElementById("mic").click(),
-      pip.toString(),
+    await h.evaluate(() =>
+      documentPictureInPicture.window.document.getElementById("mic").click(),
     );
     await h.waitForSelector("#mic[aria-pressed=true]");
     await h.waitForFunction(
-      (f) => eval(f)().querySelector("#mic[aria-pressed=true]"),
-      pip.toString(),
+      () =>
+        documentPictureInPicture.window.document.querySelector(
+          "#mic[aria-pressed=true]",
+        ),
+      undefined,
       { polling: 250 },
+    );
+    // A notice takes a line of its own while it lasts.
+    await h.waitForFunction(
+      () =>
+        documentPictureInPicture.window.document.querySelector("#news").hidden,
     );
     // The pictures fill the window; the buttons sit in one row below them.
     const small = h.context().pages()[1];
@@ -85,11 +94,12 @@ const { chromium } = require("playwright"),
       await h.evaluate(() => !document.querySelector(".peer audio").paused),
     );
     // Volume in the small window moves the room's own slider.
-    await h.evaluate((f) => {
-      const range = eval(f)().querySelector(".peer .volume");
+    await h.evaluate(() => {
+      const range =
+        documentPictureInPicture.window.document.querySelector(".peer .volume");
       range.value = 35;
       range.dispatchEvent(new Event("input"));
-    }, pip.toString());
+    });
     assert.equal(await h.inputValue("#people .peer .volume"), "35");
     assert.equal(
       await h.evaluate(() => document.querySelector(".peer audio").volume),

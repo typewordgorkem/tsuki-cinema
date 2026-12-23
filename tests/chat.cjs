@@ -52,6 +52,24 @@ const dot = Buffer.from(
     assert(await h.isHidden("#peek"));
     assert.equal(await h.evaluate(() => document.activeElement.id), "chatText");
 
+    // Reading older messages, a new one waits behind a button.
+    for (let i = 0; i < 12; i++) await say(h, "eski " + "satır ".repeat(60));
+    const top = () => h.locator("#messages").evaluate((l) => l.scrollTop);
+    await h.locator("#messages").evaluate((l) => (l.scrollTop = 0));
+    await h.waitForTimeout(100);
+    await say(g, "yeni");
+    await h.waitForSelector("#chatNew:not([hidden])");
+    await h.evaluate(() => document.body.classList.remove("none"));
+    assert.equal(await top(), 0);
+    await h.click("#chatNew");
+    assert((await top()) > 100);
+    assert(await h.isHidden("#chatNew"));
+    for (const p of [h, g])
+      await p.evaluate(() => {
+        const list = [...document.querySelectorAll("#messages li")];
+        list.slice(1).forEach((li) => li.remove());
+      });
+
     // Sender, picture and text are separate; an address is a safe link.
     await say(g, "<img src=x onerror=alert(1)> https://example.org/a?b=1.");
     const a = last(h, ".body a");
@@ -122,6 +140,7 @@ const dot = Buffer.from(
     await g.click("#emojiOpen");
     await g.hover("#ownEmotes span");
     await g.click("#ownEmotes .drop");
+    await g.click("#ownEmotes .drop:text('Sil?')");
     await late.waitForFunction(
       () => !document.querySelector("#ownEmotes [aria-label=nokta]"),
     );

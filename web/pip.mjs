@@ -32,6 +32,10 @@ background:#101019bb;opacity:0;transition:opacity .15s}
 .volume{width:min(90px,60cqw);height:14px;margin:0;accent-color:#ffaf88}
 .tile.speaking{outline:3px solid #80dabc;outline-offset:-3px}
 @container (max-height:70px){.peerTools{display:none}}
+@container (max-height:80px){.tile label,.tile>span:not(.mic){display:none}}
+#news{grid-row:1;margin:0;padding:6px 10px;border-radius:10px;background:#ffd2c5;color:#23150e;overflow:hidden;
+text-overflow:ellipsis;white-space:nowrap}
+body:has(#news:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto}
 .tools{display:flex;justify-content:center;gap:8px}
 .tools button{display:grid;place-items:center;width:52px;height:38px;padding:0;cursor:pointer;
 border:1px solid var(--line);border-radius:12px;background:var(--btn);color:inherit}
@@ -91,6 +95,17 @@ export function floating(toast) {
       "light",
       document.documentElement.classList.contains("light"),
     );
+    // The latest message or notice, for someone watching in another tab.
+    const news = [$("notice"), $("peek")].find((el) => !el.hidden),
+      line = d.getElementById("news");
+    line.hidden = !news;
+    if (news)
+      line.textContent =
+        news.id === "notice"
+          ? news.textContent
+          : [...news.querySelectorAll("strong, span")]
+              .map((el) => el.textContent)
+              .join(": ");
     d.documentElement.lang = document.documentElement.lang;
     arrange();
     for (const id of ["mic", "cam"]) {
@@ -120,10 +135,16 @@ export function floating(toast) {
   async function open() {
     if (win) return;
     if (!doc) {
+      const out = document.pictureInPictureElement;
+      if (out?.closest("#people")) return document.exitPictureInPicture();
       const video = document.querySelector(
         "#people .peer video.show, #self.show",
       );
       if (!video) return toast(t("float.none"));
+      video.onenterpictureinpicture = () =>
+        button.setAttribute("aria-pressed", "true");
+      video.onleavepictureinpicture = () =>
+        button.setAttribute("aria-pressed", "false");
       return video.requestPictureInPicture().catch(() => {});
     }
     try {
@@ -140,7 +161,7 @@ export function floating(toast) {
     );
     d.title = "Tsuki";
     d.body.innerHTML =
-      '<div id="tiles"></div><div class="tools">' +
+      '<p id="news" role="status" hidden></p><div id="tiles"></div><div class="tools">' +
       '<button id="mic"></button><button id="cam"></button></div>';
     for (const id of ["mic", "cam"])
       d.getElementById(id).onclick = () => $(id).click();
@@ -158,6 +179,8 @@ export function floating(toast) {
       button.setAttribute("aria-pressed", "false");
     });
   }
+  // Placing the cameras in the room brings them back to it.
+  document.addEventListener("tsuki-dock", () => win?.close());
   button.onclick = () => (win ? win.close() : open());
   // Chromium calls this when the tab is hidden while the camera or mic is on.
   try {

@@ -97,7 +97,7 @@ const { chromium } = require("playwright"),
       [500, 120],
     ]);
     await marks(g, 1);
-    await g.waitForSelector("#notice:has-text('Ay çizim yapıyor')");
+    await g.waitForSelector("#notice:has-text('Ay çiziyor')");
     const points = await h.getAttribute("#board polyline", "points");
     assert.equal(await g.getAttribute("#board polyline", "points"), points);
     assert.match(points, /^(3[89]|4[012]) (59|6[01]) /);

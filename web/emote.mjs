@@ -33,6 +33,17 @@ export function reactions(send) {
     };
     $("reactions").append(b);
   });
+  // 1 to 8 react without opening anything over the film.
+  document.addEventListener("keydown", (e) => {
+    const b = /^[1-9]$/.test(e.key) && $("reactions").children[e.key - 1];
+    if (
+      b &&
+      !(e.ctrlKey || e.metaKey || e.altKey || e.repeat) &&
+      !e.target.closest("input, textarea, select, dialog, [contenteditable]") &&
+      !document.querySelector("dialog[open]")
+    )
+      b.click();
+  });
   onLang(() =>
     $("reactions").childNodes.forEach((b) =>
       b.setAttribute("aria-label", t("react.label", { e: b.dataset.emote })),

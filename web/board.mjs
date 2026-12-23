@@ -1,7 +1,7 @@
 // Drawings and notes on and around the picture. Everyone's board is 16:9 and
 // the film sits inset in it, so a mark is in the same place on every screen
 // and there is room at the edges.
-import { t } from "./i18n.mjs";
+import { t, onLang } from "./i18n.mjs";
 export const W = 1600,
   H = 900;
 const INSET = 0.84,
@@ -51,7 +51,13 @@ export function board({ send, host, self, toast }) {
     [...crypto.getRandomValues(new Uint8Array(6))]
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
+  const big = () => (stage.clientWidth && stage.clientWidth < 600 ? 2.2 : 1);
+  let drawnAt = 1;
   function place() {
+    if (drawnAt !== big()) {
+      drawnAt = big();
+      for (const n of notes.values()) if (n.text) render(n);
+    }
     const { clientWidth: w, clientHeight: h } = stage,
       width = Math.min(w, (h * 16) / 9) * INSET;
     stage.style.setProperty("--inset", width + "px");
@@ -83,15 +89,24 @@ export function board({ send, host, self, toast }) {
     svg.querySelector(`[data-note="${n.id}"]`)?.remove();
     let el;
     if (n.text) {
+      // On a small screen notes are drawn larger, or nobody could read them.
+      const wide = 420 * big();
       el = document.createElementNS(NS, "foreignObject");
       const box = document.createElement("div");
       box.textContent = n.text;
       box.style.color = colors[n.color];
-      el.setAttribute("x", Math.min(n.x, W - 420));
-      el.setAttribute("y", Math.min(n.y, H - 60));
-      el.setAttribute("width", 420);
-      el.setAttribute("height", 300);
+      box.style.fontSize = 26 * big() + "px";
+      el.setAttribute("x", Math.min(n.x, W - wide));
+      el.setAttribute("width", wide);
+      el.setAttribute("height", H);
       el.append(box);
+      // All of it stays on the board.
+      requestAnimationFrame(() =>
+        el.setAttribute(
+          "y",
+          Math.max(0, Math.min(n.y, H - box.offsetHeight - 10)),
+        ),
+      );
     } else {
       el = document.createElementNS(NS, "polyline");
       // A tap leaves a dot.
@@ -102,9 +117,9 @@ export function board({ send, host, self, toast }) {
     el.dataset.note = n.id;
     svg.append(el);
   }
-  function put(n, by, own) {
+  function put(n, by, own, line) {
     if (!notes.has(n.id) && notes.size >= MOST) return false;
-    notes.set(n.id, { ...n, by, own });
+    notes.set(n.id, { ...n, by, own, line });
     render(n);
     return true;
   }
@@ -112,11 +127,13 @@ export function board({ send, host, self, toast }) {
     notes.delete(n.id);
     svg.querySelector(`[data-note="${n.id}"]`)?.remove();
   }
-  const open = ({ by, own, ...n }) => n;
+  const open = ({ by, own, line, ...n }) => n;
+  // The pieces of one long line share "line", so they are undone together.
+  let line = 0;
   function add(n) {
     const before = notes.get(n.id),
       own = before ? before.own : !$("drawShare").checked;
-    if (!put(n, "me", own)) return void toast(t("draw.full"));
+    if (!put(n, "me", own, line)) return void toast(t("draw.full"));
     if (!own) send({ board: { add: n } });
     show();
   }
@@ -136,6 +153,7 @@ export function board({ send, host, self, toast }) {
       e.preventDefault();
       return write(x, y);
     }
+    line++;
     svg.setPointerCapture(e.pointerId);
     stroke = { id: id(), color, points: [x, y] };
     add(stroke);
@@ -166,7 +184,9 @@ export function board({ send, host, self, toast }) {
     add(last);
   };
   function write(x, y) {
-    svg.querySelector(".writing")?.remove();
+    // Leaving the field keeps what is in it.
+    svg.querySelector(".writing input")?.blur();
+    line++;
     const holder = document.createElementNS(NS, "foreignObject"),
       field = document.createElement("input");
     holder.setAttribute("class", "writing");
@@ -206,7 +226,10 @@ export function board({ send, host, self, toast }) {
     b.type = "button";
     b.value = value;
     b.style.setProperty("--ink", code);
-    b.setAttribute("aria-label", t("draw.color", { n: value + 1 }));
+    const name = () =>
+      b.setAttribute("aria-label", t("draw.color", { n: value + 1 }));
+    name();
+    onLang(name);
     b.onclick = () => {
       color = value;
       show();
@@ -221,8 +244,15 @@ export function board({ send, host, self, toast }) {
     tool = "text";
     show();
   };
-  $("drawUndo").onclick = () =>
-    remove([...notes.values()].filter(mine).slice(-1));
+  $("drawUndo").onclick = () => {
+    const own = [...notes.values()].filter(mine),
+      last = own.at(-1);
+    remove(own.filter((n) => n === last || (n.line && n.line === last.line)));
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && on && !document.querySelector("dialog[open]"))
+      $("drawClose").click();
+  });
   $("drawMine").onclick = () => remove([...notes.values()].filter(mine));
   $("drawAll").onclick = () => {
     [...notes.values()].forEach(take);
@@ -245,10 +275,16 @@ export function board({ send, host, self, toast }) {
   };
   show();
   return {
+    // What was drawn belongs to the film it was drawn on.
+    fresh() {
+      [...notes.values()].forEach(take);
+      on = hidden = false;
+      show();
+    },
     // Someone new gets what is on the board.
     greet(to) {
       const all = [...notes.values()].filter((n) => !n.own);
-      if (host && all.length)
+      if (host)
         send({
           to,
           board: {

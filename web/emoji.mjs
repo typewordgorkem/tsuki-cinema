@@ -35,7 +35,9 @@ export const plain = (name) =>
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "")
     .slice(0, 24);
-const web = /\b(?:https?:\/\/|www\.)[^\s<>"]+/gi;
+// Marks that turn the reading direction could disguise where a link leads.
+const web =
+  /\b(?:https?:\/\/|www\.)[^\s<>"\u200e\u200f\u202a-\u202e\u2066-\u2069]+/gi;
 // Cuts a message into plain text, web addresses and picture names. Whoever
 // draws it puts text in as text, so nothing a person types becomes markup.
 export function pieces(text, find = () => {}) {
@@ -113,10 +115,13 @@ export function emotePicker(send) {
       for (const [name, src] of set) list.set(name, src);
     return list;
   };
-  const find = (name) => all().get(name);
+  // Two people may use one name; a message shows its sender's picture.
+  const find = (name, from) => others.get(from)?.get(name) ?? all().get(name);
   const share = (to) => send({ custom: Object.fromEntries(mine), to });
   function insert(text, from = field.selectionStart) {
-    field.setRangeText(text, from, field.selectionEnd, "end");
+    const longer = text.length - (field.selectionEnd - from);
+    if (field.value.length + longer <= field.maxLength)
+      field.setRangeText(text, from, field.selectionEnd, "end");
     field.focus();
   }
   function button(name, src) {
@@ -146,7 +151,13 @@ export function emotePicker(send) {
         drop.className = "drop";
         drop.textContent = "×";
         drop.setAttribute("aria-label", t("emoji.drop", { name }));
+        // The second press deletes; the button is small and easy to hit.
         drop.onclick = () => {
+          if (!drop.classList.contains("sure")) {
+            drop.classList.add("sure");
+            drop.textContent = t("emoji.sure");
+            return;
+          }
           mine.delete(name);
           keep();
         };
@@ -174,9 +185,24 @@ export function emotePicker(send) {
     if (on) {
       hints.hidden = true;
       draw();
+      // Only as tall as the messages above the field, or its start is cut off.
+      const list = $("messages").getBoundingClientRect(),
+        form = $("chatForm").getBoundingClientRect();
+      box.style.maxHeight =
+        Math.max(120, Math.min(270, form.top - list.top)) + "px";
     }
   }
-  $("emojiOpen").onclick = () => toggle(box.hidden);
+  $("emojiOpen").onclick = (e) => {
+    toggle(box.hidden);
+    // From the keyboard, go in; the list lies before this button.
+    if (!e.detail && !box.hidden) $("emojiList").firstElementChild.focus();
+  };
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    e.stopPropagation();
+    toggle(false);
+    $("emojiOpen").focus();
+  });
   document.addEventListener("pointerdown", (e) => {
     if (!e.target.closest?.("#emojiBox, #emojiOpen")) toggle(false);
   });
