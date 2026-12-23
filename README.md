@@ -147,7 +147,7 @@ Proxy HTTPS to port 8374 on the Mac. Forward TCP and UDP port 3478 and UDP ports
 
 ### Optional TURN relay
 
-For a separate coturn installation, set `TURN_URL` (for example `turn:turn.example.com:3478`) and the shared `TURN_SECRET` in the server environment. Keep the secret out of source control. Restrict site access before enabling TURN because visitors receive six-hour credentials. Set `TURN_ONLY=1` to route media through the relay and plan for the extra bandwidth. These settings do not apply to GitHub Pages.
+For a separate coturn installation, set `TURN_URL` (for example `turn:turn.example.com:3478`) and the shared `TURN_SECRET` in the server environment. Keep the secret out of source control. Restrict site access before enabling TURN because visitors receive six-hour credentials. Set `TURN_ONLY=1` to route media through the relay and plan for the extra bandwidth.
 
 ### YouTube search
 

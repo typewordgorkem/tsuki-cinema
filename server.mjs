@@ -148,14 +148,17 @@ app.use(
   express.static(root + "node_modules/@mediapipe/selfie_segmentation"),
 );
 app.get("/", (_, res) => res.sendFile(root + "index.html"));
-app.use(
-  "/signal",
-  ExpressPeerServer(server, {
-    path: "/",
-    allow_discovery: false,
-    concurrent_limit: 64,
-  }),
-);
+const signal = ExpressPeerServer(server, {
+  path: "/",
+  allow_discovery: false,
+  concurrent_limit: 500,
+});
+// Without a listener, one broken message would stop the whole server.
+signal.on("error", (e) => console.error("signal", e.message));
+app.use("/signal", signal);
+app.use((e, _req, res, _next) => res.sendStatus(e.status || 500));
+// As a container's first process, Node ignores this signal by default.
+process.on("SIGTERM", () => process.exit(0));
 server.listen(
   Number(process.env.PORT || 8374),
   process.env.HOST || "127.0.0.1",
